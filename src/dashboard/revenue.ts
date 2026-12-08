@@ -45,7 +45,8 @@ export const revBar = new Chart(document.getElementById('revChart'), {
   data:{ labels:CHANNELS.map(c=>c.name), datasets:[
     { label:'Actual', data:[], backgroundColor:'#9f7cef', borderRadius:4 },
     { label:'LY',     data:[], backgroundColor:'rgba(209,213,219,0.7)', borderRadius:4 },
-    { label:'Budget', data:[], backgroundColor:'#93c5fd', borderRadius:4 } ]},
+    { label:'Budget', data:[], backgroundColor:'#93c5fd', borderRadius:4 },
+    { label:'Last Week', data:[], backgroundColor:'#f9a8d4', borderRadius:4 } ]},
   options:{ maintainAspectRatio:false,
     plugins:{ legend:{ position:'bottom', labels:{ boxWidth:36, boxHeight:12, color:css('--muted') } }, tooltip:{ callbacks:{ label:usdTip } } },
     scales:{ y:{ beginAtZero:true, grid:grid(), ticks:{ color:css('--muted'), callback:v=>v.toLocaleString('en-US') } },
@@ -111,14 +112,15 @@ export function renderRevenue(){
   // the charts show exactly what the table shows: the channels in this view, or the lines of the one channel picked in the filter
   const LINE_COL = ['#9f7cef', '#f9a8d4', '#86efac', '#fcd34d', '#93c5fd', '#fdba74', '#a5b4fc', '#6ee7b7'];
   const one = revFilter === 'All' ? null : CHANNELS.find(x => x.name === revFilter);
-  const items = one ? one.lines.filter(there).map((l, i) => ({ n:l, col:LINE_COL[i % LINE_COL.length], a:get('actual',l) ?? null, l:get('ly',l) ?? null, b:get('bud',l) ?? null }))
-    : visCh.map(c => ({ n:c.name, col:c.color, a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c) }));
+  const items = one ? one.lines.filter(there).map((l, i) => ({ n:l, col:LINE_COL[i % LINE_COL.length], a:get('actual',l) ?? null, l:get('ly',l) ?? null, b:get('bud',l) ?? null, w:get('lw',l) ?? null }))
+    : visCh.map(c => ({ n:c.name, col:c.color, a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) }));
   document.getElementById('revBarTitle').textContent = one ? `${one.name} by Line - ${P.label} vs LY & Budget` : `Revenue by Channel - ${P.label} vs LY & Budget`;
   document.getElementById('revMixTitle').textContent = one ? `Actual ${one.name} Mix - ${P.label}` : `Actual Revenue Mix - ${P.label}`;
   revBar.data.labels = items.map(x => x.n);
   revBar.data.datasets[0].data = items.map(x => x.a);
   revBar.data.datasets[1].data = items.map(x => x.l);
   revBar.data.datasets[2].data = items.map(x => x.b);
+  revBar.data.datasets[3].data = items.map(x => x.w ?? null);
   mixChart.data.labels = items.map(x => x.n);
   mixChart.data.datasets[0].data = items.map(x => x.a || 0);
   mixChart.data.datasets[0].backgroundColor = items.map((x, i) => DONUT_COLS[i % DONUT_COLS.length]);

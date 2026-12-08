@@ -75,13 +75,14 @@ export function renderLoyalty(){
     lyCard('Active Members', nfmt(tot.activeMembers), `<span>${pf1(div(tot.activeMembers,tot.totalMembers)*100)} of members active</span>`) +
     lyCard('New Members', nfmt(tot.newMembers), `<span>${nfmt(tot.newApp)} app · ${nfmt(tot.newWeb)} web</span>`);
   lySales.data.datasets[0].data = LOCATIONS.map(l => LC[l]?.sales ?? null); lySales.update();
-  const t1 = (d,isTot) => { const v = isTot ? salesVarTot : d.salesVar;
-    return [usd2(d.sales), pill(v), nfmt(d.activeUsers), nfmt(d.activeMembers), pf1(div(d.activeMembers,d.activeUsers)*100), pf1(div(d.activeMembers,d.totalMembers)*100)]; };
+  const wkSales = DATA.weekly?.actual || {}, wkTotal = LOCATIONS.reduce((t, l) => t + (wkSales[l] || 0), 0);   // the week's total (Toast) sales: the loyalty share is out of this
+  const t1 = (d,isTot,loc) => { const v = isTot ? salesVarTot : d.salesVar;
+    return [usd2(d.sales), pf1(div(d.sales, isTot ? wkTotal : wkSales[loc])*100), pill(v), nfmt(d.activeUsers), nfmt(d.activeMembers), pf1(div(d.activeMembers,d.activeUsers)*100), pf1(div(d.activeMembers,d.totalMembers)*100)]; };
   const t2 = (d) => [nfmt(d.totalUsers), nfmt(d.totalMembers), vp(pf1(div(d.totalMembers,d.totalUsers)*100), div(d.totalMembers,d.totalUsers)>=.8?'pos':div(d.totalMembers,d.totalUsers)>=.7?'flat':'neg'),
                      nfmt((d.totalUsers||0)-(d.totalMembers||0)), pf1(div(d.totalMembers,tot.totalMembers)*100)];
   document.getElementById('lyTables1').innerHTML =
-    tpTable('Sales & Activity by Location', ['Location','Sales','Var % (vs prior week)','Active Users','Active Members','Members % of Active Users','Active Members % of Total Members'],
-      rows.map(([l,d]) => [l, ...t1(d,false)]), ['All Locations', ...t1(tot,true)]) +
+    tpTable('Sales & Activity by Location', ['Location','Sales','% of Total Sales','Var % (vs prior week)','Active Users','Active Members','Members % of Active Users','Active Members % of Total Members'],
+      rows.map(([l,d]) => [l, ...t1(d,false,l)]), ['All Locations', ...t1(tot,true)]) +
     tpTable('Membership by Location', ['Location','Total Users','Total Members','Loyalty % (Members / Users)','Non-Members','Share of All Members'],
       rows.map(([l,d]) => [l, ...t2(d)]), ['All Locations', ...t2(tot)]);
 

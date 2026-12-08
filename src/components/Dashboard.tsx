@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { DASHBOARD_MARKUP } from '@/dashboard/markup';
 import type { Boot } from '@/lib/data/boot';
 import { AdminPanel } from './admin/AdminPanel';
+import { BudgetScreen } from './admin/BudgetScreen';
 
 type Labels = { weekLabels: (iso: string) => { no: number | string; range: string }; monthLabel: (iso: string) => string };
 
@@ -19,7 +20,7 @@ interface Props {
  * fill it in from window.__BOOT__ (built on the server for this person and week).
  */
 export function Dashboard({ boot, weeks, unmapped }: Props) {
-  const [slots, setSlots] = useState<{ month: Element | null; week: Element | null; admin: Element | null; labels: Labels | null }>({ month: null, week: null, admin: null, labels: null });
+  const [slots, setSlots] = useState<{ month: Element | null; week: Element | null; admin: Element | null; budget: Element | null; labels: Labels | null }>({ month: null, week: null, admin: null, budget: null, labels: null });
 
   useEffect(() => {
     const w = window as unknown as { __BOOT__: Boot; __wbrStarted?: boolean };
@@ -31,7 +32,7 @@ export function Dashboard({ boot, weeks, unmapped }: Props) {
     // the dashboard modules read the DOM as soon as they load, so they are imported only after the markup exists
     import('@/dashboard/main').then(async () => {
       const core = (await import('@/dashboard/core')) as unknown as Labels; // already loaded: gives the same week/month labels the pills show
-      if (!cancelled) setSlots({ month: document.getElementById('slotMonth'), week: document.getElementById('slotWeek'), admin: document.getElementById('view-admin'), labels: core });
+      if (!cancelled) setSlots({ month: document.getElementById('slotMonth'), week: document.getElementById('slotWeek'), admin: document.getElementById('view-admin'), budget: document.getElementById('view-budget'), labels: core });
     });
     return () => { cancelled = true; };
   }, [boot]);
@@ -67,6 +68,7 @@ export function Dashboard({ boot, weeks, unmapped }: Props) {
           </select>,
           slots.month,
         )}
+      {slots.budget && boot.user.role !== 'location' && createPortal(<BudgetScreen currentWeek={boot.week.weekStart} />, slots.budget)}
       {slots.admin && boot.user.role === 'admin' && createPortal(<AdminPanel boot={boot} weeks={weeks} unmapped={unmapped} />, slots.admin)}
     </>
   );

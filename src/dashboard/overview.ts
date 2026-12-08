@@ -9,7 +9,8 @@ export const salesChart = new Chart(document.getElementById('salesChart'), {
   data:{ labels:LOCATIONS, datasets:[
     { label:'Actual', data:[], backgroundColor:'#9f7cef', borderRadius:4 },
     { label:'LY',     data:[], backgroundColor:'rgba(209,213,219,0.7)', borderRadius:4 },
-    { label:'Budget', data:[], backgroundColor:'#93c5fd', borderRadius:4 } ]},
+    { label:'Budget', data:[], backgroundColor:'#93c5fd', borderRadius:4 },
+    { label:'Last Week', data:[], backgroundColor:'#f9a8d4', borderRadius:4 } ]},
   options:{ maintainAspectRatio:false,
     plugins:{ legend:{ position:'bottom', labels:{ boxWidth:36, boxHeight:12, color:css('--muted') } }, tooltip:{ callbacks:{ label:usdTip } } },
     scales:{ y:{ beginAtZero:true, grid:grid(), ticks:{ color:css('--muted'), callback:v=>v.toLocaleString('en-US') } },
@@ -55,6 +56,7 @@ export function render(){
   salesChart.data.datasets[0].data = LOCATIONS.map(l => A?.[l] ?? null);
   salesChart.data.datasets[1].data = LOCATIONS.map(l => L?.[l] ?? null);
   salesChart.data.datasets[2].data = LOCATIONS.map(l => B?.[l] ?? null);
+  salesChart.data.datasets[3].data = LOCATIONS.map(l => W?.[l] ?? null);
   varChart.data.datasets[0].data   = LOCATIONS.map(l => varPct(A?.[l], L?.[l]));
   salesChart.update(); varChart.update();
 }

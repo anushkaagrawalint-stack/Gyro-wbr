@@ -66,6 +66,9 @@ export const DD_STATUSES = ['Most Loved', 'Almost There', 'Need Work', 'Poor'] a
 export const UE_STATUSES = ['Top Eats'] as const;
 export interface DeliveryStatus { ue: Record<string, string>; dd: Record<string, string> }
 
+/** Budget typed in by the owner: week (Monday) -> restaurant -> line -> dollars. */
+export interface BudgetConfig { weeks: Record<string, Record<string, Record<string, number>>> }
+
 export const PERIODS = ['weekly', 'ptd', 'mtd', 'quarterly', 'ytd'] as const;
 export type PeriodKey = (typeof PERIODS)[number];
 export type Kind = 'actual' | 'ly';

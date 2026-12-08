@@ -1,4 +1,5 @@
-import { ALL, type Kind, type Mapping, type PeriodKey, type ToastRow, type WeekData } from '../types';
+import { ALL, type BudgetConfig, type Kind, type Mapping, type PeriodKey, type ToastRow, type WeekData } from '../types';
+import { budgetWeeks } from '../fiscal';
 import { mappingIndex, UNMAPPED, UNMAPPED_COLOR } from './config';
 
 /** What the dashboard's Revenue/Overview code reads: net sales per line, and per sales category under each line. */
@@ -88,6 +89,31 @@ export function buildLocData(week: WeekData, o: BuildLocDataOptions): { locData:
     }
   }
   return { locData, hasUnmapped: unmappedOptions.size > 0, unmappedOptions: [...unmappedOptions].sort() };
+}
+
+/**
+ * Adds the owner's budget to locData as the "bud" series, for every period the week has data for.
+ * Weekly = that week's budget; the to-date periods add up the budgeted weeks inside them (see budgetWeeks). Restaurants and periods with no budget typed in stay empty.
+ */
+export function addBudget(locData: LocData, budget: BudgetConfig, ws: string, m: Mapping, allowed: string[]): void {
+  const keys = Object.keys(budget.weeks);
+  if (!keys.length) return;
+  const lineNames = m.categories.flatMap((c) => c.lines.map((l) => l.name));
+  for (const period of Object.keys(locData) as PeriodKey[]) {
+    const weeks = budgetWeeks(period, ws, keys);
+    const out: Record<string, LocEntry> = {};
+    for (const loc of allowed) {
+      const lines: Record<string, number> = Object.fromEntries(lineNames.map((l) => [l, 0]));
+      let any = false;
+      for (const w of weeks) for (const [line, v] of Object.entries(budget.weeks[w]?.[loc] ?? {})) { lines[line] = r2((lines[line] ?? 0) + v); any = true; }
+      if (any) out[loc] = { total: r2(Object.values(lines).reduce((t, v) => t + v, 0)), lines, tab: `${period}-${loc}-budget`, cats: {} };
+    }
+    if (!Object.keys(out).length) continue;
+    const all: LocEntry = { total: 0, lines: {}, tab: `${period}-${ALL}-budget`, cats: {} };
+    for (const e of Object.values(out)) addInto(all, e);
+    out[ALL] = all;
+    locData[period].bud = out;
+  }
 }
 
 /** Channels for the dashboard: the mapping's categories, plus an "Unmapped" channel when some sales are not mapped yet. */

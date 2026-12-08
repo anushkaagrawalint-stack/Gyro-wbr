@@ -86,6 +86,8 @@ describe('access levels', () => {
     expect(tabsFor('location')).toContain('Catering');
     expect(tabsFor('location')).not.toContain('Admin');
     expect(tabsFor('location')).toContain('Location');
+    expect(tabsFor('client')).toContain('Budget');
+    expect(tabsFor('location')).not.toContain('Budget');
   });
   it('limits Location people to their locations (and keeps configured order)', () => {
     expect(allowedLocations({ role: 'admin', locations: [] }, LOCS)).toEqual(LOCS);

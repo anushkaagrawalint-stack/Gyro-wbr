@@ -10,13 +10,15 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const tmp = path.join(root, '.check-dashboard');
 rmSync(tmp, { recursive: true, force: true });
-mkdirSync(tmp, { recursive: true });
+mkdirSync(path.join(tmp, 'dashboard'), { recursive: true });
+mkdirSync(path.join(tmp, 'lib'), { recursive: true });
+writeFileSync(path.join(tmp, 'lib/fiscal.ts'), readFileSync(path.join(root, 'src/lib/fiscal.ts'), 'utf8'));   // shared with the server (core.ts re-exports it)
 for (const f of readdirSync(path.join(root, 'src/dashboard')).filter((f) => f.endsWith('.ts'))) {
-  writeFileSync(path.join(tmp, f), readFileSync(path.join(root, 'src/dashboard', f), 'utf8').replace(/^\/\/ @ts-nocheck\n/, ''));
+  writeFileSync(path.join(tmp, 'dashboard', f), readFileSync(path.join(root, 'src/dashboard', f), 'utf8').replace(/^\/\/ @ts-nocheck\n/, ''));
 }
 writeFileSync(path.join(tmp, 'tsconfig.json'), JSON.stringify({
   compilerOptions: { target: 'ES2022', lib: ['dom', 'dom.iterable', 'esnext'], module: 'esnext', moduleResolution: 'bundler', strict: false, noImplicitAny: false, noEmit: true, skipLibCheck: true, types: [] },
-  include: ['*.ts'],
+  include: ['dashboard/*.ts', 'lib/*.ts'],
 }));
 let out = '';
 try {

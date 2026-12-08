@@ -26,7 +26,7 @@ export const SALES_COLUMN = 'D';    // "Net Sales" in every Toast sheet
 
 export const TABS = BOOT.tabs;
 
-export const LIVE_TABS = { 'Overview':'overview', 'Revenue Channels':'revenue', 'Reviews & Ratings':'reviews', '3rd Party Delivery':'tpd', 'Loyalty':'loyalty', 'Marketing':'marketing', 'Catering':'catering', 'Location':'location', 'Scorecard':'scorecard', 'Admin':'admin' };   // tab label -> view id
+export const LIVE_TABS = { 'Overview':'overview', 'Revenue Channels':'revenue', 'Reviews & Ratings':'reviews', '3rd Party Delivery':'tpd', 'Loyalty':'loyalty', 'Marketing':'marketing', 'Catering':'catering', 'Location':'location', 'Scorecard':'scorecard', 'Budget':'budget', 'Admin':'admin' };   // tab label -> view id
 
 export const DATA = { weekly: { meta: BOOT.week } };
 Object.assign(DATA, BOOT.sections || {});          // reviews, tpd, loyalty, marketing, catering (already cut to what this person may see)
@@ -42,8 +42,8 @@ export function monthLabel(startISO){                                   // "Octo
   return `${MONTH_NAMES[e.getUTCMonth()]} (${d === 1 ? '1' : '1–' + d} ${MONTHS[e.getUTCMonth()]})`;
 }
 /* ---- fiscal calendar (client file FY2026_Calendar.xlsx): per fiscal year the 12 periods as [start, end, quarter]; weeks run Monday to Sunday ---- */
-export const FISCAL = { 2025:[['2024-12-30','2025-01-26',1],['2025-01-27','2025-02-23',1],['2025-02-24','2025-03-30',1],['2025-03-31','2025-04-27',2],['2025-04-28','2025-05-25',2],['2025-05-26','2025-06-29',2],['2025-06-30','2025-07-27',3],['2025-07-28','2025-08-24',3],['2025-08-25','2025-09-28',3],['2025-09-29','2025-10-26',4],['2025-10-27','2025-11-23',4],['2025-11-24','2025-12-28',4]],
-                 2026:[['2025-12-29','2026-01-25',1],['2026-01-26','2026-02-22',1],['2026-02-23','2026-03-29',1],['2026-03-30','2026-04-26',2],['2026-04-27','2026-05-24',2],['2026-05-25','2026-06-28',2],['2026-06-29','2026-07-26',3],['2026-07-27','2026-08-23',3],['2026-08-24','2026-09-27',3],['2026-09-28','2026-10-25',4],['2026-10-26','2026-11-22',4],['2026-11-23','2026-12-27',4]] };
+export { FISCAL } from '../lib/fiscal';
+import { FISCAL } from '../lib/fiscal';
 export const toDate = iso => new Date(iso + 'T00:00:00Z');
 export function fiscalOf(iso){                                                // fiscal year, period, quarter and week of the fiscal year for a date
   const d = toDate(iso);

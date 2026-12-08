@@ -17,9 +17,9 @@ import { applyFormats } from './formats';
 import { renderLocationViews } from './locviews';
 
 /* ---------- static chrome ---------- */
-const HIDDEN_TABS = ['Location'];   // tabs kept in the app but not shown for now: remove a name here to bring its button back
+const HIDDEN_TABS = [];   // tabs kept in the app but not shown for now: remove a name here to bring its button back
 document.getElementById('tabs').innerHTML = TABS.filter(t => !HIDDEN_TABS.includes(t)).map(t =>
-  `<button class="tab ${t===TABS[0]?'on':LIVE_TABS[t]?'':'soon'}" ${LIVE_TABS[t]?`data-view="${LIVE_TABS[t]}" style="cursor:pointer"`:''}>${t}</button>`).join('');
+  `<button class="tab ${t===TABS[0]?'on':LIVE_TABS[t]?'':'soon'}" ${LIVE_TABS[t]?`data-view="${LIVE_TABS[t]}" style="cursor:pointer"`:''}>${t === 'Location' ? 'Summary' : t}</button>`).join('');
 document.querySelectorAll('.periodSeg').forEach(seg => {
   seg.innerHTML = Object.entries(PERIODS).map(([k,p]) =>
     `<button data-p="${k}" class="${k===view.period?'on':''}" title="${(periodRanges(DATA.weekly?.meta?.weekStart)[k]||'').replace(/"/g,'')}">${p.label}</button>`).join('');

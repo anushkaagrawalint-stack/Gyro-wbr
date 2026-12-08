@@ -1,7 +1,7 @@
 import { allowedLocations, tabsFor } from '../auth/access';
 import type { Storage } from '../storage';
-import { PLATFORMS, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
-import { buildLocData, channelsFor, fillUnmapped, type Channel, type LocData } from './revenue';
+import { PLATFORMS, loadBudget, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
+import { addBudget, buildLocData, channelsFor, fillUnmapped, type Channel, type LocData } from './revenue';
 import { addDays, getWeek, latestWeekStart, listWeeks, sectionFor } from './weeks';
 import type { DeliveryStatus, FormatConfig, LoyaltyData, Mapping, PublicPerson, ReviewsData, UeAdRow, WeekData } from '../types';
 
@@ -169,7 +169,7 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
 export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: string | null): Promise<BootResult | null> {
   const weeks = await listWeeks(s);
   const ws = weekStart && weeks.some((w) => w.weekStart === weekStart) ? weekStart : await latestWeekStart(s);
-  const [locCfg, mapping, formats, statusAll] = await Promise.all([loadLocations(s), loadMapping(s), loadFormats(s), loadDeliveryStatus(s)]);
+  const [locCfg, mapping, formats, statusAll, budget] = await Promise.all([loadLocations(s), loadMapping(s), loadFormats(s), loadDeliveryStatus(s), loadBudget(s)]);
   const visible = locCfg.filter((l) => !l.hidden).map((l) => l.name);
   const allowed = allowedLocations(person, visible);
   const only = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([l]) => allowed.includes(l)));
@@ -186,6 +186,8 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   }
   const week = (await getWeek(s, ws)) as WeekData;
   const { locData, hasUnmapped, unmappedOptions } = buildLocData(week, { allowed, mapping });
+
+  if (ws) addBudget(locData, budget, ws, mapping, allowed);   // the owner's budget (Budget tab) is the Budget series
 
   // "vs last week": the same series from the week before, when it has been uploaded
   const prev = await getWeek(s, addDays(ws, -7));

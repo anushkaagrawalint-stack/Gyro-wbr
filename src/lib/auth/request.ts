@@ -37,6 +37,13 @@ export async function requireAdmin(req: Request): Promise<PublicPerson> {
   return p;
 }
 
+/** The owner (client login) or an admin: the people who may type in the budget. */
+export async function requireOwner(req: Request): Promise<PublicPerson> {
+  const p = await requirePerson(req);
+  if (p.role !== 'admin' && p.role !== 'client') throw new HttpError(403, 'Not allowed.');
+  return p;
+}
+
 /** Wraps a route handler: HttpError and expected domain errors become JSON with the right status. */
 export function handle<A extends unknown[]>(fn: (...a: A) => Promise<Response>) {
   return async (...a: A): Promise<Response> => {

@@ -216,6 +216,7 @@ thead tr:nth-child(2) th:first-child{text-align:center}                 /* secon
 .pillsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit;color:#111}
 
 /* Admin tab sits at the far right of the tab bar, like the reference layout */
+.tab[data-view="budget"]{margin-left:auto}.tab[data-view="budget"]+.tab[data-view="admin"]{margin-left:0}
 .tab[data-view="admin"]{margin-left:auto;color:var(--accent);font-weight:600}
 
 /* Location tab: each thing has its own colour; green / amber / red only ever mean good / watch / bad */
