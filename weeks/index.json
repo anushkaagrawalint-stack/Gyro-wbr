@@ -23,5 +23,17 @@
    "tpd",
    "catering"
   ]
+ },
+ {
+  "weekStart": "2026-11-23",
+  "uploadedAt": "2026-12-04T17:18:57.203Z",
+  "sections": [
+   "toast",
+   "reviews",
+   "loyalty",
+   "marketing",
+   "ueAds",
+   "tpd"
+  ]
  }
 ]
