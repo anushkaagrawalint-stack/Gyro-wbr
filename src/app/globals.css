@@ -356,3 +356,4 @@ table.ctr td:first-child{font-size:13px}
 
 /* period to date, month to date, quarter to date and year to date have no Var vs LW column */
 .lwoff th:nth-child(3), .lwoff td:nth-child(3) { display: none; }
+.lwoff2 th:nth-child(3), .lwoff2 td:nth-child(3), .lwoff2 th:nth-child(4), .lwoff2 td:nth-child(4) { display: none; }   /* the Revenue Channel table has two last-week columns */

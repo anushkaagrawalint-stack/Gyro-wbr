@@ -72,7 +72,7 @@ export const mixChart = new Chart(document.getElementById('mixChart'), {
 });
 
 export function renderRevenue(){
-  document.getElementById('revBody').closest('table').classList.toggle('lwoff', view.period !== 'weekly');   // the Var % vs LW column is for the weekly view only
+  document.getElementById('revBody').closest('table').classList.toggle('lwoff2', view.period !== 'weekly');   // the LW and Var % vs LW columns are for the weekly view only
   const P = PERIODS[view.period], r = DATA[view.period]?.rev?.[revLoc] || {};
   const G = DATA[view.period]?.gross?.[revLoc] || {}, D = DATA[view.period]?.disc?.[revLoc] || {}, R = DATA[view.period]?.ref?.[revLoc] || {};   // Actual, LY and Last Week show gross sales; the budget stays as typed
   const src = k => (k !== 'bud' && G[k]) ? G[k] : r[k];
@@ -88,7 +88,7 @@ export function renderRevenue(){
   const lineVals = (c, line) => ({ a:get('actual',line), l:get('ly',line), b:get('bud',line), w:get('lw',line) });
   const chVals = c => ({ a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) });
   const dlr = (a,b) => (a==null||b==null) ? '-' : money(a-b);
-  const cells = v => `<td>${money(v.a)}</td><td>${pill(varPct(v.a,v.w))}</td><td>${money(v.l)}</td><td>${dlr(v.a,v.l)}</td><td>${pill(varPct(v.a,v.l))}</td><td>${money(v.b)}</td><td>${dlr(v.a,v.b)}</td><td>${pill(varPct(v.a,v.b))}</td>`;
+  const cells = v => `<td>${money(v.a)}</td><td>${money(v.w)}</td><td>${pill(varPct(v.a,v.w))}</td><td>${money(v.l)}</td><td>${dlr(v.a,v.l)}</td><td>${pill(varPct(v.a,v.l))}</td><td>${money(v.b)}</td><td>${dlr(v.a,v.b)}</td><td>${pill(varPct(v.a,v.b))}</td>`;
 
   if (BOOT.user?.role === 'location') {                                              // a restaurant login: Sales and Growth cards above the charts
     const ta = tot('actual'), tl = tot('ly'), tw = tot('lw');
