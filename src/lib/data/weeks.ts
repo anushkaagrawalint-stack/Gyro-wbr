@@ -48,7 +48,7 @@ export function validateWeek(input: unknown): WeekData {
         if (!Array.isArray(rows)) throw new WeekError(`Toast rows for ${loc} are not a list.`);
         const clean: ToastRow[] = rows.map((r) => {
           if (!Array.isArray(r) || typeof r[0] !== 'string' || !(r[1] === null || typeof r[1] === 'string') || typeof r[2] !== 'number' || !Number.isFinite(r[2])) throw new WeekError(`Bad Toast row in ${p}/${k}/${loc}.`);
-          return [r[0], r[1], r[2]];
+          return typeof r[3] === 'number' && Number.isFinite(r[3]) ? [r[0], r[1], r[2], r[3]] : [r[0], r[1], r[2]];
         });
         (((toast[p as PeriodKey] ??= {})[k as Kind] ??= {}))[loc] = clean;
         sheets++;

@@ -61,6 +61,53 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
     summary: { toastSheets: 0, toastRows: 0, reviewRows: 0, loyaltyLocations: 0, campaigns: 0, apolloRows: 0 },
   };
 
+  /* ---------- Toast sales tabs, new layout: one tab per period (weekly, ptd, mtd, qtd, ytd), every location in it ---------- */
+  // columns: DINING_OPTION_NAME, LOCATION_NAME, NET_SALES, DISCOUNT_AMOUNT and the sameWeekLastYear_ twins (the LY series)
+  const key = (s: unknown) => txt(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const resolveToastLoc = (raw: string): string | null =>
+    resolveLocationName(raw, locations) ?? raw.split(/\s+-\s+/).map((p) => resolveLocationName(p, locations)).find((x) => x) ?? null;
+  const newPeriods = new Set<string>();
+  for (const name of wb.SheetNames) {
+    const pw = PERIOD_BY_WORD[name.trim().toLowerCase()];
+    if (!pw) continue;
+    const all = rowsOf(wb.Sheets[name]);
+    const head = (all[0] ?? []).map(key);
+    const col = (n: string) => head.indexOf(key(n));
+    const cOpt = col('DINING_OPTION_NAME'), cLoc = col('LOCATION_NAME');
+    if (cOpt < 0 || cLoc < 0) continue;
+    const cols: Record<Kind, { net: number; disc: number }> = {
+      actual: { net: col('NET_SALES'), disc: col('DISCOUNT_AMOUNT') },
+      ly: { net: col('sameWeekLastYear_NET_SALES'), disc: col('sameWeekLastYear_DISCOUNT_AMOUNT') },
+    };
+    if (cols.actual.net < 0 && cols.ly.net < 0) { warnings.push(`Tab "${name.trim()}" has no NET_SALES column.`); continue; }
+    for (const kind of ['actual', 'ly'] as Kind[]) {
+      const c = cols[kind];
+      if (c.net < 0) continue;
+      const by = new Map<string, Map<string, [number, number]>>();   // location -> dining option -> [net, discount]
+      for (const r of all.slice(1)) {
+        const opt = txt(r[cOpt]), rawLoc = txt(r[cLoc]);
+        if (!opt || !rawLoc || r[c.net] == null || r[c.net] === '') continue;   // no sales in this series for that row
+        const loc = resolveToastLoc(rawLoc);
+        if (!loc) { noteUnknown(rawLoc, `Toast tab "${name.trim()}"`); continue; }
+        const m = by.get(loc) ?? by.set(loc, new Map()).get(loc)!;
+        const cur = m.get(opt) ?? [0, 0];
+        m.set(opt, [cur[0] + num(r[c.net]), cur[1] + (c.disc >= 0 ? num(r[c.disc]) : 0)]);
+      }
+      if (!by.size) continue;
+      const byLoc: Record<string, ToastRow[]> = {};
+      const total = new Map<string, [number, number]>();
+      for (const [loc, m] of by) {
+        byLoc[loc] = [...m].map(([opt, [n, d]]) => [opt, null, Math.round(n * 100) / 100, Math.round(d * 100) / 100] as ToastRow);
+        for (const [opt, [n, d]] of m) { const t = total.get(opt) ?? [0, 0]; total.set(opt, [t[0] + n, t[1] + d]); }
+      }
+      byLoc[ALL_LOCATIONS] = [...total].map(([opt, [n, d]]) => [opt, null, Math.round(n * 100) / 100, Math.round(d * 100) / 100] as ToastRow);
+      (out.toast[pw] ??= {})[kind] = byLoc;
+      newPeriods.add(pw + kind);
+      out.summary.toastSheets++;
+      out.summary.toastRows += Object.values(byLoc).reduce((s, r) => s + r.length, 0);
+    }
+  }
+
   /* ---------- Toast sales tabs ---------- */
   const overall = /^Toast\s+(Weekly|PTD|MTD|Quarterly|QTD|YTD)\s*-\s*(Actual|LY)$/i;
   const perLoc = /^(Weekly|PTD|MTD|Quarterly|QTD|YTD)\s*-\s*(.+?)\s+(Actual|LY)$/i;
@@ -76,12 +123,13 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
       loc = resolved;
     }
     if (!period || !kind || !loc) continue;
+    if (newPeriods.has(period + kind)) continue;   // the new one-tab-per-period layout wins
     const rows: ToastRow[] = [];
     for (const r of rowsOf(wb.Sheets[name]).slice(1)) {
       const opt = txt(r[0]);
       if (!opt) continue;
       const cat = txt(r[1]);
-      rows.push([opt, cat || null, Math.round(num(r[3]) * 100) / 100]);
+      rows.push(cat ? [opt, cat, Math.round(num(r[3]) * 100) / 100] : [opt, null, Math.round(num(r[3]) * 100) / 100, Math.round(num(r[4]) * 100) / 100]);
     }
     ((out.toast[period] ??= {})[kind] ??= {})[loc] = rows;
     out.summary.toastSheets++;

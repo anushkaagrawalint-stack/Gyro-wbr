@@ -30,6 +30,7 @@ Object.entries(LOC_DATA).forEach(([p, kinds]) => {
     if (loc === 'All Locations') (DATA[p].totals = DATA[p].totals || {})[kind] = v.total;   // overall (all-locations) sheet
     else (DATA[p][kind] = DATA[p][kind] || {})[loc] = v.total;
     DATA[p].rev = DATA[p].rev || {}; (DATA[p].rev[loc] = DATA[p].rev[loc] || {})[kind] = v.lines;
+    DATA[p].disc = DATA[p].disc || {}; (DATA[p].disc[loc] = DATA[p].disc[loc] || {})[kind] = v.disc;   // discount amount per line
     DATA[p].cats = DATA[p].cats || {}; (DATA[p].cats[loc] = DATA[p].cats[loc] || {})[kind] = v.cats || {};   // sales categories under each line
   }));
 });
@@ -106,6 +107,8 @@ export function renderRevenue(){
     const c = CHANNELS.find(x => x.name === revFilter);
     c.lines.filter(there).forEach(l => { html += `<tr class="sub" data-line="${l.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"><td>${l}</td>${cells(lineVals(c,l))}</tr>`; });
     html += `<tr class="tot"><td>Total</td>${cells(chVals(c))}</tr>`;                 // the channel's own figures now sit on a Total line under its subcategories
+    const dsc = k => { const d = DATA[view.period]?.disc?.[revLoc]?.[k]; return d ? c.lines.reduce((s,l)=>s+(d[l]||0),0) : null; };   // net sales already has the discounts taken out; this row only shows them
+    html += `<tr class="sub"><td>Discounts</td>${cells({ a:dsc('actual'), l:dsc('ly'), b:null, w:null })}</tr>`;
   }
   document.getElementById('revBody').innerHTML = html;
 

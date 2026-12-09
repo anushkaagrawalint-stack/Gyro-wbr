@@ -85,7 +85,7 @@ export type PeriodKey = (typeof PERIODS)[number];
 export type Kind = 'actual' | 'ly';
 
 /** One Toast row: [dining option, sales category (null on the dining-option subtotal row), net sales]. */
-export type ToastRow = [string, string | null, number];
+export type ToastRow = [string, string | null, number, number?];   // the 4th value is the discount amount (net sales already has it taken out)
 
 export type ReviewRow = [string, string, string, number, number, number, number, number];
 export interface ReviewsData {

@@ -8,6 +8,8 @@ export interface LocEntry {
   lines: Record<string, number>;
   tab: string;
   cats: Record<string, Record<string, number>>;
+  /** discount amount per line (already taken out of net sales; shown as its own row under a channel) */
+  disc?: Record<string, number>;
 }
 export type LocData = Record<string, Record<string, Record<string, LocEntry>>>; // period -> kind -> location -> entry
 export interface Channel { name: string; color: string; lines: string[] }
@@ -24,12 +26,14 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
   for (const c of m.categories) for (const l of c.lines) lines[l.name] = 0; // every mapped line is present (as 0) like the reference
   const cats: Record<string, Record<string, number>> = {};
   const unmapped: Record<string, number> = {};
+  const disc: Record<string, number> = {};
   let total = 0;
-  for (const [opt, cat, net] of rows) {
+  for (const [opt, cat, net, d] of rows) {
     const line = idx.get(opt)?.line ?? UNMAPPED;
     if (line === UNMAPPED && cat == null) unmapped[opt] = (unmapped[opt] ?? 0) + net;
     if (cat == null) {
       lines[line] = (lines[line] ?? 0) + net;
+      if (d) disc[line] = (disc[line] ?? 0) + d;
       total += net;
     } else {
       const c = (cats[line] ??= {});
@@ -38,12 +42,14 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
   }
   for (const k of Object.keys(lines)) lines[k] = r2(lines[k]);
   for (const l of Object.values(cats)) for (const k of Object.keys(l)) l[k] = r2(l[k]);
-  return { total: r2(total), lines, tab, cats, unmapped };
+  for (const k of Object.keys(disc)) disc[k] = r2(disc[k]);
+  return { total: r2(total), lines, tab, cats, disc, unmapped };
 }
 
 function addInto(a: LocEntry, b: LocEntry): void {
   a.total = r2(a.total + b.total);
   for (const [k, v] of Object.entries(b.lines)) a.lines[k] = r2((a.lines[k] ?? 0) + v);
+  for (const [k, v] of Object.entries(b.disc ?? {})) (a.disc ??= {})[k] = r2((a.disc[k] ?? 0) + v);
   for (const [line, cs] of Object.entries(b.cats)) {
     const t = (a.cats[line] ??= {});
     for (const [c, v] of Object.entries(cs)) t[c] = r2((t[c] ?? 0) + v);
