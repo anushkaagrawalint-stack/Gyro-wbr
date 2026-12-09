@@ -134,8 +134,8 @@ export function renderTpd(){
     const cSales = shv(SHEET?.uePerf, /^total sales/i) ?? tot.sales, cPay = shv(SHEET?.uePerf, /^net payout/i) ?? tot.payout, cOrd = shv(SHEET?.uePerf, /^order volume/i) ?? tot.orders, cErr = shv(SHEET?.ueOps, /^order error rate/i) ?? err(tot);
     const fc = ueFigs(DATA.tpd, DATA.ueAds), fp = DATA.prev?.tpd ? ueFigs(DATA.prev.tpd, DATA.prev.ueAds) : {};   // fp: the week before, when it is in the dashboard
     kp = kcard('Total Sales', T_m0(cSales), vsLW('m', cSales, fp.sales)) + kcard('Number of Orders', T_n(cOrd), vsLW('n', cOrd, fp.ord)) +
-         kcard('Total Net Payout', T_m0(cPay), vsLW('m', cPay, fp.pay)) + kcard('Overall Error Rate', errPill(cErr), vsLW('r', cErr, fp.err)) +
-         kcard('ROAS', roasPill(fc.roas), vsLW('x', fc.roas, fp.roas));   // Uber Eats ads: ad sales / ad spend over every campaign
+         kcard('Total Net Payout', T_m0(cPay), vsLW('m', cPay, fp.pay)) + kcard('Overall Error Rate', T_p1(cErr), vsLW('r', cErr, fp.err)) +
+         kcard('ROAS', T_x2(fc.roas), vsLW('x', fc.roas, fp.roas));   // Uber Eats ads: ad sales / ad spend over every campaign
     // when the week has the "UBER EATS-DOOR DASH" tab, its tables are shown as they are; the Avg Rating column comes from the Uber Eats ratings of Reviews & Ratings (7 Days)
     const ue7 = rwRows('7').cur.filter(r => r[0]==='Uber Eats');
     html += SHEET?.uePerf ? sheetTable('UE Performance by Location', payPct(SHEET.uePerf), (r, c, h) => /^avg rating/i.test(h) ? T_rp(rwStats(ue7, ['Uber Eats'], r[0]==='All Stores' ? null : r[0]).rating) : /complaint/i.test(h) ? note(c) : c, l => trophy('ue', l)) :
@@ -170,8 +170,8 @@ export function renderTpd(){
     const err = d => div(d.errOrders, d.opsOrders)*100, pR = d => div(d.pSales,d.pSpend), sR = d => div(d.sSales,d.sSpend);
     const dp = DATA.prev?.tpd ? ddFigs(DATA.prev.tpd) : {};
     kp = kcard('Total Sales', T_m0(tot.sales), vsLW('m', tot.sales, dp.sales)) + kcard('Number of Orders', T_n(tot.orders), vsLW('n', tot.orders, dp.ord)) +
-         kcard('Total Net Payout', T_m0(tot.payout), vsLW('m', tot.payout, dp.pay)) + kcard('Overall Error Rate', errPill(err(tot)), vsLW('r', err(tot), dp.err)) +
-         kcard('Promo ROAS', roasPill(pR(tot)), vsLW('x', pR(tot), dp.pRoas)) + kcard('Sponsor ROAS', roasPill(sR(tot)), vsLW('x', sR(tot), dp.sRoas));
+         kcard('Total Net Payout', T_m0(tot.payout), vsLW('m', tot.payout, dp.pay)) + kcard('Overall Error Rate', T_p1(err(tot)), vsLW('r', err(tot), dp.err)) +
+         kcard('Promo ROAS', T_x2(pR(tot)), vsLW('x', pR(tot), dp.pRoas)) + kcard('Sponsor ROAS', T_x2(sR(tot)), vsLW('x', sR(tot), dp.sRoas));
     html += tpTable('DD Performance by Location',
       ['Location','Total Sales ($)','Net Payout ($)','% of Net Payout','Order Volume','AOV','Top Complaints'],
       L.map(([l,d,raw]) => [trophy('dd',l), T_m0(d.sales), T_m0(d.payout), T_p1(div(d.payout,d.sales)*100), T_n(d.orders), T_m0(div(d.sales,d.orders)), note(noOther(raw.topComplaint))]),

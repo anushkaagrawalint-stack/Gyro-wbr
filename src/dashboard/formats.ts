@@ -26,12 +26,20 @@ export function fmtColumns(t){                                              // o
   return labels;
 }
 export function fmtPaint(el, f, mode){
-  const [bg, fg] = fmtColors(f.color), target = (mode === 'pill' && el.querySelector('.vp')) || el;
+  const [bg, fg] = fmtColors(f.color);
+  if (mode === 'pill' && !el.querySelector('.vp')) { const w = document.createElement('span'); w.className = 'vp fmtpill'; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); }   // plain text in the cell: wrap it in a pill
+  const target = (mode === 'pill' && el.querySelector('.vp')) || el;
   if (!('fmt' in target.dataset)) target.dataset.fmt = target.getAttribute('style') || '';
   if (mode === 'text') { target.style.color = fg; target.style.fontWeight = '700'; } else { target.style.background = bg; target.style.color = fg; }
 }
+let fmtOb = null;
 export function applyFormats(){
   if (!BOOT || !(BOOT.formats || []).length) return;
+  fmtOb && fmtOb.disconnect();   // painting changes the page itself: do not watch it while it happens
+  try { applyFormatsNow(); } finally { fmtOb && fmtOb.observe(document.querySelector('main'), { childList: true, subtree: true }); }
+}
+function applyFormatsNow(){
+  document.querySelectorAll('main .fmtpill').forEach(s => s.replaceWith(...s.childNodes));   // pills made by an earlier pass are taken off first
   document.querySelectorAll('main [data-fmt]').forEach(e => { const o = e.dataset.fmt; e.removeAttribute('data-fmt'); o ? e.setAttribute('style', o) : e.removeAttribute('style'); });
   const by = {}; BOOT.formats.forEach(f => (by[fmtNorm(f.table)] = by[fmtNorm(f.table)] || []).push(f));
   document.querySelectorAll('main table').forEach(t => {
@@ -45,7 +53,7 @@ export function applyFormats(){
   });
 }
 if (BOOT) {
-  let ft; new MutationObserver(() => { clearTimeout(ft); ft = setTimeout(applyFormats, 30); }).observe(document.querySelector('main'), { childList: true, subtree: true });
+  let ft; fmtOb = new MutationObserver(() => { clearTimeout(ft); ft = setTimeout(applyFormats, 30); }); fmtOb.observe(document.querySelector('main'), { childList: true, subtree: true });
   const so = document.querySelector('.signout');
   if (so) {
     so.addEventListener('click', async () => { try { await fetch('/api/logout', { method:'POST', headers:{ 'X-Requested-With':'gwbr' } }); } catch (e) {} location.href = '/login'; }); }
