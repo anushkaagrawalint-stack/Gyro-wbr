@@ -1,0 +1,7814 @@
+{
+ "weekStart": "2026-11-30",
+ "uploadedAt": "2026-12-09T13:12:39.357Z",
+ "toast": {
+  "weekly": {
+   "actual": {
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      5954.61,
+      50.31
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2824.54,
+      1463.57
+     ],
+     [
+      "App Pickup",
+      null,
+      1210.22,
+      68.47
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1942.37,
+      961.67
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      108.1,
+      92.94
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      444,
+      328.25
+     ]
+    ],
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      5937.23,
+      145.74
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1136.64,
+      68.82
+     ],
+     [
+      "App Pickup",
+      null,
+      1655.99,
+      121.36
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1420.59,
+      504.66
+     ],
+     [
+      "App Curbside",
+      null,
+      102.34,
+      10.96
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      218.68,
+      24.71
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      455.37,
+      229.39
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      4688.22,
+      91.57
+     ],
+     [
+      "App Pickup",
+      null,
+      907.05,
+      51.35
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1721.31,
+      652.75
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1203.71,
+      412.26
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      200.7,
+      79.97
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      16.27,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      160.52,
+      105.35
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      51.14,
+      4
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      3429.77,
+      51.45
+     ],
+     [
+      "App Pickup",
+      null,
+      689.49,
+      33.88
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      454.32,
+      216.31
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      958.99,
+      411.05
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      158.58,
+      90.1
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      66.63,
+      24.99
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      65.3,
+      11
+     ]
+    ],
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      9402.36,
+      255.6
+     ],
+     [
+      "App Pickup",
+      null,
+      1071.74,
+      130.09
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2110.54,
+      903.41
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      1344.45,
+      516.55
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      15.29,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      58.75,
+      24.99
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      54.9,
+      21.24
+     ],
+     [
+      "DeliverThat",
+      null,
+      620,
+      0
+     ]
+    ],
+    "Richmond": [
+     [
+      "DoorDash -  Delivery",
+      null,
+      1481.53,
+      563.02
+     ],
+     [
+      "App Pickup",
+      null,
+      1414.84,
+      129.48
+     ],
+     [
+      "Dine In",
+      null,
+      8509.31,
+      199.47
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1380.26,
+      413.75
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      178.58,
+      106.2
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      129.39,
+      78.97
+     ],
+     [
+      "App Catering",
+      null,
+      175.01,
+      20
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "DoorDash -  Delivery",
+      null,
+      1099.24,
+      397.85
+     ],
+     [
+      "App Pickup",
+      null,
+      864.98,
+      79.09
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      977.21,
+      407.84
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      70.58,
+      44.47
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      25.59,
+      24.99
+     ],
+     [
+      "Dine In",
+      null,
+      5459.11,
+      67.45
+     ]
+    ],
+    "All Locations": [
+     [
+      "Dine In",
+      null,
+      43380.61,
+      861.59
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      11332.79,
+      4460.47
+     ],
+     [
+      "App Pickup",
+      null,
+      7814.31,
+      613.72
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      5998.2,
+      2502.74
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      807.84,
+      351.56
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1522.53,
+      925
+     ],
+     [
+      "App Curbside",
+      null,
+      102.34,
+      10.96
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      31.56,
+      0
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      116.44,
+      15
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      1344.45,
+      516.55
+     ],
+     [
+      "DeliverThat",
+      null,
+      620,
+      0
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1380.26,
+      413.75
+     ],
+     [
+      "App Catering",
+      null,
+      175.01,
+      20
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ]
+    ]
+   },
+   "ly": {
+    "Richmond": [
+     [
+      "Take Out",
+      null,
+      8837.26,
+      334.91
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2438.63,
+      0
+     ],
+     [
+      "App Pickup",
+      null,
+      2122.81,
+      262.39
+     ],
+     [
+      "Dine In",
+      null,
+      981.76,
+      45.37
+     ],
+     [
+      "Ez Cater",
+      null,
+      778,
+      21.98
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1451.71,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      287.98,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      140.94,
+      0
+     ],
+     [
+      "App Delivery",
+      null,
+      170.11,
+      20.03
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      48.55,
+      0
+     ],
+     [
+      "Phone Order",
+      null,
+      12.99,
+      0
+     ]
+    ],
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      7496.44,
+      120.37
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2522.29,
+      0
+     ],
+     [
+      "App Pickup",
+      null,
+      758.73,
+      69.29
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      526.3,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      293.29,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      153.57,
+      0
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      121.53,
+      0
+     ]
+    ],
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      8352.56,
+      280.72
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1964.69,
+      0
+     ],
+     [
+      "App Pickup",
+      null,
+      1327.99,
+      170.19
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      892.25,
+      0
+     ],
+     [
+      "App Curbside",
+      null,
+      284.54,
+      12.29
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      233.73,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      146.8,
+      0
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      71.38,
+      0
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      6766.82,
+      293.56
+     ],
+     [
+      "App Pickup",
+      null,
+      995.34,
+      110.83
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1293.33,
+      0
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      978.65,
+      0
+     ],
+     [
+      "Mobile App - Delivery",
+      null,
+      180.41,
+      20.41
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      116.39,
+      0
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      43.06,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      71.28,
+      0
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "Take Out",
+      null,
+      6734.1,
+      287.6
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1820.64,
+      0
+     ],
+     [
+      "App Pickup",
+      null,
+      976.44,
+      153.93
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      513.38,
+      0
+     ],
+     [
+      "Ez Cater",
+      null,
+      260.14,
+      0
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      125.06,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      109.39,
+      0
+     ],
+     [
+      "Phone Order",
+      null,
+      54.13,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      74.34,
+      0
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      5146.14,
+      62.04
+     ],
+     [
+      "App Pickup",
+      null,
+      558.55,
+      46.46
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      663.85,
+      0
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      409.4,
+      0
+     ],
+     [
+      "App Delivery",
+      null,
+      120.17,
+      13.98
+     ],
+     [
+      "App Curbside",
+      null,
+      15,
+      4.98
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      25.27,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      31.98,
+      0
+     ]
+    ],
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      4575.87,
+      249.68
+     ],
+     [
+      "Take Out",
+      null,
+      4153.94,
+      191.07
+     ],
+     [
+      "App Pickup",
+      null,
+      1214.48,
+      178.41
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1276.3,
+      0
+     ],
+     [
+      "Ez Cater",
+      null,
+      925.64,
+      16.99
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      382.36,
+      0
+     ],
+     [
+      "App Delivery",
+      null,
+      264.63,
+      5
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      32.41,
+      0
+     ],
+     [
+      "Doordash Takeout",
+      null,
+      21.84,
+      1.8
+     ]
+    ],
+    "All Locations": [
+     [
+      "Take Out",
+      null,
+      19725.3,
+      813.58
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      11725.28,
+      0
+     ],
+     [
+      "App Pickup",
+      null,
+      7954.34,
+      991.5
+     ],
+     [
+      "Dine In",
+      null,
+      33319.59,
+      1051.74
+     ],
+     [
+      "Ez Cater",
+      null,
+      1963.78,
+      38.97
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1451.71,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      801,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      858.69,
+      0
+     ],
+     [
+      "App Delivery",
+      null,
+      554.91,
+      39.01
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      467.26,
+      0
+     ],
+     [
+      "Phone Order",
+      null,
+      67.12,
+      0
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      3574.43,
+      0
+     ],
+     [
+      "App Curbside",
+      null,
+      299.54,
+      17.27
+     ],
+     [
+      "Mobile App - Delivery",
+      null,
+      180.41,
+      20.41
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      382.36,
+      0
+     ],
+     [
+      "Doordash Takeout",
+      null,
+      21.84,
+      1.8
+     ]
+    ]
+   }
+  },
+  "mtd": {
+   "actual": {
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      5243.22,
+      126.29
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      948.98,
+      68.82
+     ],
+     [
+      "App Pickup",
+      null,
+      1431.51,
+      101.11
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1307.09,
+      462.18
+     ],
+     [
+      "App Curbside",
+      null,
+      65.78,
+      3.98
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      167.75,
+      19.71
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      455.37,
+      229.39
+     ]
+    ],
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      5234.43,
+      42.36
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2373.85,
+      1218.61
+     ],
+     [
+      "App Pickup",
+      null,
+      969.91,
+      55.19
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1564.11,
+      797.28
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      95.11,
+      79.95
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      277.58,
+      193.03
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      3897.61,
+      80.83
+     ],
+     [
+      "App Pickup",
+      null,
+      780.46,
+      45.86
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1543.4,
+      597.77
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      994.75,
+      302.93
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      160.52,
+      105.35
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      200.7,
+      79.97
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      51.14,
+      4
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      3193.95,
+      30.89
+     ],
+     [
+      "App Pickup",
+      null,
+      628.2,
+      29.9
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      807.83,
+      327.68
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      442.02,
+      210.32
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      130.99,
+      69.71
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      66.63,
+      24.99
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      65.3,
+      11
+     ]
+    ],
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      7715.96,
+      220.15
+     ],
+     [
+      "App Pickup",
+      null,
+      960.07,
+      118.63
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1790.32,
+      814.84
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      1027.85,
+      411.2
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      58.75,
+      24.99
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      35.92,
+      21.24
+     ]
+    ],
+    "Richmond": [
+     [
+      "DoorDash -  Delivery",
+      null,
+      1306.08,
+      498.64
+     ],
+     [
+      "App Pickup",
+      null,
+      1277.93,
+      106.72
+     ],
+     [
+      "Dine In",
+      null,
+      7677.11,
+      178
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1224.33,
+      392.51
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      148.04,
+      84.96
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      129.39,
+      78.97
+     ],
+     [
+      "App Catering",
+      null,
+      175.01,
+      20
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "DoorDash -  Delivery",
+      null,
+      881.94,
+      303.89
+     ],
+     [
+      "App Pickup",
+      null,
+      776.02,
+      70.61
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      890.15,
+      370.33
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      58.68,
+      42.48
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      25.59,
+      24.99
+     ],
+     [
+      "Dine In",
+      null,
+      4681.91,
+      52.89
+     ]
+    ],
+    "All Locations": [
+     [
+      "Dine In",
+      null,
+      37644.19,
+      731.41
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      9652.4,
+      3830.25
+     ],
+     [
+      "App Pickup",
+      null,
+      6824.1,
+      528.02
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      5198.12,
+      2143.04
+     ],
+     [
+      "App Curbside",
+      null,
+      65.78,
+      3.98
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      743.92,
+      333.57
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1267.1,
+      746.16
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      116.44,
+      15
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      1027.85,
+      411.2
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1224.33,
+      392.51
+     ],
+     [
+      "App Catering",
+      null,
+      175.01,
+      20
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ]
+    ]
+   }
+  },
+  "ptd": {
+   "actual": {
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      15467.36,
+      591.93
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      3188.89,
+      1314.91
+     ],
+     [
+      "App Pickup",
+      null,
+      2149.93,
+      270.3
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      2289.25,
+      910.76
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      216.11,
+      133.17
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      174.24,
+      106.2
+     ],
+     [
+      "DeliverThat",
+      null,
+      620,
+      0
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      15.29,
+      0
+     ]
+    ],
+    "Richmond": [
+     [
+      "Dine In",
+      null,
+      16665.62,
+      1169.87
+     ],
+     [
+      "App Pickup",
+      null,
+      3389.36,
+      329.69
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2788.75,
+      1062.57
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1989.42,
+      666.08
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      315.54,
+      200.86
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      293.53,
+      167.37
+     ],
+     [
+      "App Catering",
+      null,
+      175.01,
+      20
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      240,
+      0
+     ]
+    ],
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      11701.64,
+      343.9
+     ],
+     [
+      "App Pickup",
+      null,
+      3203.48,
+      279.23
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2114.75,
+      171.9
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1980.71,
+      695.82
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      484.11,
+      250.63
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      312.35,
+      43.41
+     ],
+     [
+      "App Curbside",
+      null,
+      159.61,
+      20.19
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      63,
+      0
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      12.99,
+      0
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "Dine In",
+      null,
+      10891.58,
+      408.76
+     ],
+     [
+      "App Pickup",
+      null,
+      2025.23,
+      201.67
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      2105.99,
+      867.66
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1669.1,
+      697.8
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      214.15,
+      148.94
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      163.02,
+      86.95
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      22.58,
+      8
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ]
+    ],
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      10066.61,
+      108.77
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      5048.06,
+      2528.21
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      3477.03,
+      2061.17
+     ],
+     [
+      "App Pickup",
+      null,
+      1863.28,
+      146.81
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      847.53,
+      630.53
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      173.34,
+      130.92
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      53.75,
+      0
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      8837.91,
+      412.96
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      3248.67,
+      1186.54
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      2248.1,
+      760.82
+     ],
+     [
+      "App Pickup",
+      null,
+      2132.85,
+      194.98
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      221.63,
+      130.57
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      284.43,
+      151.94
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      99.98,
+      8
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      16.27,
+      0
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      5479.97,
+      121.12
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      1583.6,
+      596.2
+     ],
+     [
+      "App Pickup",
+      null,
+      1179.89,
+      113.35
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      976.1,
+      458.83
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      236.16,
+      129.31
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      79.71,
+      28.89
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      65.3,
+      11
+     ]
+    ],
+    "All Locations": [
+     [
+      "Dine In",
+      null,
+      79110.69,
+      3157.31
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      20078.71,
+      7727.99
+     ],
+     [
+      "App Pickup",
+      null,
+      15944.02,
+      1536.03
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      2289.25,
+      910.76
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1595.63,
+      838.13
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      2420.22,
+      1501.56
+     ],
+     [
+      "DeliverThat",
+      null,
+      620,
+      0
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      31.56,
+      0
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      1989.42,
+      666.08
+     ],
+     [
+      "App Catering",
+      null,
+      175.01,
+      20
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      240,
+      0
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      10351.04,
+      4674.44
+     ],
+     [
+      "App Curbside",
+      null,
+      159.61,
+      20.19
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      63,
+      0
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      254.6,
+      27
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ]
+    ]
+   }
+  },
+  "quarterly": {
+   "actual": {
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      69574.69,
+      2458.14
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      14452.05,
+      1180.77
+     ],
+     [
+      "App Pickup",
+      null,
+      16536.05,
+      2243.4
+     ],
+     [
+      "App Curbside",
+      null,
+      1437.63,
+      132.39
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      8081.23,
+      1369.55
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1275.72,
+      95.66
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1708.73,
+      564.98
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      77.53,
+      0
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      183,
+      0
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1307.48,
+      101.31
+     ],
+     [
+      "Doordash - Takeout",
+      null,
+      473.26,
+      42.87
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      268.91,
+      0
+     ],
+     [
+      "Phone Order",
+      null,
+      240,
+      0
+     ]
+    ],
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      59137.12,
+      625.88
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      23515.92,
+      11819.37
+     ],
+     [
+      "App Pickup",
+      null,
+      8018.6,
+      1293.41
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      16288.34,
+      10452.69
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1757.16,
+      904.7
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      147,
+      0
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      3221.54,
+      2406.21
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      597.65,
+      0
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      51023.72,
+      2303.26
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      13248.16,
+      4978.07
+     ],
+     [
+      "App Pickup",
+      null,
+      9981.23,
+      1920.06
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      12436.51,
+      4668.56
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1546.96,
+      786.69
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1218.71,
+      659.06
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      31.26,
+      0
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      593.4,
+      35
+     ]
+    ],
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      97037.98,
+      3886.09
+     ],
+     [
+      "App Pickup",
+      null,
+      11764.58,
+      2313.52
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      15503.69,
+      5979.77
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      13370.22,
+      4556.36
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      46.56,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1343.72,
+      603.99
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1502.43,
+      823.26
+     ],
+     [
+      "Doordash Takeout",
+      null,
+      84.04,
+      48.98
+     ],
+     [
+      "Doordash Delivery",
+      null,
+      1489.05,
+      469.81
+     ],
+     [
+      "DeliverThat",
+      null,
+      6397.58,
+      719.38
+     ],
+     [
+      "Uber Eats - Takeout",
+      null,
+      269.58,
+      84.96
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      12.99,
+      0
+     ],
+     [
+      "App Catering",
+      null,
+      342.99,
+      0.01
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      34789.25,
+      1090.44
+     ],
+     [
+      "App Pickup",
+      null,
+      6060.33,
+      1117.24
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      8178.32,
+      3552.48
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      5312.54,
+      2273.89
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1010.36,
+      412.35
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      31.26,
+      4
+     ],
+     [
+      "App Delivery",
+      null,
+      175.78,
+      10
+     ],
+     [
+      "App Curbside",
+      null,
+      103.15,
+      31.58
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1180.83,
+      567.49
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      204.6,
+      23
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      240,
+      0
+     ],
+     [
+      "DeliverThat",
+      null,
+      390,
+      0
+     ]
+    ],
+    "Richmond": [
+     [
+      "App Pickup",
+      null,
+      17380.44,
+      2728.52
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      14955.4,
+      4905.98
+     ],
+     [
+      "Dine In",
+      null,
+      90015.24,
+      5371.94
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      9983.87,
+      3273.49
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1872.87,
+      1138.48
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      2727.12,
+      1598.08
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      115.14,
+      0
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1493.6,
+      630.75
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1041.25,
+      316.05
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      500.01,
+      0
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      889,
+      0
+     ],
+     [
+      "Uber Eats - Takeout",
+      null,
+      196.3,
+      106.2
+     ],
+     [
+      "App Catering",
+      null,
+      435.01,
+      20
+     ],
+     [
+      "DeliverThat",
+      null,
+      183,
+      17
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "DoorDash -  Delivery",
+      null,
+      9105.61,
+      3299.74
+     ],
+     [
+      "App Pickup",
+      null,
+      10504.46,
+      1586.28
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      7138.13,
+      2649.69
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      1290.31,
+      669.74
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      43.34,
+      6
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      1205.44,
+      605.18
+     ],
+     [
+      "Phone Order",
+      null,
+      7.48,
+      12.99
+     ],
+     [
+      "DoorDash Delivery",
+      null,
+      756.61,
+      232.91
+     ],
+     [
+      "Ubereats Delivery",
+      null,
+      659.79,
+      235.33
+     ],
+     [
+      "Dine In",
+      null,
+      56647.29,
+      1879.5
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      553.8,
+      167
+     ],
+     [
+      "Ubereats Takeout",
+      null,
+      144.74,
+      84.96
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      150,
+      0
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      281,
+      0
+     ]
+    ],
+    "All Locations": [
+     [
+      "Dine In",
+      null,
+      458225.29,
+      17615.25
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      98959.15,
+      35716.18
+     ],
+     [
+      "App Pickup",
+      null,
+      80245.69,
+      13202.43
+     ],
+     [
+      "App Curbside",
+      null,
+      1540.78,
+      163.97
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      50298,
+      21730.43
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      10097.1,
+      4611.61
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      12764.8,
+      7224.26
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      492.09,
+      10
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      704,
+      0
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      2801.08,
+      732.06
+     ],
+     [
+      "Doordash - Takeout",
+      null,
+      473.26,
+      42.87
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      2731.36,
+      225
+     ],
+     [
+      "Phone Order",
+      null,
+      247.48,
+      12.99
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      13370.22,
+      4556.36
+     ],
+     [
+      "Doordash Takeout",
+      null,
+      84.04,
+      48.98
+     ],
+     [
+      "Doordash Delivery",
+      null,
+      1489.05,
+      469.81
+     ],
+     [
+      "DeliverThat",
+      null,
+      6970.58,
+      736.38
+     ],
+     [
+      "Uber Eats - Takeout",
+      null,
+      465.88,
+      191.16
+     ],
+     [
+      "App Catering",
+      null,
+      778,
+      20.01
+     ],
+     [
+      "App Delivery",
+      null,
+      175.78,
+      10
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      9983.87,
+      3273.49
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      1039,
+      0
+     ],
+     [
+      "Ez Cater",
+      null,
+      140,
+      0
+     ],
+     [
+      "DoorDash Delivery",
+      null,
+      756.61,
+      232.91
+     ],
+     [
+      "Ubereats Delivery",
+      null,
+      659.79,
+      235.33
+     ],
+     [
+      "Ubereats Takeout",
+      null,
+      144.74,
+      84.96
+     ]
+    ]
+   }
+  },
+  "ytd": {
+   "actual": {
+    "Richmond": [
+     [
+      "Take Out",
+      null,
+      164490.65,
+      7414.44
+     ],
+     [
+      "Dine In",
+      null,
+      337698.19,
+      21906.36
+     ],
+     [
+      "App Pickup",
+      null,
+      90857.11,
+      14181.41
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      81194.46,
+      9667.63
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      56639.75,
+      13127.6
+     ],
+     [
+      "Ez Cater",
+      null,
+      8943.71,
+      74.16
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      12867.49,
+      5551.24
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      10230.73,
+      1773.06
+     ],
+     [
+      "App Delivery",
+      null,
+      4160.75,
+      492.89
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      800.57,
+      12.99
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1493.6,
+      630.75
+     ],
+     [
+      "Phone Order",
+      null,
+      846.26,
+      30.38
+     ],
+     [
+      "App Catering",
+      null,
+      1727.92,
+      45
+     ],
+     [
+      "DeliverThat",
+      null,
+      1881.16,
+      73.47
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      1987.06,
+      0
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1041.25,
+      316.05
+     ],
+     [
+      "Catering (Phone/In store)",
+      null,
+      1647.62,
+      31
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      889,
+      0
+     ],
+     [
+      "Uber Eats - Takeout",
+      null,
+      196.3,
+      106.2
+     ]
+    ],
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      406557.08,
+      17807.4
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      83900.39,
+      3568.45
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      37659.84,
+      2705.46
+     ],
+     [
+      "App Curbside",
+      null,
+      9063.65,
+      1062.1
+     ],
+     [
+      "App Pickup",
+      null,
+      90469.4,
+      10715.94
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      8190.15,
+      362.09
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      5560.44,
+      1028.52
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1307.48,
+      101.31
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      343.43,
+      0
+     ],
+     [
+      "Doordash - Takeout",
+      null,
+      473.26,
+      42.87
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      1332.98,
+      5
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      1195.41,
+      0
+     ],
+     [
+      "Phone Order",
+      null,
+      927.99,
+      0
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      360,
+      0
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      288055.24,
+      15063.81
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      59648.3,
+      7880.99
+     ],
+     [
+      "App Pickup",
+      null,
+      46577.46,
+      8865.51
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      61579.9,
+      22803.21
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      4688.15,
+      1128.56
+     ],
+     [
+      "Mobile App - Delivery",
+      null,
+      4217.71,
+      383.02
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      9087.88,
+      4595.19
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      477.43,
+      0
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      337.99,
+      0.01
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      2491.17,
+      42
+     ]
+    ],
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      340145.84,
+      5061
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      121659.13,
+      16462.55
+     ],
+     [
+      "App Pickup",
+      null,
+      41835.97,
+      5953.21
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      51983.97,
+      21594.08
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      8297.81,
+      1272.91
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      7901.28,
+      4777.43
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      1013.45,
+      0
+     ],
+     [
+      "Take Out",
+      null,
+      390.7,
+      2.2
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      2639.47,
+      0
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "Take Out",
+      null,
+      19692.12,
+      992.27
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      61253.96,
+      5858.15
+     ],
+     [
+      "App Pickup",
+      null,
+      50046.48,
+      7623.86
+     ],
+     [
+      "Dine In",
+      null,
+      281047.09,
+      13261.94
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      39269.33,
+      11790.13
+     ],
+     [
+      "Ez Cater",
+      null,
+      6406.75,
+      301.78
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      7060.96,
+      3333.53
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      5006.22,
+      960.63
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      1335.48,
+      9
+     ],
+     [
+      "App Delivery",
+      null,
+      2132.57,
+      201.42
+     ],
+     [
+      "Phone Order",
+      null,
+      616.4,
+      40.21
+     ],
+     [
+      "DoorDash Delivery",
+      null,
+      756.61,
+      232.91
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      571.96,
+      0
+     ],
+     [
+      "Ubereats Delivery",
+      null,
+      659.79,
+      235.33
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      3427.23,
+      171
+     ],
+     [
+      "Ubereats Takeout",
+      null,
+      144.74,
+      84.96
+     ],
+     [
+      "Online Ordering - Takeout",
+      null,
+      86.89,
+      5
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      768,
+      0
+     ],
+     [
+      "Catering (Phone/In store)",
+      null,
+      513.99,
+      0
+     ]
+    ],
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      267596.75,
+      14770.88
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      80819.44,
+      10683.42
+     ],
+     [
+      "App Pickup",
+      null,
+      58470.02,
+      10995.94
+     ],
+     [
+      "Take Out",
+      null,
+      50289.37,
+      2229.27
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      58565.87,
+      20518.54
+     ],
+     [
+      "Ez Cater",
+      null,
+      2494.76,
+      43.93
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      10381.84,
+      5204.42
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      5610.85,
+      948.5
+     ],
+     [
+      "App Delivery",
+      null,
+      6974.28,
+      773.71
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      336.68,
+      0
+     ],
+     [
+      "Doordash Takeout",
+      null,
+      84.04,
+      48.98
+     ],
+     [
+      "App Catering",
+      null,
+      436.8,
+      46.2
+     ],
+     [
+      "Online Ordering - Takeout",
+      null,
+      30.95,
+      0
+     ],
+     [
+      "Doordash Delivery",
+      null,
+      1489.05,
+      469.81
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      489.45,
+      0
+     ],
+     [
+      "DeliverThat",
+      null,
+      7120.18,
+      719.38
+     ],
+     [
+      "Uber Eats - Takeout",
+      null,
+      269.58,
+      84.96
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      583,
+      0
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      193813.48,
+      5296.79
+     ],
+     [
+      "App Pickup",
+      null,
+      30757.46,
+      5043.16
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      29935.87,
+      7143.54
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      17443.88,
+      6637.93
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      5097.08,
+      1440.87
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      371.49,
+      4
+     ],
+     [
+      "App Curbside",
+      null,
+      819.91,
+      241.01
+     ],
+     [
+      "App Delivery",
+      null,
+      1744.43,
+      192.64
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      4233.92,
+      1877.24
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      575.67,
+      23
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      718.99,
+      5
+     ],
+     [
+      "Take Out",
+      null,
+      39.95,
+      0
+     ],
+     [
+      "DeliverThat",
+      null,
+      390,
+      0
+     ]
+    ],
+    "All Locations": [
+     [
+      "Take Out",
+      null,
+      234902.79,
+      10638.18
+     ],
+     [
+      "Dine In",
+      null,
+      2114913.67,
+      93168.18
+     ],
+     [
+      "App Pickup",
+      null,
+      409013.9,
+      63379.03
+     ],
+     [
+      "DoorDash -  Delivery",
+      null,
+      518411.55,
+      61264.73
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      56639.75,
+      13127.6
+     ],
+     [
+      "Ez Cater",
+      null,
+      17845.22,
+      419.87
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      57093.81,
+      26367.57
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      47120.99,
+      7886.62
+     ],
+     [
+      "App Delivery",
+      null,
+      15012.03,
+      1660.66
+     ],
+     [
+      "Grubhub - Takeout",
+      null,
+      4678.53,
+      25.99
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      2801.08,
+      732.06
+     ],
+     [
+      "Phone Order",
+      null,
+      2390.65,
+      70.59
+     ],
+     [
+      "App Catering",
+      null,
+      2164.72,
+      91.2
+     ],
+     [
+      "DeliverThat",
+      null,
+      9391.34,
+      792.85
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      12805.46,
+      236
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      208978.17,
+      65846.86
+     ],
+     [
+      "Catering (Phone/In store)",
+      null,
+      2161.61,
+      31
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      2600,
+      0
+     ],
+     [
+      "Uber Eats - Takeout",
+      null,
+      465.88,
+      191.16
+     ],
+     [
+      "App Curbside",
+      null,
+      9883.56,
+      1303.11
+     ],
+     [
+      "Doordash - Takeout",
+      null,
+      473.26,
+      42.87
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      2961.92,
+      10.01
+     ],
+     [
+      "Mobile App - Delivery",
+      null,
+      4217.71,
+      383.02
+     ],
+     [
+      "DoorDash Delivery",
+      null,
+      756.61,
+      232.91
+     ],
+     [
+      "Ubereats Delivery",
+      null,
+      659.79,
+      235.33
+     ],
+     [
+      "Ubereats Takeout",
+      null,
+      144.74,
+      84.96
+     ],
+     [
+      "Online Ordering - Takeout",
+      null,
+      117.84,
+      5
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      58565.87,
+      20518.54
+     ],
+     [
+      "Doordash Takeout",
+      null,
+      84.04,
+      48.98
+     ],
+     [
+      "Doordash Delivery",
+      null,
+      1489.05,
+      469.81
+     ]
+    ]
+   }
+  }
+ },
+ "workbook": "Input-Gyro Republic WBR (9).xlsx",
+ "reviews": {
+  "so7_90": [
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-30",
+    5,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-30",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-30",
+    1,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-23",
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-23",
+    5,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-23",
+    1,
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-16",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-16",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-16",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-09",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-09",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-09",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-02",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-02",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-10-26",
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-10-26",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-10-26",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-10-19",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-10-19",
+    6,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-10-19",
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-10-12",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-10-12",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-10-12",
+    4,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-10-05",
+    0,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-10-05",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-09-28",
+    2,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-09-28",
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-09-28",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-09-21",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-09-21",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-09-21",
+    0,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-09-14",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-09-14",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-09-14",
+    0,
+    2,
+    0,
+    2,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-09-07",
+    16,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-09-07",
+    3,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-09-07",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-30",
+    12,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-30",
+    6,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-30",
+    8,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-23",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-23",
+    3,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-23",
+    14,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-16",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-16",
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-16",
+    17,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-09",
+    22,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-09",
+    8,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-09",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-02",
+    8,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-02",
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-02",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-10-26",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-10-26",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-10-26",
+    8,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-10-19",
+    8,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-10-19",
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-10-19",
+    1,
+    3,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-10-12",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-10-12",
+    5,
+    0,
+    0,
+    1,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-10-12",
+    6,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-10-05",
+    3,
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-10-05",
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-10-05",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-09-28",
+    3,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-09-28",
+    4,
+    2,
+    1,
+    0,
+    2
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-09-28",
+    5,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-09-21",
+    1,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-09-21",
+    10,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-09-21",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-09-14",
+    13,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-09-14",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-09-14",
+    0,
+    2,
+    0,
+    3,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-09-07",
+    12,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-09-07",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-09-07",
+    7,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-30",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-11-30",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-23",
+    1,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-23",
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-16",
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-16",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-09",
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-11-09",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-09",
+    2,
+    1,
+    2,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-02",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-11-02",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-02",
+    2,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-10-26",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-10-26",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-10-26",
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-10-19",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-10-19",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-10-19",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-10-12",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-10-12",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-10-12",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-10-05",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-10-05",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-10-05",
+    2,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-09-28",
+    2,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-09-28",
+    8,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-09-28",
+    0,
+    2,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-09-21",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-09-21",
+    10,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-09-21",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-09-14",
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-09-14",
+    21,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-09-14",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-09-07",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-09-07",
+    1,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-09-07",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-30",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-23",
+    2,
+    4,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-23",
+    12,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-23",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Yelp",
+    "Fondren",
+    "2026-11-23",
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-16",
+    20,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-16",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-16",
+    0,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-09",
+    1,
+    6,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-09",
+    16,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-09",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-02",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-02",
+    5,
+    2,
+    0,
+    3,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-02",
+    7,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-10-26",
+    5,
+    2,
+    2,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-10-26",
+    4,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-10-26",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-10-19",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-10-19",
+    2,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-10-19",
+    4,
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-10-12",
+    3,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-10-12",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-10-12",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-10-05",
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-10-05",
+    5,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-10-05",
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-09-28",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-09-21",
+    2,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-09-21",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-09-21",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-09-14",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-09-14",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-09-14",
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-09-07",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-09-07",
+    6,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-09-07",
+    2,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-30",
+    2,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-30",
+    6,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-30",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-23",
+    1,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-23",
+    8,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-23",
+    2,
+    3,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-16",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-16",
+    28,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-16",
+    0,
+    1,
+    0,
+    0,
+    2
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-09",
+    0,
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-09",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-09",
+    11,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Yelp",
+    "Richmond",
+    "2026-11-09",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Yelp",
+    "Richmond",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-02",
+    3,
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-02",
+    9,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-10-26",
+    16,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-10-26",
+    1,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-10-26",
+    6,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-10-19",
+    3,
+    1,
+    0,
+    0,
+    2
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-10-19",
+    1,
+    3,
+    0,
+    2,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-10-19",
+    5,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-10-12",
+    0,
+    3,
+    0,
+    2,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-10-12",
+    7,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-10-12",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Yelp",
+    "Richmond",
+    "2026-10-12",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-10-05",
+    6,
+    0,
+    0,
+    1,
+    1
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-10-05",
+    1,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-10-05",
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-09-28",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-09-28",
+    7,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-09-28",
+    3,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-09-21",
+    1,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-09-21",
+    1,
+    2,
+    0,
+    3,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-09-21",
+    7,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Yelp",
+    "Richmond",
+    "2026-09-14",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-09-14",
+    6,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-09-14",
+    7,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-09-14",
+    2,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-09-07",
+    4,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-09-07",
+    1,
+    0,
+    0,
+    1,
+    3
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-09-07",
+    4,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-30",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-30",
+    5,
+    10,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-23",
+    1,
+    6,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-23",
+    7,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-23",
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-16",
+    7,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-16",
+    2,
+    11,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-16",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-09",
+    1,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-09",
+    9,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-09",
+    9,
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-02",
+    7,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-02",
+    3,
+    7,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-02",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-10-26",
+    9,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-10-26",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-10-26",
+    6,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-10-19",
+    11,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-10-19",
+    6,
+    5,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-10-19",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-10-12",
+    8,
+    2,
+    0,
+    3,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-10-12",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-10-12",
+    5,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-10-05",
+    5,
+    7,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-10-05",
+    10,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-10-05",
+    3,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-09-28",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-09-28",
+    6,
+    6,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-09-28",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-09-21",
+    5,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-09-21",
+    10,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-09-21",
+    5,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-09-14",
+    2,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-09-14",
+    6,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-09-14",
+    6,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-09-07",
+    3,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-09-07",
+    3,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-09-07",
+    8,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-30",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-30",
+    4,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-23",
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-23",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-23",
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-16",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-16",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-16",
+    3,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-09",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-09",
+    0,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-09",
+    4,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-02",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-02",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-02",
+    1,
+    4,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-10-26",
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-10-26",
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-10-26",
+    7,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-10-19",
+    7,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-10-19",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-10-19",
+    2,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-10-12",
+    1,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-10-12",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-10-12",
+    5,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-10-05",
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-10-05",
+    2,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-09-28",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-09-28",
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-09-28",
+    6,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-09-21",
+    4,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-09-21",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-09-14",
+    1,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-09-14",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-09-14",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-09-07",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-09-07",
+    5,
+    1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "so30": [
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-30",
+    4,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-30",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-23",
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-23",
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-23",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-16",
+    3,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-16",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-16",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-09",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-09",
+    0,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-09",
+    4,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Missouri City",
+    "2026-11-02",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Missouri City",
+    "2026-11-02",
+    1,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Missouri City",
+    "2026-11-02",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-30",
+    5,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-30",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-30",
+    1,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-23",
+    5,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-23",
+    1,
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-23",
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-16",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-16",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-16",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-09",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Sugar Land",
+    "2026-11-09",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-09",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Sugar Land",
+    "2026-11-02",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Sugar Land",
+    "2026-11-02",
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-30",
+    12,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-30",
+    8,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-30",
+    6,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-23",
+    14,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-23",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-23",
+    3,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-16",
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-16",
+    17,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-16",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-09",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-09",
+    22,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-09",
+    8,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Katy",
+    "2026-11-02",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Katy",
+    "2026-11-02",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Katy",
+    "2026-11-02",
+    3,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-30",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-23",
+    12,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-23",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Yelp",
+    "Fondren",
+    "2026-11-23",
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-23",
+    2,
+    4,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-16",
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-16",
+    0,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-16",
+    20,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-09",
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-09",
+    16,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-09",
+    1,
+    6,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Fondren",
+    "2026-11-02",
+    6,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Fondren",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Fondren",
+    "2026-11-02",
+    1,
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-11-30",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-30",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-23",
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-23",
+    1,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-16",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-16",
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-09",
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-11-09",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-09",
+    2,
+    1,
+    2,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Pearland",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Pearland",
+    "2026-11-02",
+    2,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Pearland",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-30",
+    2,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-30",
+    6,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-30",
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-23",
+    8,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-23",
+    1,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-23",
+    2,
+    3,
+    0,
+    1,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-16",
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-16",
+    28,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-16",
+    0,
+    1,
+    0,
+    0,
+    2
+   ],
+   [
+    "Yelp",
+    "Richmond",
+    "2026-11-09",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-09",
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-09",
+    11,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-09",
+    0,
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "Yelp",
+    "Richmond",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Richmond",
+    "2026-11-02",
+    3,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Richmond",
+    "2026-11-02",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Richmond",
+    "2026-11-02",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-30",
+    4,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-30",
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-30",
+    5,
+    10,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-23",
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-23",
+    1,
+    6,
+    0,
+    1,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-23",
+    7,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-16",
+    2,
+    11,
+    0,
+    1,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-16",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-16",
+    7,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "Google",
+    "Spring",
+    "2026-11-09",
+    1,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-09",
+    9,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-09",
+    9,
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "DoorDash",
+    "Spring",
+    "2026-11-02",
+    1,
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "Uber Eats",
+    "Spring",
+    "2026-11-02",
+    2,
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "loyalty": {
+  "locations": {
+   "Fondren": {
+    "sales": 5185.82,
+    "salesVar": 26.4,
+    "activeUsers": 239,
+    "activeMembers": 226,
+    "totalUsers": 22586,
+    "totalMembers": 19486,
+    "loyaltyPct": 0.863,
+    "newMembers": 26,
+    "newApp": 11,
+    "newWeb": 7
+   },
+   "Richmond": {
+    "sales": 6421.14,
+    "salesVar": 5.3,
+    "activeUsers": 267,
+    "activeMembers": 243,
+    "totalUsers": 22158,
+    "totalMembers": 15387,
+    "loyaltyPct": 0.694,
+    "newMembers": 9,
+    "newApp": 5,
+    "newWeb": 4
+   },
+   "Sugar Land": {
+    "sales": 3740.22,
+    "salesVar": -18.2,
+    "activeUsers": 158,
+    "activeMembers": 142,
+    "totalUsers": 11908,
+    "totalMembers": 9197,
+    "loyaltyPct": 0.772,
+    "newMembers": 16,
+    "newApp": 6,
+    "newWeb": 7
+   },
+   "Missouri City": {
+    "sales": 4896.85,
+    "salesVar": 10.4,
+    "activeUsers": 195,
+    "activeMembers": 187,
+    "totalUsers": 6540,
+    "totalMembers": 5638,
+    "loyaltyPct": 0.862,
+    "newMembers": 19,
+    "newApp": 8,
+    "newWeb": 7
+   },
+   "Katy": {
+    "sales": 2821.57,
+    "salesVar": -10.1,
+    "activeUsers": 113,
+    "activeMembers": 110,
+    "totalUsers": 7412,
+    "totalMembers": 5582,
+    "loyaltyPct": 0.753,
+    "newMembers": 19,
+    "newApp": 3,
+    "newWeb": 10
+   },
+   "Spring": {
+    "sales": 1724.22,
+    "salesVar": 54.9,
+    "activeUsers": 58,
+    "activeMembers": 51,
+    "totalUsers": 2006,
+    "totalMembers": 1645,
+    "loyaltyPct": 0.82,
+    "newMembers": 21,
+    "newApp": 9,
+    "newWeb": 12
+   },
+   "Pearland": {
+    "sales": 1395.67,
+    "salesVar": 36.1,
+    "activeUsers": 47,
+    "activeMembers": 43,
+    "totalUsers": 1699,
+    "totalMembers": 1444,
+    "loyaltyPct": 0.85,
+    "newMembers": 15,
+    "newApp": 6,
+    "newWeb": 9
+   }
+  },
+  "campaigns": [
+   {
+    "name": "Free Hummus & Pita Chips",
+    "generated": 33,
+    "redeemed": 2,
+    "discount": 11.98,
+    "sales": 45.17
+   },
+   {
+    "name": "Free Entrée of Choice - 2,500 Points",
+    "generated": 4,
+    "redeemed": 2,
+    "discount": 25.98,
+    "sales": 14.04
+   },
+   {
+    "name": "Your First Rice Bowl Is On Us",
+    "generated": 5,
+    "redeemed": 4,
+    "discount": 51.96,
+    "sales": 36.77
+   },
+   {
+    "name": "Free Bottle Drink, Brownie or a Baklava",
+    "generated": 79,
+    "redeemed": 23,
+    "discount": 96.27,
+    "sales": 476.32
+   },
+   {
+    "name": "Free Fries or Protein Cup",
+    "generated": 46,
+    "redeemed": 4,
+    "discount": 19.96,
+    "sales": 65.99
+   },
+   {
+    "name": "BOGO FREE – Loaded Fries, Pita, or Gyrito",
+    "generated": 6,
+    "redeemed": 1,
+    "discount": 11.99,
+    "sales": 15.42
+   },
+   {
+    "name": "Free Drink or a Cookie",
+    "generated": 122,
+    "redeemed": 57,
+    "discount": 168.43,
+    "sales": 1107.7
+   },
+   {
+    "name": "BOGO 50% OFF Reward",
+    "generated": 37,
+    "redeemed": 19,
+    "discount": 122.45,
+    "sales": 548.66
+   },
+   {
+    "name": "$5 OFF $15 - Unlock at 1,000 Points",
+    "generated": 24,
+    "redeemed": 6,
+    "discount": 30,
+    "sales": 126.77
+   },
+   {
+    "name": "50% off Entree",
+    "generated": 132,
+    "redeemed": 5,
+    "discount": 32.5,
+    "sales": 130.44
+   },
+   {
+    "name": "BOGO - FREE Rice or Salad Bowl",
+    "generated": 5,
+    "redeemed": 1,
+    "discount": 12.99,
+    "sales": 53.52
+   },
+   {
+    "name": "Birthday Treat: Free Dessert or Drink",
+    "generated": 2453,
+    "redeemed": 25,
+    "discount": 97.75,
+    "sales": 417.82
+   },
+   {
+    "name": "25% Off",
+    "generated": 69,
+    "redeemed": 4,
+    "discount": 47.49,
+    "sales": 303.09
+   },
+   {
+    "name": "Republic Insider Bonus: BOGO On Us",
+    "generated": 20,
+    "redeemed": 2,
+    "discount": 25.98,
+    "sales": 54.09
+   },
+   {
+    "name": "Exclusive Reward: FREE Drink",
+    "generated": 511,
+    "redeemed": 10,
+    "discount": 30.5,
+    "sales": 189.03
+   },
+   {
+    "name": "Welcome Bonus: $5 OFF Your Meal",
+    "generated": 102,
+    "redeemed": 6,
+    "discount": 22.39,
+    "sales": 104.49
+   }
+  ]
+ },
+ "marketing": {
+  "apollo": {
+   "7": [
+    {
+     "name": "Gyro Thanksgiving Sequence | 12 Nov",
+     "sent": 114,
+     "delivered": 113,
+     "bounced": 1,
+     "spamBlocked": 1,
+     "unsubscribed": 0,
+     "opened": 9,
+     "replied": 0
+    }
+   ],
+   "30": [
+    {
+     "name": "Gyro Thanksgiving Sequence | 12 Nov",
+     "sent": 1536,
+     "delivered": 1509,
+     "bounced": 27,
+     "spamBlocked": 36,
+     "unsubscribed": 0,
+     "opened": 174,
+     "replied": 1
+    },
+    {
+     "name": "Gyro EzCater Base | September 22",
+     "sent": 17,
+     "delivered": 16,
+     "bounced": 1,
+     "spamBlocked": 0,
+     "unsubscribed": 0,
+     "opened": 0,
+     "replied": 0
+    },
+    {
+     "name": "Gyro Republic - Aug 12",
+     "sent": 1168,
+     "delivered": 1163,
+     "bounced": 5,
+     "spamBlocked": 6,
+     "unsubscribed": 2,
+     "opened": 81,
+     "replied": 0
+    },
+    {
+     "name": "Gyro Halloween Sequence | 6 October 2026",
+     "sent": 81,
+     "delivered": 77,
+     "bounced": 4,
+     "spamBlocked": 0,
+     "unsubscribed": 0,
+     "opened": 8,
+     "replied": 0
+    }
+   ]
+  }
+ },
+ "ueAds": [
+  {
+   "campaign": "Ad Campaign 09/25/2026",
+   "location": "Pearland",
+   "sales": 710.14,
+   "spend": 83,
+   "roas": 8.56,
+   "impressions": 4391,
+   "clicks": 116,
+   "ctr": 2.6417672511956276,
+   "orders": 18,
+   "conv": 15.517241379310345,
+   "cpo": 4.61,
+   "newCustomers": null
+  }
+ ],
+ "tpd": {
+  "ue": {
+   "Spring": {
+    "payout": 1889.94,
+    "adSpend": 60.31,
+    "sales": 4045.42,
+    "orders": 106,
+    "accOrders": 106,
+    "inaccurate": 2,
+    "missing": 2,
+    "waitSum": 196.71,
+    "waitN": 85,
+    "avoidSum": 87.16,
+    "avoidN": 85,
+    "avoidOrders": 34,
+    "ratSum": 40,
+    "ratN": 8,
+    "uptime": 99.93,
+    "topComplaint": "Not so tasty"
+   },
+   "Sugar Land": {
+    "payout": 536.08,
+    "adSpend": 18.9,
+    "sales": 1244.17,
+    "orders": 43,
+    "accOrders": 43,
+    "inaccurate": 0,
+    "waitSum": 81.12,
+    "waitN": 36,
+    "avoidSum": 29.45,
+    "avoidN": 36,
+    "avoidOrders": 13,
+    "ratSum": 25,
+    "ratN": 5,
+    "uptime": 100,
+    "topComplaint": ""
+   },
+   "Pearland": {
+    "payout": 439.94,
+    "adSpend": 81.82,
+    "sales": 811.13,
+    "orders": 22,
+    "accOrders": 22,
+    "inaccurate": 0,
+    "waitSum": 65.99,
+    "waitN": 18,
+    "avoidSum": 37.36,
+    "avoidN": 18,
+    "avoidOrders": 10,
+    "ratSum": 9,
+    "ratN": 3,
+    "uptime": 100,
+    "topComplaint": "Poorly packed, Not so tasty, Not worth price"
+   },
+   "Fondren": {
+    "payout": 1061.55,
+    "adSpend": 41.8,
+    "sales": 1852.99,
+    "orders": 45,
+    "accOrders": 45,
+    "inaccurate": 1,
+    "missing": 1,
+    "waitSum": 56.67,
+    "waitN": 36,
+    "avoidSum": 19.31,
+    "avoidN": 36,
+    "avoidOrders": 12,
+    "ratSum": 25,
+    "ratN": 5,
+    "uptime": 96.8,
+    "topComplaint": ""
+   },
+   "Missouri City": {
+    "payout": 1121.65,
+    "adSpend": 42.73,
+    "sales": 1972.4,
+    "orders": 48,
+    "accOrders": 49,
+    "inaccurate": 0,
+    "waitSum": 66.51,
+    "waitN": 36,
+    "avoidSum": 27.51,
+    "avoidN": 36,
+    "avoidOrders": 14,
+    "ratSum": 10,
+    "ratN": 2,
+    "uptime": 100,
+    "topComplaint": "Not so tasty"
+   },
+   "Richmond": {
+    "payout": 1215.29,
+    "adSpend": 50.45,
+    "sales": 2098,
+    "orders": 51,
+    "accOrders": 51,
+    "inaccurate": 0,
+    "waitSum": 79.99,
+    "waitN": 34,
+    "avoidSum": 34.63,
+    "avoidN": 34,
+    "avoidOrders": 12,
+    "ratSum": 6,
+    "ratN": 3,
+    "uptime": 99.93,
+    "topComplaint": ""
+   },
+   "Katy": {
+    "payout": 745.02,
+    "adSpend": 44.37,
+    "sales": 1551.51,
+    "orders": 55,
+    "accOrders": 55,
+    "inaccurate": 0,
+    "waitSum": 71.52,
+    "waitN": 47,
+    "avoidSum": 23.69,
+    "avoidN": 47,
+    "avoidOrders": 15,
+    "ratSum": 20,
+    "ratN": 4,
+    "uptime": 100,
+    "topComplaint": "Poorly packed"
+   }
+  },
+  "dd": {
+   "Sugar Land": {
+    "payout": 205.52,
+    "ordersInclCancel": 49,
+    "cancelledSales": 0,
+    "orders": 49,
+    "sales": 1547.67,
+    "opsOrders": 49,
+    "delivered": 49,
+    "errOrders": 0,
+    "errCharges": 0,
+    "cancels": 0,
+    "avoidCancels": 0,
+    "avoidWaitMin": 0.76,
+    "waitMin": 2.38,
+    "uptime": 99.4,
+    "downMin": 32,
+    "ratN": 3,
+    "dislike": 0,
+    "loved": 1,
+    "like": 2,
+    "pOrders": 24,
+    "pSales": 1142.01,
+    "pSpend": 485.61,
+    "sImpr": 2028,
+    "sClicks": 97,
+    "sOrders": 27,
+    "sSales": 833.42,
+    "sSpend": 111.71,
+    "topComplaint": ""
+   },
+   "Richmond": {
+    "payout": 1199.09,
+    "ordersInclCancel": 60,
+    "cancelledSales": 0,
+    "orders": 60,
+    "sales": 2252.91,
+    "opsOrders": 61,
+    "delivered": 60,
+    "errOrders": 6,
+    "errCharges": 47.34,
+    "cancels": 1,
+    "avoidCancels": 1,
+    "avoidWaitMin": 0.77,
+    "waitMin": 2.9,
+    "uptime": 100,
+    "downMin": 0,
+    "ratN": 4,
+    "dislike": 1,
+    "loved": 1,
+    "like": 2,
+    "pOrders": 35,
+    "pSales": 1802.38,
+    "pSpend": 714.71,
+    "sImpr": 3472,
+    "sClicks": 189,
+    "sOrders": 41,
+    "sSales": 1697.69,
+    "sSpend": 199.79,
+    "topComplaint": "Bad quality"
+   },
+   "Fondren": {
+    "payout": 1664.46,
+    "ordersInclCancel": 89,
+    "cancelledSales": 0,
+    "orders": 89,
+    "sales": 3090.62,
+    "opsOrders": 89,
+    "delivered": 89,
+    "errOrders": 1,
+    "errCharges": 2.7,
+    "cancels": 0,
+    "avoidCancels": 0,
+    "avoidWaitMin": 1.13,
+    "waitMin": 3.47,
+    "uptime": 100,
+    "downMin": 0,
+    "ratN": 5,
+    "dislike": 0,
+    "loved": 4,
+    "like": 1,
+    "pOrders": 37,
+    "pSales": 1995.07,
+    "pSpend": 858.14,
+    "sImpr": 4055,
+    "sClicks": 222,
+    "sOrders": 47,
+    "sSales": 1752.41,
+    "sSpend": 203.38,
+    "topComplaint": ""
+   },
+   "Missouri City": {
+    "payout": 1097.39,
+    "ordersInclCancel": 55,
+    "cancelledSales": 0,
+    "orders": 55,
+    "sales": 1448.85,
+    "opsOrders": 55,
+    "delivered": 55,
+    "errOrders": 1,
+    "errCharges": 0,
+    "cancels": 0,
+    "avoidCancels": 0,
+    "avoidWaitMin": 0.71,
+    "waitMin": 3.24,
+    "uptime": 100,
+    "downMin": 0,
+    "ratN": 0,
+    "dislike": 0,
+    "loved": 0,
+    "like": 0,
+    "pOrders": 18,
+    "pSales": 717.96,
+    "pSpend": 141.16,
+    "sImpr": 3127,
+    "sClicks": 116,
+    "sOrders": 32,
+    "sSales": 814.4,
+    "sSpend": 129.77,
+    "topComplaint": ""
+   },
+   "Spring": {
+    "payout": 2435.39,
+    "ordersInclCancel": 149,
+    "cancelledSales": 2,
+    "orders": 147,
+    "sales": 4503.73,
+    "opsOrders": 149,
+    "delivered": 147,
+    "errOrders": 2,
+    "errCharges": 31.99,
+    "cancels": 2,
+    "avoidCancels": 0,
+    "avoidWaitMin": 0.93,
+    "waitMin": 3.67,
+    "uptime": 99.78,
+    "downMin": 12,
+    "ratN": 10,
+    "dislike": 1,
+    "loved": 3,
+    "like": 6,
+    "pOrders": 119,
+    "pSales": 3922.68,
+    "pSpend": 1755.48,
+    "sImpr": 1962,
+    "sClicks": 132,
+    "sOrders": 29,
+    "sSales": 968.85,
+    "sSpend": 87.15,
+    "topComplaint": "Bad quality, Bland flavor"
+   },
+   "Katy": {
+    "payout": 991.94,
+    "ordersInclCancel": 73,
+    "cancelledSales": 0,
+    "orders": 73,
+    "sales": 2654.73,
+    "opsOrders": 73,
+    "delivered": 73,
+    "errOrders": 2,
+    "errCharges": 0,
+    "cancels": 0,
+    "avoidCancels": 0,
+    "avoidWaitMin": 0.97,
+    "waitMin": 2.87,
+    "uptime": 100,
+    "downMin": 0,
+    "ratN": 9,
+    "dislike": 0,
+    "loved": 7,
+    "like": 2,
+    "pOrders": 35,
+    "pSales": 1857.53,
+    "pSpend": 811.36,
+    "sImpr": 3321,
+    "sClicks": 170,
+    "sOrders": 31,
+    "sSales": 1135.5,
+    "sSpend": 155.68,
+    "topComplaint": ""
+   },
+   "Pearland": {
+    "payout": 731.49,
+    "ordersInclCancel": 43,
+    "cancelledSales": 0,
+    "orders": 43,
+    "sales": 1417.68,
+    "opsOrders": 45,
+    "delivered": 43,
+    "errOrders": 0,
+    "errCharges": 0,
+    "cancels": 2,
+    "avoidCancels": 2,
+    "avoidWaitMin": 1.21,
+    "waitMin": 3.74,
+    "uptime": 100,
+    "downMin": 0,
+    "ratN": 4,
+    "dislike": 0,
+    "loved": 3,
+    "like": 1,
+    "pOrders": 29,
+    "pSales": 1200.34,
+    "pSpend": 458.89,
+    "sImpr": 2510,
+    "sClicks": 148,
+    "sOrders": 26,
+    "sSales": 947.9,
+    "sSpend": 138.97,
+    "topComplaint": ""
+   }
+  },
+  "sheet": {
+   "uePerf": {
+    "head": [
+     "Location",
+     "Total Sales",
+     "Net Payout",
+     "Order Volume",
+     "AOV",
+     "Avg Rating - Weekly",
+     "Top Complaint"
+    ],
+    "rows": [
+     [
+      "Fondren",
+      "$1,952",
+      "$1,070",
+      "46",
+      "$42.4",
+      "",
+      "-"
+     ],
+     [
+      "Sugar Land",
+      "$1,518",
+      "$569",
+      "49",
+      "$31.0",
+      "",
+      "-"
+     ],
+     [
+      "Richmond",
+      "$2,079",
+      "$1,209",
+      "49",
+      "$42.4",
+      "",
+      "-"
+     ],
+     [
+      "Katy",
+      "$1,882",
+      "$778",
+      "58",
+      "$32.4",
+      "",
+      "-"
+     ],
+     [
+      "Missouri City",
+      "$2,610",
+      "$1,521",
+      "60",
+      "$43.5",
+      "",
+      "-"
+     ],
+     [
+      "Spring",
+      "$3,717",
+      "$1,817",
+      "98",
+      "$37.9",
+      "",
+      "Cold food"
+     ],
+     [
+      "Pearland",
+      "$919",
+      "$394",
+      "26",
+      "$35.3",
+      "",
+      "Missing beverage"
+     ],
+     [
+      "All Stores",
+      "$14,677",
+      "$7,359",
+      "386",
+      "$38.0",
+      "",
+      "-"
+     ]
+    ]
+   },
+   "ueOps": {
+    "head": [
+     "Location",
+     "Order Error Rate (%)",
+     "Missing Items",
+     "Customisation error item count",
+     "Wrong order/item",
+     "Quality Issues",
+     "Average Courier Wait (mins)",
+     "Avoidable Wait Time",
+     "Orders with Avoidable Wait",
+     "Avoidable Cancellation Rate",
+     "Menu Conversion Rate",
+     "Uptime (%)"
+    ],
+    "rows": [
+     [
+      "Fondren",
+      "0.0%",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1 min 9 sec",
+      "0 min 7 sec",
+      "5",
+      "0%",
+      "12%",
+      "100%"
+     ],
+     [
+      "Sugar Land",
+      "2.1%",
+      "1",
+      "0",
+      "0",
+      "0",
+      "2 min 54 sec",
+      "1 min 13 sec",
+      "19",
+      "0%",
+      "23%",
+      "100%"
+     ],
+     [
+      "Richmond",
+      "0.0%",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1 min 38 sec",
+      "0 min 23 sec",
+      "17",
+      "0%",
+      "14%",
+      "100%"
+     ],
+     [
+      "Katy",
+      "1.7%",
+      "1",
+      "0",
+      "1",
+      "0",
+      "1 min 40 sec",
+      "0 min 15 sec",
+      "41",
+      "0%",
+      "17%",
+      "100%"
+     ],
+     [
+      "Missouri City",
+      "0.0%",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1 min 56 sec",
+      "0 min 20 sec",
+      "48",
+      "0%",
+      "20%",
+      "100%"
+     ],
+     [
+      "Spring",
+      "2.1%",
+      "2",
+      "0",
+      "1",
+      "0",
+      "1 min 35 sec",
+      "0 min 23 sec",
+      "24",
+      "1%",
+      "14%",
+      "100%"
+     ],
+     [
+      "Pearland",
+      "3.9%",
+      "0",
+      "2",
+      "0",
+      "0",
+      "3 min 45 sec",
+      "2 min 23 sec",
+      "10",
+      "4%",
+      "13%",
+      "100%"
+     ],
+     [
+      "All Stores",
+      "1.31%",
+      "4",
+      "2",
+      "2",
+      "0",
+      "1 min 55 sec",
+      "0 min 42 sec",
+      "164",
+      "1%",
+      "15%",
+      "100%"
+     ]
+    ]
+   },
+   "ddRating": {
+    "head": [
+     "Location",
+     "Love (%)",
+     "Like (%)",
+     "Dislike (%)",
+     "Total Reviews"
+    ],
+    "rows": [
+     [
+      "Fondren",
+      "100%",
+      "0%",
+      "0%",
+      "3"
+     ],
+     [
+      "Sugar Land",
+      "33%",
+      "68%",
+      "0%",
+      "3"
+     ],
+     [
+      "Richmond",
+      "40%",
+      "40%",
+      "20%",
+      "5"
+     ],
+     [
+      "Katy",
+      "80%",
+      "20%",
+      "0%",
+      "10"
+     ],
+     [
+      "Missouri City",
+      "NA",
+      "NA",
+      "NA",
+      "0"
+     ],
+     [
+      "Spring",
+      "35%",
+      "59%",
+      "6%",
+      "17"
+     ],
+     [
+      "Pearland",
+      "75%",
+      "25%",
+      "0%",
+      "4"
+     ],
+     [
+      "All Stores",
+      "55%",
+      "40%",
+      "5%",
+      "42"
+     ]
+    ]
+   }
+  }
+ }
+}
