@@ -38,7 +38,7 @@
  },
  {
   "weekStart": "2026-11-30",
-  "uploadedAt": "2026-12-09T14:46:21.799Z",
+  "uploadedAt": "2026-12-09T14:58:55.173Z",
   "sections": [
    "toast",
    "reviews",
@@ -46,6 +46,7 @@
    "marketing",
    "ueAds",
    "audit",
+   "retention",
    "tpd"
   ]
  }
