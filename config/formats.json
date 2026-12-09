@@ -3,7 +3,7 @@
   "table": "Location Ranking",
   "column": "Score (out of 100)",
   "axis": "column",
-  "mode": "cell",
+  "mode": "pill",
   "rules": [
    {
     "op": ">",
