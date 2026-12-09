@@ -62,7 +62,12 @@ export function renderLoyalty(){
   const D = DATA.loyalty || {}, LC = D.locations || {};
   const LCamp = D.locCampaigns;                                                        // campaigns per location (a dropdown in Loyalty Marketing)
   let lsel = document.getElementById('lyLoc');
-  if (LCamp && !lsel) { const k = document.getElementById('lyKpis3'); k.insertAdjacentHTML('beforebegin', '<div class="filters"><select id="lyLoc" aria-label="Location"></select></div>'); lsel = document.getElementById('lyLoc'); lsel.addEventListener('change', renderLoyalty); }
+  if (LCamp && !lsel) {   // the dropdown sits in the same row as the Catering / Loyalty Marketing toggle, and shows only for Loyalty Marketing
+    const seg = document.getElementById('mkSeg'), grp = document.createElement('div'); grp.style.cssText = 'display:flex;gap:12px;align-items:center'; seg.before(grp); grp.appendChild(seg);   // the toggle and the dropdown sit together
+    lsel = document.createElement('select'); lsel.className = 'sel'; lsel.id = 'lyLoc'; lsel.setAttribute('aria-label', 'Location'); grp.appendChild(lsel); lsel.addEventListener('change', renderLoyalty);
+    const sync = () => { lsel.style.display = document.getElementById('mk-loyalty').hidden ? 'none' : ''; };
+    seg.addEventListener('click', () => setTimeout(sync, 0)); sync();
+  }
   if (lsel) { const keep = lsel.value || 'All'; lsel.innerHTML = '<option value="All">All Locations</option>' + LOCATIONS.map(l => `<option>${l}</option>`).join(''); lsel.value = [...lsel.options].some(o => o.value === keep) ? keep : 'All'; }
   const lyLocV = lsel ? lsel.value : 'All';
   const camps = (lyLocV === 'All' ? (D.campaigns || []) : (LCamp?.[lyLocV] || [])).map(c => ({ ...c, name: noEm(c.name) }));
