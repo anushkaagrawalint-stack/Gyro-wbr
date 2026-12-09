@@ -72,20 +72,24 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
     resolveLocationName(raw, locations) ?? raw.split(/\s+-\s+/).map((p) => resolveLocationName(p, locations)).find((x) => x) ?? null;
   const newPeriods = new Set<string>();
   for (const name of wb.SheetNames) {
-    const pw = PERIOD_BY_WORD[name.trim().toLowerCase()];
+    const nm = name.trim().toLowerCase(), isLw = /^weekly[ _-]?lw$/.test(nm);   // "Weekly-LW": last week's figures, in the previousWeek_ columns
+    const pw = isLw ? 'weekly' as const : PERIOD_BY_WORD[nm];
     if (!pw) continue;
     const all = rowsOf(wb.Sheets[name]);
     const head = (all[0] ?? []).map(key);
     const col = (n: string) => head.indexOf(key(n));
     const lyCol = (n: string) => head.findIndex((h) => h.startsWith('same') && h.endsWith(key('LastYear_' + n)));   // sameWeekLastYear_ (weekly) or samePeriodLastYear_ (mtd, qtd, ytd)
+    const lwCol = (n: string) => head.findIndex((h) => h.startsWith('previousweek') && h.endsWith(key(n)));
     const cOpt = col('DINING_OPTION_NAME'), cLoc = col('LOCATION_NAME');
     if (cOpt < 0 || cLoc < 0) continue;
     const cols: Record<Kind, { net: number; disc: number; gross: number; ref: number; ord: number }> = {
       actual: { net: col('NET_SALES'), disc: col('DISCOUNT_AMOUNT'), gross: col('GROSS_SALES'), ref: col('REFUND_AMOUNT'), ord: col('ORDER_COUNT') },
       ly: { net: lyCol('NET_SALES'), disc: lyCol('DISCOUNT_AMOUNT'), gross: lyCol('GROSS_SALES'), ref: lyCol('REFUND_AMOUNT'), ord: lyCol('ORDER_COUNT') },
+      lw: { net: lwCol('NET_SALES'), disc: lwCol('DISCOUNT_AMOUNT'), gross: lwCol('GROSS_SALES'), ref: lwCol('REFUND_AMOUNT'), ord: lwCol('ORDER_COUNT') },
     };
-    if (cols.actual.net < 0 && cols.ly.net < 0) { warnings.push(`Tab "${name.trim()}" has no NET_SALES column.`); continue; }
-    for (const kind of ['actual', 'ly'] as Kind[]) {
+    const kinds: Kind[] = isLw ? ['lw'] : ['actual', 'ly'];
+    if (kinds.every((k) => cols[k].net < 0)) { warnings.push(`Tab "${name.trim()}" has no ${isLw ? 'previousWeek_NET_SALES' : 'NET_SALES'} column.`); continue; }
+    for (const kind of kinds) {
       const c = cols[kind];
       if (c.net < 0) continue;
       const by = new Map<string, Map<string, number[]>>();   // location -> dining option -> [net, discount, gross, refund]

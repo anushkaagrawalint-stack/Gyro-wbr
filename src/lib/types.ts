@@ -82,7 +82,7 @@ export interface BudgetConfig { fiscal: BudgetYearMap; monthly: BudgetYearMap }
 
 export const PERIODS = ['weekly', 'ptd', 'mtd', 'quarterly', 'ytd'] as const;
 export type PeriodKey = (typeof PERIODS)[number];
-export type Kind = 'actual' | 'ly';
+export type Kind = 'actual' | 'ly' | 'lw';   // lw = last week (the Weekly-LW tab)
 
 /** One Toast row: [dining option, sales category (null on the dining-option subtotal row), net sales]. */
 export type ToastRow = [string, string | null, number, number?, number?, number?, number?];   // net sales, then discount amount (net sales already has it taken out), gross sales, refund amount, order count

@@ -211,7 +211,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const prev = await getWeek(s, addDays(ws, -7));
   if (prev) {
     const pl = buildLocData(prev, { allowed, mapping });
-    for (const [p, kinds] of Object.entries(pl.locData)) if (kinds.actual && locData[p]) locData[p].lw = kinds.actual;
+    for (const [p, kinds] of Object.entries(pl.locData)) if (kinds.actual && locData[p] && !locData[p].lw) locData[p].lw = kinds.actual;   // only when the week has no Weekly-LW tab
     if (pl.hasUnmapped) { /* previous week's unmapped sales sit under the Unmapped line too */ }
   }
   if (hasUnmapped || Object.values(locData).some((k) => Object.values(k).some((b) => Object.values(b).some((e) => 'Unmapped' in e.lines)))) fillUnmapped(locData);

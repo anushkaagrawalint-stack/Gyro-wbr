@@ -35,3 +35,16 @@ describe('Toast tabs: one tab per period, every location in it', () => {
     expect(e.orders).toBe(11);   // order count of the series (LY here)
   });
 });
+
+describe('Weekly-LW tab: last week in the previousWeek_ columns', () => {
+  it('becomes the lw series with net, discount, gross, refund and orders', () => {
+    const wb = XLSX.utils.book_new();
+    const rows = [['DINING_OPTION_NAME', 'LOCATION_NAME', 'GROSS_SALES', 'NET_SALES', 'DISCOUNT_AMOUNT', 'REFUND_AMOUNT', 'ORDER_COUNT', 'previousWeek_GROSS_SALES', 'previousWeek_NET_SALES', 'previousWeek_DISCOUNT_AMOUNT', 'previousWeek_REFUND_AMOUNT', 'previousWeek_ORDER_COUNT'],
+      ['Dine In', 'Katy', 100, 90, 10, 0, 7, 80, 70, 10, 2, 5], ['Dine In', 'Spring - Klein', 60, 55, 5, 0, 4, 40, 36, 4, 0, 3]];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Weekly-LW');
+    const p = parseWorkbook(wb, locs);
+    expect(Object.keys(p.toast.weekly!)).toEqual(['lw']);
+    expect(p.toast.weekly!.lw!.Katy).toEqual([['Dine In', null, 70, 10, 80, 2, 5]]);
+    expect(p.toast.weekly!.lw!['All Locations']).toEqual([['Dine In', null, 106, 14, 120, 2, 8]]);
+  });
+});

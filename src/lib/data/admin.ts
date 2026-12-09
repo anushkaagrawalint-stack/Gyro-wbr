@@ -77,7 +77,7 @@ function renameInWeek(w: WeekData, from: string, to: string): WeekData {
     const { [from]: v, ...rest } = o;
     return { ...rest, [to]: v };
   };
-  for (const kinds of Object.values(w.toast)) for (const k of Object.keys(kinds ?? {}) as ('actual' | 'ly')[]) kinds![k] = rk(kinds![k]) as Record<string, never>;
+  for (const kinds of Object.values(w.toast)) for (const k of Object.keys(kinds ?? {}) as ('actual' | 'ly' | 'lw')[]) kinds![k] = rk(kinds![k]) as Record<string, never>;
   if (w.reviews) for (const list of [w.reviews.so7_90, w.reviews.so30]) for (const r of list) if (r[1] === from) r[1] = to;
   if (w.loyalty) w.loyalty.locations = rk(w.loyalty.locations)!;
   const t = w.tpd as { ue?: Record<string, unknown>; dd?: Record<string, unknown> } | undefined;

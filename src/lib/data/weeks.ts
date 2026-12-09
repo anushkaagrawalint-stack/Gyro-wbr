@@ -43,7 +43,7 @@ export function validateWeek(input: unknown): WeekData {
   for (const [p, kinds] of Object.entries(w.toast)) {
     if (!(PERIODS as readonly string[]).includes(p)) throw new WeekError(`Unknown period "${p}".`);
     for (const [k, byLoc] of Object.entries(kinds ?? {})) {
-      if (k !== 'actual' && k !== 'ly') throw new WeekError(`Unknown series "${k}".`);
+      if (k !== 'actual' && k !== 'ly' && k !== 'lw') throw new WeekError(`Unknown series "${k}".`);
       for (const [loc, rows] of Object.entries(byLoc ?? {})) {
         if (!Array.isArray(rows)) throw new WeekError(`Toast rows for ${loc} are not a list.`);
         const clean: ToastRow[] = rows.map((r) => {

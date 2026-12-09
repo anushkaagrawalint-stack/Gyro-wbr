@@ -17,7 +17,7 @@ export const GET = handle(async (req: Request) => {
   if (!isIsoDate(week)) throw new WeekError('Bad week.');
   const w = await getWeek(s, week);
   if (!w) throw new WeekError('That week is not published.');
-  const net = (period: 'weekly' | 'mtd' | 'quarterly' | 'ytd' | 'ptd', kind: 'actual' | 'ly') => {
+  const net = (period: 'weekly' | 'mtd' | 'quarterly' | 'ytd' | 'ptd', kind: 'actual' | 'ly' | 'lw') => {
     const rows = w.toast[period]?.[kind]?.[ALL];
     return rows ? Math.round(rows.filter((r) => r[1] == null).reduce((t, r) => t + r[2], 0) * 100) / 100 : null;
   };
