@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-30",
- "uploadedAt": "2026-12-09T15:31:45.958Z",
+ "uploadedAt": "2026-12-09T16:23:23.566Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -8221,7 +8221,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(30-6).xlsx",
+ "workbook": "Input-Gyro Republic WBR(30-6) (1).xlsx",
  "reviews": {
   "so7_90": [
    [
@@ -12590,17 +12590,37 @@
   "apollo": {
    "7": [
     {
-     "name": "Gyro Thanksgiving Sequence | 12 Nov",
-     "sent": 114,
-     "delivered": 113,
-     "bounced": 1,
-     "spamBlocked": 1,
-     "unsubscribed": 0,
-     "opened": 9,
+     "name": "Christmas Sequence - 3 December",
+     "sent": 399,
+     "delivered": 397,
+     "bounced": 2,
+     "spamBlocked": 3,
+     "unsubscribed": 2,
+     "opened": 28,
+     "replied": 0
+    },
+    {
+     "name": "Gyro Halloween Sequence | 6 October 2026",
+     "sent": 471,
+     "delivered": 469,
+     "bounced": 2,
+     "spamBlocked": 5,
+     "unsubscribed": 1,
+     "opened": 28,
      "replied": 0
     }
    ],
    "30": [
+    {
+     "name": "Christmas Sequence - 3 December",
+     "sent": 399,
+     "delivered": 397,
+     "bounced": 2,
+     "spamBlocked": 3,
+     "unsubscribed": 2,
+     "opened": 28,
+     "replied": 0
+    },
     {
      "name": "Gyro Thanksgiving Sequence | 12 Nov",
      "sent": 1536,
@@ -12612,33 +12632,23 @@
      "replied": 1
     },
     {
-     "name": "Gyro EzCater Base | September 22",
-     "sent": 17,
-     "delivered": 16,
-     "bounced": 1,
-     "spamBlocked": 0,
-     "unsubscribed": 0,
-     "opened": 0,
-     "replied": 0
-    },
-    {
      "name": "Gyro Republic - Aug 12",
-     "sent": 1168,
-     "delivered": 1163,
-     "bounced": 5,
-     "spamBlocked": 6,
-     "unsubscribed": 2,
-     "opened": 81,
+     "sent": 614,
+     "delivered": 611,
+     "bounced": 3,
+     "spamBlocked": 3,
+     "unsubscribed": 1,
+     "opened": 50,
      "replied": 0
     },
     {
      "name": "Gyro Halloween Sequence | 6 October 2026",
-     "sent": 81,
-     "delivered": 77,
-     "bounced": 4,
-     "spamBlocked": 0,
-     "unsubscribed": 0,
-     "opened": 8,
+     "sent": 471,
+     "delivered": 469,
+     "bounced": 2,
+     "spamBlocked": 5,
+     "unsubscribed": 1,
+     "opened": 28,
      "replied": 0
     }
    ]
