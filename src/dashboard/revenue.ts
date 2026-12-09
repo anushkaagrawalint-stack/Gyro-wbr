@@ -133,7 +133,9 @@ export function renderRevenue(){
   revBar.data.datasets[0].data = items.map(x => x.a);
   revBar.data.datasets[1].data = items.map(x => x.l);
   revBar.data.datasets[2].data = items.map(x => x.b);
-  revBar.data.datasets[3].data = items.map(x => x.w ?? null);
+  revBar._lw = revBar._lw || revBar.data.datasets[3];                                // the Last Week bars: only in the weekly view (period, month, quarter and year to date have none)
+  revBar._lw.data = items.map(x => x.w ?? null);
+  revBar.data.datasets = view.period === 'weekly' ? [...revBar.data.datasets.slice(0, 3), revBar._lw] : revBar.data.datasets.slice(0, 3);
   mixChart.data.labels = items.map(x => x.n);
   mixChart.data.datasets[0].data = items.map(x => x.a || 0);
   mixChart.data.datasets[0].backgroundColor = items.map((x, i) => DONUT_COLS[i % DONUT_COLS.length]);
