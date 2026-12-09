@@ -353,3 +353,6 @@ table.ctr td:first-child{font-size:13px}
 #fiscalCal .fc-wk td{background:var(--bg);color:var(--muted);font-size:12px}
 #fiscalCal .fc-wk td:first-child{padding-left:30px}
 @media (max-width:768px){#fiscalCal{padding:16px 8px}#fiscalCal .fc-box{padding:16px}}
+
+/* period to date, month to date, quarter to date and year to date have no Var vs LW column */
+.lwoff th:nth-child(3), .lwoff td:nth-child(3) { display: none; }

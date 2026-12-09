@@ -72,6 +72,7 @@ export const mixChart = new Chart(document.getElementById('mixChart'), {
 });
 
 export function renderRevenue(){
+  document.getElementById('revBody').closest('table').classList.toggle('lwoff', view.period !== 'weekly');   // the Var % vs LW column is for the weekly view only
   const P = PERIODS[view.period], r = DATA[view.period]?.rev?.[revLoc] || {};
   const G = DATA[view.period]?.gross?.[revLoc] || {}, D = DATA[view.period]?.disc?.[revLoc] || {}, R = DATA[view.period]?.ref?.[revLoc] || {};   // Actual, LY and Last Week show gross sales; the budget stays as typed
   const src = k => (k !== 'bud' && G[k]) ? G[k] : r[k];
@@ -95,8 +96,8 @@ export function renderRevenue(){
     if (!k) { k = document.createElement('section'); k.id = 'revKpis'; k.className = 'kpis'; k.style.gridTemplateColumns = 'repeat(auto-fit,minmax(240px,1fr))';
       document.querySelector('#view-revenue > .filters').after(k); }
     const card = (t, v, d) => `<div class="card kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-    k.innerHTML = card(P.title, money(ta), `Var%: ${pct(varPct(ta, tw))} vs LW`) +
-      card('Growth vs Last Year', money(tl), `Var%: ${pct(varPct(ta, tl))}<br>Var $:${ta == null || tl == null ? '-' : money(ta - tl)}`);
+    k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW`) +
+      card('Growth vs Last Year', money(tl), `Var%: ${pill(varPct(ta, tl))}<br>Var $:${ta == null || tl == null ? '-' : money(ta - tl)}`);
   }
   document.getElementById('revBarTitle').textContent = `Revenue by Channel - ${P.label} vs LY & Budget`;
   document.getElementById('revMixTitle').textContent = `Actual Revenue Mix - ${P.label}`;

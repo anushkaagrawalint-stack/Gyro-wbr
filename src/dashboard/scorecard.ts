@@ -102,11 +102,16 @@ function fillKpis() {
   const box = document.getElementById('scKpiAll');
   if (!box) return;
   box.innerHTML = '';
+  const SUB = { 'ly-members': 'Members & Sales', 'ly-channel': 'App vs Web', 'mk-catering': 'Catering Marketing', 'mk-loyalty': 'Loyalty Marketing' };   // the sub tab a group of cards sits in
+  let shown = '';
   KPI_VIEWS.forEach(([label, id]) => {
     const secs = [...(document.getElementById('view-' + id)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi'));
-    if (!secs.length) return;
-    const h = document.createElement('div'); h.className = 'eyebrow'; h.style.margin = '18px 0 8px'; h.textContent = label; box.appendChild(h);
-    secs.forEach(x => { const c = x.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); box.appendChild(c); });
+    secs.forEach(x => {
+      const sub = Object.keys(SUB).find(k => x.closest('#' + k));
+      const name = sub ? `${label} · ${SUB[sub]}` : id === 'tpd' ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}` : label;
+      if (name !== shown) { const h = document.createElement('div'); h.className = 'eyebrow'; h.style.margin = '18px 0 8px'; h.textContent = name; box.appendChild(h); shown = name; }
+      const cp = x.cloneNode(true); cp.removeAttribute('id'); cp.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); box.appendChild(cp);
+    });
   });
 }
 

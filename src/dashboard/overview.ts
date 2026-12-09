@@ -27,6 +27,7 @@ export const varChart = new Chart(document.getElementById('varChart'), {
 
 /* ---------- render (works for blank and populated DATA) ---------- */
 export function render(){
+  document.getElementById('tbody').closest('table').classList.toggle('lwoff', view.period !== 'weekly');   // the Var vs LW column is for the weekly view only
   const P = PERIODS[view.period], d = DATA[view.period] || {};
   const A = d.actual, L = d.ly, B = d.bud, W = d.lw;
   const T = d.totals || {};
@@ -34,11 +35,11 @@ export function render(){
 
   document.getElementById('kTotalLabel').textContent = P.title;
   document.getElementById('kTotal').textContent = money(tA);
-  document.getElementById('kTotalD').textContent = `Var%: ${pct(varPct(tA,tW))} vs LW`;
+  document.getElementById('kTotalD').innerHTML = `Var%: ${pill(varPct(tA,tW))} vs LW`;
   document.getElementById('kLy').textContent  = money(tL);
-  document.getElementById('kLyD').innerHTML  = `Var $: ${tA==null||tL==null?'-':money(tA-tL)}<br>Var%: ${pct(varPct(tA,tL))}`;
+  document.getElementById('kLyD').innerHTML  = `Var $: ${tA==null||tL==null?'-':money(tA-tL)}<br>Var%: ${pill(varPct(tA,tL))}`;
   document.getElementById('kBud').textContent = money(tB);
-  document.getElementById('kBudD').innerHTML = `Var $: ${tA==null||tB==null?'-':money(tA-tB)}<br>Var%: ${pct(varPct(tA,tB))}`;
+  document.getElementById('kBudD').innerHTML = `Var $: ${tA==null||tB==null?'-':money(tA-tB)}<br>Var%: ${pill(varPct(tA,tB))}`;
 
   const m = DATA.weekly?.meta || {};   // header is the same for every period filter
   document.getElementById('weekOf').textContent    = `Week of ${m.weekOf || '-'}`;

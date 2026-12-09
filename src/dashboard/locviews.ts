@@ -297,8 +297,8 @@ function renderOverviewLoc() {
   const wait = v => ok(v) ? T_ms(v).replace(/<.*?>/g, '') : '-', p1 = v => ok(v) ? v.toFixed(1) + '%' : '-';
 
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-    ${kcard(P.title, money(a), `Var%: ${pct(vLW)} vs LW`)}
-    ${kcard('Growth vs Last Year', money(l), `Var%: ${pct(vLY)}<br><span style="color:var(--muted)">All Locations ${pct(cV)}</span>`)}
+    ${kcard(P.title, money(a), `Var%: ${pill(vLW)} vs LW`)}
+    ${kcard('Growth vs Last Year', money(l), `Var%: ${pill(vLY)}<br><span style="color:var(--muted)">All Locations ${pct(cV)}</span>`)}
     ${kcard('Guest Rating (7 Days)', f2n(rr), `<span class="lc-stars" title="${rr == null ? 'No rating' : rr.toFixed(2) + ' out of 5 stars'}" style="--p:${rr == null ? 0 : rr / 5 * 100}%">★★★★★</span><br>${dRate}${c.rAll.n} reviews<br>All Locations ${f2n(co.rAll.rating)}`)}
     ${kcard('Delivery App Sales (Week)', money(c.deliv), `${dot(UE_COL)}Uber Eats ${money(c.ue.sales)}<br>${dot(DD_COL)}DoorDash ${money(c.dd.sales)}`)}
     ${kcard('New Loyalty Members (Week)', nfmt(L.newMembers), `${dot(LY_C.app)}App ${nfmt(L.newApp)}<br>${dot(LY_C.web)}Web ${nfmt(L.newWeb)}`)}
