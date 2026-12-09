@@ -17,7 +17,9 @@ export type TpdLocation = Record<string, number | string>;
 export interface TpdTable { head: string[]; rows: string[][] }
 /** Tables of the "UBER EATS-DOOR DASH" tab, as text. */
 export interface TpdSheet { uePerf?: TpdTable; ueOps?: TpdTable; ddRating?: TpdTable }
-export interface TpdData { ue: Record<string, TpdLocation>; dd: Record<string, TpdLocation>; sheet?: TpdSheet }
+/** The "EzCater (Performance)" and "EzCater (Reviews)" tabs, one row per order, as text (the Store cell holds the configured location name). */
+export interface TpdEz { perf?: TpdTable; reviews?: TpdTable }
+export interface TpdData { ue: Record<string, TpdLocation>; dd: Record<string, TpdLocation>; sheet?: TpdSheet; ez?: TpdEz }
 
 type Cell = string | number | null;
 const rowsOf = (ws: XLSX.WorkSheet): Cell[][] => XLSX.utils.sheet_to_json<Cell[]>(ws, { header: 1, defval: null, blankrows: false });
@@ -244,9 +246,31 @@ function sheetTables(wb: XLSX.WorkBook, cx: TpdContext): TpdSheet | null {
   return out.uePerf || out.ueOps || out.ddRating ? out : null;
 }
 
+/** ezCater: the Performance tab and the Reviews tab as two plain tables. A header and rows, found by tab name. */
+function ezTables(wb: XLSX.WorkBook, cx: TpdContext): TpdEz | null {
+  const out: TpdEz = {};
+  const grab = (match: string, key: keyof TpdEz) => {
+    const name = wb.SheetNames.find((n) => n.toLowerCase().replace(/[^a-z]/g, '') === match);
+    if (!name) return;
+    const all = XLSX.utils.sheet_to_json<Cell[]>(wb.Sheets[name], { header: 1, defval: null, blankrows: false, raw: false });
+    const head = (all[0] ?? []).map(txt);
+    while (head.length && head[head.length - 1] === '') head.pop();
+    if (!head.length) { cx.warnings.push(`Tab "${name}" has no header row: it is not updated.`); return; }
+    const store = head.findIndex((h) => h.toLowerCase() === 'store');
+    const rows = all.slice(1).filter((r) => txt(r[0]) !== '').map((r) => head.map((_, i) => {
+      const v = txt(r[i]);
+      return i === store && v ? (locOf(v, name, cx) ?? v) : v;
+    }));
+    out[key] = { head, rows };
+  };
+  grab('ezcaterperformance', 'perf');
+  grab('ezcaterreviews', 'reviews');
+  return out.perf || out.reviews ? out : null;
+}
+
 /** Both platforms from one workbook. Returns null when neither platform has any data (then the old copy is kept). */
 export function parseTpd(wb: XLSX.WorkBook, cx: TpdContext): TpdData | null {
-  const ue = uberEats(wb, cx), dd = doorDash(wb, cx), sheet = sheetTables(wb, cx);
-  if (!ue && !dd && !sheet) return null;
-  return { ue: clean(ue ?? {}), dd: clean(dd ?? {}), ...(sheet ? { sheet } : {}) };
+  const ue = uberEats(wb, cx), dd = doorDash(wb, cx), sheet = sheetTables(wb, cx), ez = ezTables(wb, cx);
+  if (!ue && !dd && !sheet && !ez) return null;
+  return { ue: clean(ue ?? {}), dd: clean(dd ?? {}), ...(sheet ? { sheet } : {}), ...(ez ? { ez } : {}) };
 }

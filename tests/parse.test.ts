@@ -59,7 +59,7 @@ describe.skipIf(!hasReference)('workbook parser vs reference/index.html', () => 
   it('keeps Toast rows raw and lists every dining option', () => {
     const t = p().toast;
     expect(Object.keys(t).sort()).toEqual(['mtd', 'quarterly', 'weekly', 'ytd']); // this workbook has no PTD tabs
-    expect(t.weekly!.actual!['All Locations'][0]).toEqual(['Dine In', null, 46705.15, 2128.3]);
+    expect(t.weekly!.actual!['All Locations'][0]).toEqual(['Dine In', null, 46705.15, 2128.3, 48833.45]);
     expect(t.weekly!.actual!['Fondren'].length).toBeGreaterThan(50);
     const opts = diningOptionsIn(t).map((o) => o.name);
     expect(opts).toContain('Dine In');

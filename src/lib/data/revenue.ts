@@ -10,6 +10,11 @@ export interface LocEntry {
   cats: Record<string, Record<string, number>>;
   /** discount amount per line (already taken out of net sales; shown as its own row under a channel) */
   disc?: Record<string, number>;
+  /** gross sales and refunds per line (the Revenue Channel tab shows gross, then takes off discounts and refunds) */
+  gross?: Record<string, number>;
+  ref?: Record<string, number>;
+  /** number of orders (transactions) of the week, from the Toast order count */
+  orders?: number;
 }
 export type LocData = Record<string, Record<string, Record<string, LocEntry>>>; // period -> kind -> location -> entry
 export interface Channel { name: string; color: string; lines: string[] }
@@ -26,14 +31,18 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
   for (const c of m.categories) for (const l of c.lines) lines[l.name] = 0; // every mapped line is present (as 0) like the reference
   const cats: Record<string, Record<string, number>> = {};
   const unmapped: Record<string, number> = {};
-  const disc: Record<string, number> = {};
-  let total = 0;
-  for (const [opt, cat, net, d] of rows) {
+  const disc: Record<string, number> = {}, gross: Record<string, number> = {}, ref: Record<string, number> = {};
+  for (const c of m.categories) for (const l of c.lines) { gross[l.name] = 0; ref[l.name] = 0; }
+  let total = 0, orders = 0;
+  for (const [opt, cat, net, d, g, rf, oc] of rows) {
     const line = idx.get(opt)?.line ?? UNMAPPED;
     if (line === UNMAPPED && cat == null) unmapped[opt] = (unmapped[opt] ?? 0) + net;
     if (cat == null) {
       lines[line] = (lines[line] ?? 0) + net;
       if (d) disc[line] = (disc[line] ?? 0) + d;
+      gross[line] = (gross[line] ?? 0) + (g ?? net + (d ?? 0));
+      if (rf) ref[line] = (ref[line] ?? 0) + rf;
+      orders += oc ?? 0;
       total += net;
     } else {
       const c = (cats[line] ??= {});
@@ -42,14 +51,17 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
   }
   for (const k of Object.keys(lines)) lines[k] = r2(lines[k]);
   for (const l of Object.values(cats)) for (const k of Object.keys(l)) l[k] = r2(l[k]);
-  for (const k of Object.keys(disc)) disc[k] = r2(disc[k]);
-  return { total: r2(total), lines, tab, cats, disc, unmapped };
+  for (const o of [disc, gross, ref]) for (const k of Object.keys(o)) o[k] = r2(o[k]);
+  return { total: r2(total), lines, tab, cats, disc, gross, ref, orders, unmapped };
 }
 
 function addInto(a: LocEntry, b: LocEntry): void {
   a.total = r2(a.total + b.total);
+  if (b.orders != null) a.orders = (a.orders ?? 0) + b.orders;
   for (const [k, v] of Object.entries(b.lines)) a.lines[k] = r2((a.lines[k] ?? 0) + v);
   for (const [k, v] of Object.entries(b.disc ?? {})) (a.disc ??= {})[k] = r2((a.disc[k] ?? 0) + v);
+  for (const [k, v] of Object.entries(b.gross ?? {})) (a.gross ??= {})[k] = r2((a.gross[k] ?? 0) + v);
+  for (const [k, v] of Object.entries(b.ref ?? {})) (a.ref ??= {})[k] = r2((a.ref[k] ?? 0) + v);
   for (const [line, cs] of Object.entries(b.cats)) {
     const t = (a.cats[line] ??= {});
     for (const [c, v] of Object.entries(cs)) t[c] = r2((t[c] ?? 0) + v);
@@ -135,7 +147,7 @@ export function channelsFor(m: Mapping, hasUnmapped: boolean): Channel[] {
 
 /** When Unmapped exists, every entry gets an explicit Unmapped line (0 if nothing), like the other lines. */
 export function fillUnmapped(locData: LocData): void {
-  for (const kinds of Object.values(locData)) for (const byLoc of Object.values(kinds)) for (const e of Object.values(byLoc)) e.lines[UNMAPPED] ??= 0;
+  for (const kinds of Object.values(locData)) for (const byLoc of Object.values(kinds)) for (const e of Object.values(byLoc)) { e.lines[UNMAPPED] ??= 0; if (e.gross) e.gross[UNMAPPED] ??= 0; }
 }
 
 /** Dining options in a week that the mapping does not know, with their net sales (overall sheets first). */

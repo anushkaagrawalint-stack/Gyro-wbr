@@ -22,7 +22,7 @@ import { rwRows, rwStats } from './reviews';
    Store names -> locations: UE 'Southwest Freeway' = Fondren; DD 'Waterview Town Center Dr' = Richmond.
    ========================================================================= */
 export let tpMode = 'ue';
-document.getElementById('tpSeg').innerHTML = `<button data-m="ue" class="on">Uber Eats</button><button data-m="dd">DoorDash</button>`;
+document.getElementById('tpSeg').innerHTML = `<button data-m="ue" class="on">Uber Eats</button><button data-m="dd">DoorDash</button><button data-m="ez">ezCater</button>`;
 document.getElementById('tpSeg').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; tpMode=b.dataset.m;
   document.querySelectorAll('#tpSeg button').forEach(x=>x.classList.toggle('on',x===b)); renderTpd(); });
 
@@ -90,7 +90,12 @@ export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
   let kp = '', html = '';
-  if(tpMode==='ue'){
+  if(tpMode==='ez'){                                                                     // ezCater: the two tabs as two tables
+    const EZ = DATA.tpd?.ez || {};
+    const ezT = (title, tb) => tb ? tpTable(title, tb.head.map(esc0), tb.rows.map(r => r.map(esc0)), null) : '';
+    html = ezT('ezCater Performance', EZ.perf) + ezT('ezCater Reviews', EZ.reviews);
+    if (!html) html = '<section class="card panel"><div class="panel-h"><span class="t-title">ezCater</span></div><p class="note">No ezCater data in this week.</p></section>';
+  } else if(tpMode==='ue'){
     const err = d => div(d.inaccurate, d.accOrders)*100;
     // cards follow the tables on screen: with the tab's tables they read its All Stores row
     const shv = (tb, re) => { const i = tb ? tb.head.findIndex(h => re.test(h)) : -1, r = tb?.rows.find(x => x[0] === 'All Stores'), v = i >= 0 && r ? parseFloat(String(r[i]).replace(/[$,%\s]/g, '')) : NaN; return isNaN(v) ? null : v; };

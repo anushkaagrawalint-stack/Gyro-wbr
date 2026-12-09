@@ -85,7 +85,7 @@ export type PeriodKey = (typeof PERIODS)[number];
 export type Kind = 'actual' | 'ly';
 
 /** One Toast row: [dining option, sales category (null on the dining-option subtotal row), net sales]. */
-export type ToastRow = [string, string | null, number, number?];   // the 4th value is the discount amount (net sales already has it taken out)
+export type ToastRow = [string, string | null, number, number?, number?, number?, number?];   // net sales, then discount amount (net sales already has it taken out), gross sales, refund amount, order count
 
 export type ReviewRow = [string, string, string, number, number, number, number, number];
 export interface ReviewsData {
@@ -108,6 +108,8 @@ export interface LoyaltyLocation {
 export interface LoyaltyData {
   locations: Record<string, LoyaltyLocation>;
   campaigns: { name: string; generated: number; redeemed: number; discount: number; sales: number }[];
+  /** the same campaigns per location (the "<Location>-AppFront Campagin" tabs) */
+  locCampaigns?: Record<string, { name: string; generated: number; redeemed: number; discount: number; sales: number }[]>;
 }
 export interface ApolloRow {
   name: string;
@@ -150,6 +152,10 @@ export interface WeekData {
   loyalty?: LoyaltyData;
   marketing?: MarketingData;
   ueAds?: UeAdRow[];
+  /** Opus audit score (0-100) per location: the latest audit of each location in the "Audit" tab. */
+  audit?: Record<string, number>;
+  /** 30-day guest retention per location (the "30 days guest retention" tab): repeat buyers and active members of the 30 days. */
+  retention?: Record<string, { repeat: number; active: number }>;
   /** Not built from the workbook yet: carried from the reference HTML. */
   tpd?: unknown;
   catering?: unknown;

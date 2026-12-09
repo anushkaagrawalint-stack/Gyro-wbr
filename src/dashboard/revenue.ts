@@ -30,6 +30,9 @@ Object.entries(LOC_DATA).forEach(([p, kinds]) => {
     if (loc === 'All Locations') (DATA[p].totals = DATA[p].totals || {})[kind] = v.total;   // overall (all-locations) sheet
     else (DATA[p][kind] = DATA[p][kind] || {})[loc] = v.total;
     DATA[p].rev = DATA[p].rev || {}; (DATA[p].rev[loc] = DATA[p].rev[loc] || {})[kind] = v.lines;
+    DATA[p].gross = DATA[p].gross || {}; (DATA[p].gross[loc] = DATA[p].gross[loc] || {})[kind] = v.gross;   // gross sales per line (the Revenue tab shows these)
+    DATA[p].ref = DATA[p].ref || {}; (DATA[p].ref[loc] = DATA[p].ref[loc] || {})[kind] = v.ref;   // refund amount per line
+    DATA[p].ord = DATA[p].ord || {}; (DATA[p].ord[loc] = DATA[p].ord[loc] || {})[kind] = v.orders;   // number of orders (transactions)
     DATA[p].disc = DATA[p].disc || {}; (DATA[p].disc[loc] = DATA[p].disc[loc] || {})[kind] = v.disc;   // discount amount per line
     DATA[p].cats = DATA[p].cats || {}; (DATA[p].cats[loc] = DATA[p].cats[loc] || {})[kind] = v.cats || {};   // sales categories under each line
   }));
@@ -70,9 +73,17 @@ export const mixChart = new Chart(document.getElementById('mixChart'), {
 
 export function renderRevenue(){
   const P = PERIODS[view.period], r = DATA[view.period]?.rev?.[revLoc] || {};
-  const get = (k, line) => r[k] ? (r[k][line] ?? (line in EXTRA_LINES ? 0 : undefined)) : undefined;   // an extra (not-on-the-list) line missing from a series counts as $0
+  const G = DATA[view.period]?.gross?.[revLoc] || {}, D = DATA[view.period]?.disc?.[revLoc] || {}, R = DATA[view.period]?.ref?.[revLoc] || {};   // Actual, LY and Last Week show gross sales; the budget stays as typed
+  const src = k => (k !== 'bud' && G[k]) ? G[k] : r[k];
+  const get = (k, line) => r[k] ? (src(k)[line] ?? (line in EXTRA_LINES ? 0 : undefined)) : undefined;
+  const dsc = (k, c) => D[k] && r[k] ? c.lines.reduce((s,l)=>s+(D[k][l]||0),0) : null;   // discounts and refunds are taken off the gross sales to reach the total
+  const rfd = (k, c) => R[k] && r[k] ? c.lines.reduce((s,l)=>s+(R[k][l]||0),0) : null;
+  const net = (k, c) => { const g = chSum(k, c); return g == null ? null : k === 'bud' ? g : g - (dsc(k,c)||0) - (rfd(k,c)||0); };   // an extra (not-on-the-list) line missing from a series counts as $0
   const chSum = (k, c) => r[k] ? c.lines.reduce((s,l)=>s+(get(k,l)||0),0) : null;
-  const tot = k => r[k] ? CHANNELS.reduce((s,c)=>s+chSum(k,c),0) : null;
+  const tot = k => r[k] ? CHANNELS.reduce((s,c)=>s+net(k,c),0) : null;
+  const sumCh = f => k => r[k] ? CHANNELS.reduce((s,c)=>s+(f(k,c)||0),0) : null;
+  const dscAll = sumCh(dsc), rfdAll = sumCh(rfd);
+  const extraRows = (dd, rr, tt) => `<tr class="sub"><td>Discounts</td>${cells({ a:dd('actual'), l:dd('ly'), b:null, w:dd('lw') })}</tr><tr class="sub"><td>Refunds</td>${cells({ a:rr('actual'), l:rr('ly'), b:null, w:rr('lw') })}</tr><tr class="tot"><td>Total</td>${cells(tt)}</tr>`;
   const lineVals = (c, line) => ({ a:get('actual',line), l:get('ly',line), b:get('bud',line), w:get('lw',line) });
   const chVals = c => ({ a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) });
   const dlr = (a,b) => (a==null||b==null) ? '-' : money(a-b);
@@ -102,13 +113,11 @@ export function renderRevenue(){
   sel.value = revFilter;
   if (revFilter === 'All') {
     visCh.forEach(c => { html += chRow(c); });                                        // channels only
-    html += `<tr class="tot"><td>Total</td>${cells({ a:tot('actual'), l:tot('ly'), b:tot('bud'), w:tot('lw') })}</tr>`;
+    html += extraRows(dscAll, rfdAll, { a:tot('actual'), l:tot('ly'), b:tot('bud'), w:tot('lw') });
   } else {                                                                            // one channel opened from the filter: its row + its subcategories
     const c = CHANNELS.find(x => x.name === revFilter);
     c.lines.filter(there).forEach(l => { html += `<tr class="sub" data-line="${l.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"><td>${l}</td>${cells(lineVals(c,l))}</tr>`; });
-    html += `<tr class="tot"><td>Total</td>${cells(chVals(c))}</tr>`;                 // the channel's own figures now sit on a Total line under its subcategories
-    const dsc = k => { const d = DATA[view.period]?.disc?.[revLoc]?.[k]; return d ? c.lines.reduce((s,l)=>s+(d[l]||0),0) : null; };   // net sales already has the discounts taken out; this row only shows them
-    html += `<tr class="sub"><td>Discounts</td>${cells({ a:dsc('actual'), l:dsc('ly'), b:null, w:null })}</tr>`;
+    html += extraRows(k => dsc(k, c), k => rfd(k, c), { a:net('actual',c), l:net('ly',c), b:chSum('bud',c), w:net('lw',c) });   // the channel's own figures sit on a Total line under its subcategories, after discounts and refunds
   }
   document.getElementById('revBody').innerHTML = html;
 

@@ -16,7 +16,7 @@ export function isIsoDate(s: unknown): s is string {
 }
 
 export const sectionsOf = (w: WeekData): string[] =>
-  (['toast', 'reviews', 'loyalty', 'marketing', 'ueAds', 'tpd', 'catering'] as const).filter((k) => (w as unknown as Record<string, unknown>)[k] != null);
+  (['toast', 'reviews', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'tpd', 'catering'] as const).filter((k) => (w as unknown as Record<string, unknown>)[k] != null);
 
 export async function listWeeks(s: Storage): Promise<WeekIndexEntry[]> {
   const idx = (await s.get<WeekIndexEntry[]>(INDEX)) ?? [];
@@ -48,7 +48,8 @@ export function validateWeek(input: unknown): WeekData {
         if (!Array.isArray(rows)) throw new WeekError(`Toast rows for ${loc} are not a list.`);
         const clean: ToastRow[] = rows.map((r) => {
           if (!Array.isArray(r) || typeof r[0] !== 'string' || !(r[1] === null || typeof r[1] === 'string') || typeof r[2] !== 'number' || !Number.isFinite(r[2])) throw new WeekError(`Bad Toast row in ${p}/${k}/${loc}.`);
-          return typeof r[3] === 'number' && Number.isFinite(r[3]) ? [r[0], r[1], r[2], r[3]] : [r[0], r[1], r[2]];
+          const extra = r.slice(3, 7);
+          return (extra.length && extra.every((x: unknown) => typeof x === 'number' && Number.isFinite(x)) ? [r[0], r[1], r[2], ...extra] : typeof r[3] === 'number' && Number.isFinite(r[3]) ? [r[0], r[1], r[2], r[3]] : [r[0], r[1], r[2]]) as ToastRow;
         });
         (((toast[p as PeriodKey] ??= {})[k as Kind] ??= {}))[loc] = clean;
         sheets++;
@@ -64,6 +65,14 @@ export function validateWeek(input: unknown): WeekData {
   if (w.loyalty != null) out.loyalty = checkLoyalty(w.loyalty);
   if (w.marketing != null) out.marketing = checkMarketing(w.marketing);
   if (w.ueAds != null) out.ueAds = checkUeAds(w.ueAds);
+  if (w.audit != null) {
+    if (!isObj(w.audit) || !Object.values(w.audit).every(isNum)) throw new WeekError('The audit scores are malformed.');
+    out.audit = Object.fromEntries(Object.entries(w.audit).map(([k, v]) => [k.slice(0, 200), v as number]));
+  }
+  if (w.retention != null) {
+    if (!isObj(w.retention) || !Object.values(w.retention).every((r) => isObj(r) && isNum(r.repeat) && isNum(r.active))) throw new WeekError('The guest retention numbers are malformed.');
+    out.retention = Object.fromEntries(Object.entries(w.retention).map(([k, r]) => [k.slice(0, 200), { repeat: (r as { repeat: number }).repeat, active: (r as { active: number }).active }]));
+  }
   if (w.tpd != null) out.tpd = checkTpd(w.tpd);
   return out;
 }
@@ -88,7 +97,7 @@ export function addDays(iso: string, n: number): string {
 }
 
 /** Section data for `weekStart`: its own copy, or the latest earlier week that has one. */
-export async function sectionFor<K extends 'reviews' | 'loyalty' | 'marketing' | 'ueAds' | 'tpd' | 'catering'>(
+export async function sectionFor<K extends 'reviews' | 'loyalty' | 'marketing' | 'ueAds' | 'audit' | 'retention' | 'tpd' | 'catering'>(
   s: Storage, week: WeekData, k: K,
 ): Promise<{ data: NonNullable<WeekData[K]>; from: string } | null> {
   if (week[k] != null) return { data: week[k] as NonNullable<WeekData[K]>, from: week.weekStart };
@@ -137,7 +146,19 @@ function checkLoyalty(l: unknown): LoyaltyData {
     if (!isObj(c) || typeof c.name !== 'string' || !['generated', 'redeemed', 'discount', 'sales'].every((k) => isNum(c[k]))) throw new WeekError('A loyalty campaign row is malformed.');
     return { name: c.name, generated: c.generated as number, redeemed: c.redeemed as number, discount: c.discount as number, sales: c.sales as number };
   });
-  return { locations, campaigns };
+  const camp = (c: unknown) => {
+    if (!isObj(c) || typeof c.name !== 'string' || !['generated', 'redeemed', 'discount', 'sales'].every((k) => isNum(c[k]))) throw new WeekError('A loyalty campaign row is malformed.');
+    return { name: c.name, generated: c.generated as number, redeemed: c.redeemed as number, discount: c.discount as number, sales: c.sales as number };
+  };
+  const out: LoyaltyData = { locations, campaigns };
+  if (l.locCampaigns != null) {
+    if (!isObj(l.locCampaigns)) throw new WeekError('Loyalty campaigns per location are malformed.');
+    out.locCampaigns = Object.fromEntries(Object.entries(l.locCampaigns).map(([loc, list]) => {
+      if (!Array.isArray(list)) throw new WeekError(`Campaigns for ${loc} are not a list.`);
+      return [loc.slice(0, 200), list.map(camp)];
+    }));
+  }
+  return out;
 }
 
 const APOLLO_NUM = ['sent', 'delivered', 'bounced', 'spamBlocked', 'unsubscribed', 'opened', 'replied'] as const;
@@ -198,6 +219,18 @@ function checkTpd(t: unknown): NonNullable<WeekData['tpd']> {
       sheet[k] = { head: tb.head.map(str), rows: tb.rows.map((r) => { if (!Array.isArray(r) || r.length > 30) throw new WeekError('The Uber Eats / DoorDash tab tables are malformed.'); return r.map(str); }) };
     }
     out.sheet = sheet;
+  }
+  if (t.ez != null) {
+    if (!isObj(t.ez)) throw new WeekError('The ezCater tables are malformed.');
+    const ez: Record<string, unknown> = {};
+    for (const k of ['perf', 'reviews']) {
+      const tb = (t.ez as Record<string, unknown>)[k];
+      if (tb == null) continue;
+      const str = (x: unknown) => { if (typeof x !== 'string') throw new WeekError('The ezCater tables are malformed.'); return x.slice(0, 500); };
+      if (!isObj(tb) || !Array.isArray(tb.head) || !Array.isArray(tb.rows) || tb.rows.length > 2000 || tb.head.length > 30) throw new WeekError('The ezCater tables are malformed.');
+      ez[k] = { head: tb.head.map(str), rows: tb.rows.map((r) => { if (!Array.isArray(r) || r.length > 30) throw new WeekError('The ezCater tables are malformed.'); return r.map(str); }) };
+    }
+    out.ez = ez;
   }
   return out as NonNullable<WeekData['tpd']>;
 }

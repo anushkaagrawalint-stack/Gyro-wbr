@@ -16,7 +16,7 @@ interface WeekView {
 }
 type Assign = { mode: string; name: string; cat: string };
 const PALETTE = ['#8b5cf6', '#f9a8d4', '#86efac', '#fcd34d', '#93c5fd', '#fdba74', '#a5b4fc', '#6ee7b7'];
-const SECTION_LABEL: Record<string, string> = { toast: 'Toast sales', reviews: 'Reviews', loyalty: 'Loyalty', marketing: 'Marketing', ueAds: 'Uber Eats Ads', tpd: '3rd Party Delivery', catering: 'Catering' };
+const SECTION_LABEL: Record<string, string> = { toast: 'Toast sales', reviews: 'Reviews', loyalty: 'Loyalty', marketing: 'Marketing', ueAds: 'Uber Eats Ads', audit: 'Opus audit', retention: 'Guest retention', tpd: '3rd Party Delivery', catering: 'Catering' };
 
 export function WeeksScreen({ currentWeek }: { currentWeek: string }) {
   const [weeks, setWeeks] = useState<WeekIndexEntry[]>([]);
@@ -123,7 +123,7 @@ export function WeeksScreen({ currentWeek }: { currentWeek: string }) {
     if (!parsed) return;
     setBusy(true); setStatus(null);
     try {
-      const week = { weekStart, workbook: fileName, toast: parsed.toast, reviews: parsed.reviews, loyalty: parsed.loyalty, marketing: parsed.marketing, ueAds: parsed.ueAds, tpd: parsed.tpd };
+      const week = { weekStart, workbook: fileName, toast: parsed.toast, reviews: parsed.reviews, loyalty: parsed.loyalty, marketing: parsed.marketing, ueAds: parsed.ueAds, audit: parsed.audit, retention: parsed.retention, tpd: parsed.tpd };
       await api('/api/admin/weeks', 'POST', { week, replace, allowUnmapped });
       reloadDashboard(weekStart);
     } catch (e) {

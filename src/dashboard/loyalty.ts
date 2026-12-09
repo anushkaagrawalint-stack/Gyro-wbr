@@ -59,7 +59,13 @@ export const lyCamp = new Chart(document.getElementById('lyCampChart'), {
 });
 
 export function renderLoyalty(){
-  const D = DATA.loyalty || {}, LC = D.locations || {}, camps = (D.campaigns || []).map(c => ({ ...c, name: noEm(c.name) }));
+  const D = DATA.loyalty || {}, LC = D.locations || {};
+  const LCamp = D.locCampaigns;                                                        // campaigns per location (a dropdown in Loyalty Marketing)
+  let lsel = document.getElementById('lyLoc');
+  if (LCamp && !lsel) { const k = document.getElementById('lyKpis3'); k.insertAdjacentHTML('beforebegin', '<div class="filters"><select id="lyLoc" aria-label="Location"></select></div>'); lsel = document.getElementById('lyLoc'); lsel.addEventListener('change', renderLoyalty); }
+  if (lsel) { const keep = lsel.value || 'All'; lsel.innerHTML = '<option value="All">All Locations</option>' + LOCATIONS.map(l => `<option>${l}</option>`).join(''); lsel.value = [...lsel.options].some(o => o.value === keep) ? keep : 'All'; }
+  const lyLocV = lsel ? lsel.value : 'All';
+  const camps = (lyLocV === 'All' ? (D.campaigns || []) : (LCamp?.[lyLocV] || [])).map(c => ({ ...c, name: noEm(c.name) }));
   const rows = LOCATIONS.map(l => [l, LC[l] || {}]);
   const tot = {}; rows.forEach(([,d]) => Object.entries(d).forEach(([k,v]) => { if(typeof v==='number') tot[k]=(tot[k]||0)+v; }));
   const prior = d => d.salesVar==null ? null : d.sales/(1+d.salesVar/100);

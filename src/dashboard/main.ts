@@ -17,7 +17,7 @@ import { applyFormats } from './formats';
 import { renderLocationViews } from './locviews';
 
 /* ---------- static chrome ---------- */
-const HIDDEN_TABS = [];   // tabs kept in the app but not shown for now: remove a name here to bring its button back
+const HIDDEN_TABS = ['Location'];   // the Summary tab (internally "Location")   // tabs kept in the app but not shown for now: remove a name here to bring its button back
 document.getElementById('tabs').innerHTML = TABS.filter(t => !HIDDEN_TABS.includes(t)).map(t =>
   `<button class="tab ${t===TABS[0]?'on':LIVE_TABS[t]?'':'soon'}" ${LIVE_TABS[t]?`data-view="${LIVE_TABS[t]}" style="cursor:pointer"`:''}>${t === 'Location' ? 'Summary' : t}</button>`).join('');
 document.querySelectorAll('.periodSeg').forEach(seg => {

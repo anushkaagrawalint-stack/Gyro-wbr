@@ -77,6 +77,17 @@ export function renderCatering(){
   document.getElementById('ctEyebrow').textContent = per ? 'PoP - Catering Trend - Outbound' : 'WoW - Catering Trend - Outbound';
   const ctTotal = {};                                                                    // the Total column: counts and $ are summed over the weeks (periods) shown; the percentages are then recomputed from those sums
   ['calls','connected','over90','emails','opens','mqls','mqlFup','ordersPaid','valuePaid'].forEach(k => ctTotal[k] = W.some(w => w[k] != null) ? W.reduce((a, w) => a + (w[k] || 0), 0) : null);
+  // KPI cards for the latest week (or period): dials, % connected (connects), % meaningful conversations (calls over 90 seconds), MQLs, and the paid order value only when there were paid orders
+  let kp = document.getElementById('ctKpis');
+  if (!kp) { kp = document.createElement('section'); kp.id = 'ctKpis'; kp.className = 'kpis'; kp.style.gridTemplateColumns = 'repeat(auto-fit,minmax(220px,1fr))'; document.getElementById('ctMetrics').before(kp); }
+  const kc = (k, v, d) => `<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
+  const nn = v => v == null || isNaN(v) ? '-' : Math.round(v).toLocaleString('en-US');
+  kp.innerHTML = W.length ? kc(per ? 'Dials / Period' : 'Dials / Week', nn(cur.calls), '&nbsp;') +
+    kc('% Calls Connected', ctFmt(ctVal(cur,'pctConn'),'p'), `<span>No. of connects: ${nn(cur.connected)}</span>`) +
+    kc('% Meaningful Conversations', ctFmt(ctVal(cur,'pct90'),'p'), `<span>No. of meaningful conversations: ${nn(cur.over90)}</span>`) +
+    kc('MQLs', nn(cur.mqls), '&nbsp;') +
+    (cur.ordersPaid > 0 ? kc('Order Value', ctFmt(cur.valuePaid,'$'), `<span>No. of orders: ${nn(cur.ordersPaid)}</span>`) : '') : '';
+
   document.getElementById('ctMetrics').innerHTML = W.length ? ctTable('Outbound Catering Team - Input & Output Metrics', per ? 'Fiscal periods (4-4-5 calendar). Counts are the sum of the weeks in each period; percentages are recalculated from those sums. Blank paid values count as $0 when there were no paid orders.' : '',
     ['Metrics', ...W.map(w => per ? w.week : 'Week of '+w.week), 'Total'],
     CT_TABLE.map(([label,key,kind]) => [lab(label), ...W.map(w => ctFmt(ctVal(w,key),kind)), ctFmt(ctVal(ctTotal,key),kind)]), W.length) : '';

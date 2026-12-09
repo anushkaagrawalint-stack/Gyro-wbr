@@ -16,6 +16,10 @@ export interface ParsedWorkbook {
   loyalty?: LoyaltyData;
   marketing?: MarketingData;
   ueAds?: UeAdRow[];
+  /** Opus audit score (0-100) per location, from the "Audit" tab (the latest audit of each location). */
+  audit?: Record<string, number>;
+  /** 30-day guest retention per location: repeat buyers and active members (the "30 days guest retention" tab). */
+  retention?: Record<string, { repeat: number; active: number }>;
   /** Uber Eats and DoorDash weekly aggregates per location (3rd Party Delivery tab). */
   tpd?: TpdData;
   /** Names in the workbook that match no configured location or alias, with where they were seen. */
@@ -75,32 +79,34 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
     const col = (n: string) => head.indexOf(key(n));
     const cOpt = col('DINING_OPTION_NAME'), cLoc = col('LOCATION_NAME');
     if (cOpt < 0 || cLoc < 0) continue;
-    const cols: Record<Kind, { net: number; disc: number }> = {
-      actual: { net: col('NET_SALES'), disc: col('DISCOUNT_AMOUNT') },
-      ly: { net: col('sameWeekLastYear_NET_SALES'), disc: col('sameWeekLastYear_DISCOUNT_AMOUNT') },
+    const cols: Record<Kind, { net: number; disc: number; gross: number; ref: number; ord: number }> = {
+      actual: { net: col('NET_SALES'), disc: col('DISCOUNT_AMOUNT'), gross: col('GROSS_SALES'), ref: col('REFUND_AMOUNT'), ord: col('ORDER_COUNT') },
+      ly: { net: col('sameWeekLastYear_NET_SALES'), disc: col('sameWeekLastYear_DISCOUNT_AMOUNT'), gross: col('sameWeekLastYear_GROSS_SALES'), ref: col('sameWeekLastYear_REFUND_AMOUNT'), ord: col('sameWeekLastYear_ORDER_COUNT') },
     };
     if (cols.actual.net < 0 && cols.ly.net < 0) { warnings.push(`Tab "${name.trim()}" has no NET_SALES column.`); continue; }
     for (const kind of ['actual', 'ly'] as Kind[]) {
       const c = cols[kind];
       if (c.net < 0) continue;
-      const by = new Map<string, Map<string, [number, number]>>();   // location -> dining option -> [net, discount]
+      const by = new Map<string, Map<string, number[]>>();   // location -> dining option -> [net, discount, gross, refund]
       for (const r of all.slice(1)) {
         const opt = txt(r[cOpt]), rawLoc = txt(r[cLoc]);
         if (!opt || !rawLoc || r[c.net] == null || r[c.net] === '') continue;   // no sales in this series for that row
         const loc = resolveToastLoc(rawLoc);
         if (!loc) { noteUnknown(rawLoc, `Toast tab "${name.trim()}"`); continue; }
         const m = by.get(loc) ?? by.set(loc, new Map()).get(loc)!;
-        const cur = m.get(opt) ?? [0, 0];
-        m.set(opt, [cur[0] + num(r[c.net]), cur[1] + (c.disc >= 0 ? num(r[c.disc]) : 0)]);
+        const cur = m.get(opt) ?? [0, 0, 0, 0, 0];
+        const net = num(r[c.net]), disc = c.disc >= 0 ? num(r[c.disc]) : 0;
+        m.set(opt, [cur[0] + net, cur[1] + disc, cur[2] + (c.gross >= 0 && r[c.gross] != null && r[c.gross] !== '' ? num(r[c.gross]) : net + disc), cur[3] + (c.ref >= 0 ? num(r[c.ref]) : 0), cur[4] + (c.ord >= 0 ? num(r[c.ord]) : 0)]);
       }
       if (!by.size) continue;
       const byLoc: Record<string, ToastRow[]> = {};
-      const total = new Map<string, [number, number]>();
+      const total = new Map<string, number[]>();
+      const rowOf = (opt: string, v: number[]) => [opt, null, ...v.map((x) => Math.round(x * 100) / 100)] as ToastRow;
       for (const [loc, m] of by) {
-        byLoc[loc] = [...m].map(([opt, [n, d]]) => [opt, null, Math.round(n * 100) / 100, Math.round(d * 100) / 100] as ToastRow);
-        for (const [opt, [n, d]] of m) { const t = total.get(opt) ?? [0, 0]; total.set(opt, [t[0] + n, t[1] + d]); }
+        byLoc[loc] = [...m].map(([opt, v]) => rowOf(opt, v));
+        for (const [opt, v] of m) { const t = total.get(opt) ?? [0, 0, 0, 0, 0]; total.set(opt, t.map((x, i) => x + v[i])); }
       }
-      byLoc[ALL_LOCATIONS] = [...total].map(([opt, [n, d]]) => [opt, null, Math.round(n * 100) / 100, Math.round(d * 100) / 100] as ToastRow);
+      byLoc[ALL_LOCATIONS] = [...total].map(([opt, v]) => rowOf(opt, v));
       (out.toast[pw] ??= {})[kind] = byLoc;
       newPeriods.add(pw + kind);
       out.summary.toastSheets++;
@@ -129,7 +135,7 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
       const opt = txt(r[0]);
       if (!opt) continue;
       const cat = txt(r[1]);
-      rows.push(cat ? [opt, cat, Math.round(num(r[3]) * 100) / 100] : [opt, null, Math.round(num(r[3]) * 100) / 100, Math.round(num(r[4]) * 100) / 100]);
+      rows.push(cat ? [opt, cat, Math.round(num(r[3]) * 100) / 100] : [opt, null, Math.round(num(r[3]) * 100) / 100, Math.round(num(r[4]) * 100) / 100, Math.round(num(r[5]) * 100) / 100]);
     }
     ((out.toast[period] ??= {})[kind] ??= {})[loc] = rows;
     out.summary.toastSheets++;
@@ -168,7 +174,7 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
   /* ---------- loyalty (AppFront) ---------- */
   const afLoc = wb.Sheets[wb.SheetNames.find((n) => n.trim().toLowerCase() === 'appfront location') ?? ''];
   const afCamp = wb.Sheets[wb.SheetNames.find((n) => n.trim().toLowerCase() === 'appfront campagin' || n.trim().toLowerCase() === 'appfront campaign') ?? ''];
-  if (afLoc || afCamp) {
+  if (afLoc || afCamp || wb.SheetNames.some((n) => /-\s*AppFront Campa(?:gin|ign)$/i.test(n.trim()))) {
     const loyalty: LoyaltyData = { locations: {}, campaigns: [] };
     if (afLoc) for (const r of rowsOf(afLoc).slice(1)) {
       const raw = txt(r[0]);
@@ -183,11 +189,24 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
       };
       loyalty.locations[loc] = d;
     } else warnings.push('Tab "AppFront Location" not found.');
-    if (afCamp) for (const r of rowsOf(afCamp).slice(1)) {
-      const name = noEm(txt(r[0]));
-      if (!name || /^total$/i.test(name)) continue;
-      loyalty.campaigns.push({ name, generated: num(r[1]), redeemed: num(r[2]), discount: num(r[3]), sales: num(r[4]) });
-    } else warnings.push('Tab "AppFront Campagin" not found.');
+    const campRows = (ws: XLSX.WorkSheet) => {
+      const list: LoyaltyData['campaigns'] = [];
+      for (const r of rowsOf(ws).slice(1)) {
+        const name = noEm(txt(r[0]));
+        if (!name || /^total$/i.test(name)) continue;
+        list.push({ name, generated: num(r[1]), redeemed: num(r[2]), discount: num(r[3]), sales: num(r[4]) });
+      }
+      return list;
+    };
+    if (afCamp) loyalty.campaigns = campRows(afCamp); else warnings.push('Tab "AppFront Campagin" not found.');
+    // one tab per location: "<Location>-AppFront Campagin"
+    for (const n of wb.SheetNames) {
+      const m = /^(.+?)\s*-\s*AppFront Campa(?:gin|ign)$/i.exec(n.trim());
+      if (!m) continue;
+      const loc = resolveLocationName(m[1], locations);
+      if (!loc) { noteUnknown(m[1], `"${n.trim()}"`); continue; }
+      (loyalty.locCampaigns ??= {})[loc] = campRows(wb.Sheets[n]);
+    }
     out.loyalty = loyalty;
     out.summary.loyaltyLocations = Object.keys(loyalty.locations).length;
     out.summary.campaigns = loyalty.campaigns.length;
@@ -239,6 +258,60 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
           impressions: imp, clicks: clk, ctr: pct(clk, imp), orders: ord, conv: pct(ord, clk), cpo, newCustomers: cNew >= 0 && r[cNew] != null ? num(r[cNew]) : null });
       }
       out.ueAds = list;
+    }
+  }
+
+  /* ---------- Opus audits ("Audit" tab): the latest row of each location ---------- */
+  const aud = wb.Sheets[wb.SheetNames.find((n) => n.trim().toLowerCase() === 'audit') ?? ''];
+  if (aud) {
+    const rows = rowsOf(aud);
+    const head = (rows[0] ?? []).map((c) => txt(c).toLowerCase());
+    const cLoc = head.indexOf('location'), cAt = head.indexOf('submitted at'), cPts = head.indexOf('points'), cScore = head.findIndex((h) => h === 'score %' || h === 'score');
+    if (cLoc < 0 || (cPts < 0 && cScore < 0)) warnings.push('Tab "Audit" needs a Location column and a Points or Score % column: audits not updated.');
+    else {
+      const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const resolve = (raw: string) => resolveLocationName(raw, locations) ?? locations.find((l) => [l.name, ...l.aliases].some((n) => squash(n) === squash(raw)))?.name ?? null;   // "Sugarland" = Sugar Land
+      const scoreOf = (r: Cell[]): number | null => {
+        const p = /^([0-9.]+) *\/ *([0-9.]+)$/.exec(txt(r[cPts]));
+        if (p && +p[2]) return Math.round((+p[1] / +p[2]) * 1000) / 10;
+        const v = r[cScore];
+        if (typeof v === 'number') return Math.round((v <= 1 ? v * 100 : v) * 10) / 10;
+        const t = txt(v).replace(/[%, ]/g, '');
+        return t !== '' && Number.isFinite(+t) ? Math.round(+t * 10) / 10 : null;
+      };
+      const whenOf = (v: Cell): number => { const t = typeof v === 'number' ? (v - 25569) * 864e5 : Date.parse(txt(v)); return Number.isNaN(t) ? -Infinity : t; };
+      const latest = new Map<string, { at: number; score: number }>();
+      for (const r of rows.slice(1)) {
+        const raw = txt(r[cLoc]);
+        if (!raw) continue;
+        const loc = resolve(raw), score = scoreOf(r);
+        if (!loc) { noteUnknown(raw, '"Audit"'); continue; }
+        if (score == null) continue;
+        const at = cAt >= 0 ? whenOf(r[cAt]) : -Infinity, cur = latest.get(loc);
+        if (!cur || at > cur.at) latest.set(loc, { at, score });   // two audits for one location: the later one
+      }
+      if (latest.size) out.audit = Object.fromEntries([...latest].map(([l, v]) => [l, v.score]));
+    }
+  }
+
+  /* ---------- 30-day guest retention: Store, Repeat buyers and the active members of the same 30 days ---------- */
+  const ret = wb.Sheets[wb.SheetNames.find((n) => n.trim().toLowerCase() === '30 days guest retention') ?? ''];
+  if (ret) {
+    const rows = rowsOf(ret);
+    const head = (rows[0] ?? []).map((c) => txt(c).toLowerCase());
+    const cStore = head.indexOf('store'), cRep = head.findIndex((h) => h.startsWith('repeat')), cAct = head.findIndex((h) => h.includes('active'));
+    if (cStore < 0 || cRep < 0 || cAct < 0) warnings.push('Tab "30 days guest retention" needs the columns Store, Repeat buyers and Active members: retention not updated.');
+    else {
+      const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const found: Record<string, { repeat: number; active: number }> = {};
+      for (const r of rows.slice(1)) {
+        const raw = txt(r[cStore]);
+        if (!raw) continue;
+        const loc = resolveLocationName(raw, locations) ?? locations.find((l) => [l.name, ...l.aliases].some((n) => squash(n) === squash(raw)))?.name ?? null;
+        if (!loc) { noteUnknown(raw, '"30 days guest retention"'); continue; }
+        found[loc] = { repeat: num(r[cRep]), active: num(r[cAct]) };
+      }
+      if (Object.keys(found).length) out.retention = found;
     }
   }
 

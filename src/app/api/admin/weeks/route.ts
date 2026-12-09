@@ -25,7 +25,7 @@ export const GET = handle(async (req: Request) => {
     weekStart: w.weekStart,
     uploadedAt: w.uploadedAt,
     workbook: w.workbook ?? null,
-    sections: { toast: true, reviews: !!w.reviews, loyalty: !!w.loyalty, marketing: !!w.marketing, ueAds: !!w.ueAds, tpd: !!w.tpd, catering: !!w.catering },
+    sections: { toast: true, reviews: !!w.reviews, loyalty: !!w.loyalty, marketing: !!w.marketing, ueAds: !!w.ueAds, audit: !!w.audit, retention: !!w.retention, tpd: !!w.tpd, catering: !!w.catering },
     toastLocations: Object.keys(w.toast.weekly?.actual ?? {}).filter((l) => l !== ALL),
     totals: { weeklyActual: net('weekly', 'actual'), weeklyLy: net('weekly', 'ly'), ytdActual: net('ytd', 'actual') },
     reviewRows: (w.reviews?.so7_90.length ?? 0) + (w.reviews?.so30.length ?? 0),

@@ -24,6 +24,8 @@ export interface Boot {
     loyalty?: LoyaltyData;
     marketing?: unknown;
     ueAds?: UeAdRow[];
+    audit?: Record<string, number>;
+    retention?: Record<string, { repeat: number; active: number }>;
     catering?: unknown;
   };
   week: { weekOf: string; weekStart: string };
@@ -138,6 +140,17 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
     const t = s.tpd as Obj;
     const cutTpd: Obj = { ...t, ue: pick(t.ue, allowed), dd: pick(t.dd, allowed) };
     out.tpd = cutTpd;
+    if (t.ez) {
+      // ezCater orders carry a Store (a location name): keep this person's own; the review rows follow their orders
+      const ez = t.ez as Obj, perf = ez.perf as Obj | undefined, rev = ez.reviews as Obj | undefined;
+      const si = perf ? (perf.head as string[]).findIndex((h) => h.toLowerCase() === 'store') : -1;
+      const keep = perf ? (perf.rows as string[][]).filter((r) => ok.has(r[si])) : [];
+      const orders = new Set(keep.map((r) => r[0]));
+      cutTpd.ez = {
+        ...(perf ? { perf: { ...perf, rows: role === 'location' ? keep : perf.rows } } : {}),
+        ...(rev ? { reviews: { ...rev, rows: role === 'location' ? (rev.rows as string[][]).filter((r) => orders.has(String(r[0]).replace(/^order\s*#\s*/i, ''))) : rev.rows } } : {}),
+      };
+    }
     if (t.sheet) {
       // the tab's tables are text: keep this person's locations, and the All Stores row only when they may see every location in the table
       const cut = (tb: Obj | undefined): Obj | undefined => {
@@ -149,8 +162,10 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
       cutTpd.sheet = { uePerf: cut(t.sheet.uePerf), ueOps: cut(t.sheet.ueOps), ddRating: cut(t.sheet.ddRating) };
     }
   }
+  if (s.audit) out.audit = pick(s.audit, allowed);
+  if (s.retention) out.retention = pick(s.retention, allowed);
   if (s.ueAds) out.ueAds = role === 'location' ? s.ueAds.filter((a) => a.location.split(', ').some((l) => ok.has(l))) : s.ueAds;
-  if (s.loyalty) out.loyalty = { locations: pick(s.loyalty.locations, allowed), campaigns: role === 'location' ? [] : s.loyalty.campaigns };
+  if (s.loyalty) out.loyalty = { locations: pick(s.loyalty.locations, allowed), campaigns: role === 'location' ? [] : s.loyalty.campaigns, ...(role !== 'location' && s.loyalty.locCampaigns ? { locCampaigns: pick(s.loyalty.locCampaigns, allowed) } : {}) };
   if (role !== 'location') {
     if (s.marketing) out.marketing = s.marketing;
     if (s.catering) out.catering = s.catering;
@@ -203,7 +218,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const asOf: Record<string, string> = {};
   // 3rd Party Delivery and Catering are not read from the workbook yet: they come from the copy that was embedded in the reference dashboard
   const embedded = await s.get<{ weekStart: string; tpd?: unknown; catering?: unknown }>('config/embedded.json');
-  for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'ueAds', 'catering'] as const) {
+  for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'catering'] as const) {
     let f: { data: unknown; from: string } | null = await sectionFor(s, week, k);
     if (!f && (k === 'tpd' || k === 'catering') && embedded?.[k] != null) f = { data: embedded[k], from: embedded.weekStart };
     if (!f) continue;

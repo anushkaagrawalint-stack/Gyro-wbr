@@ -1,6 +1,6 @@
 import type { PublicPerson, Role } from '../types';
 
-export const ALL_TABS = ['Overview', 'Revenue Channels', 'Reviews & Ratings', '3rd Party Delivery', 'Loyalty', 'Marketing', 'Catering', 'Location', 'Scorecard'] as const;
+export const ALL_TABS = ['Scorecard', 'Overview', 'Revenue Channels', 'Reviews & Ratings', '3rd Party Delivery', 'Loyalty', 'Marketing', 'Catering', 'Location'] as const;
 
 /** Tabs a role may see. The Admin tab is added for admins only. */
 export function tabsFor(role: Role): string[] {
