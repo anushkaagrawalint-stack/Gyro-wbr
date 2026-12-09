@@ -1,124 +1,168 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FISCAL, addDaysISO, fiscalWeeks } from '@/lib/fiscal';
-import type { BudgetConfig } from '@/lib/types';
+import { FISCAL } from '@/lib/fiscal';
+import type { BudgetColMap, BudgetConfig, BudgetMode } from '@/lib/types';
 import './admin.css';
 import { api, errText, reloadDashboard } from './api';
 import { money, Msg, Panel, type Status } from './ui';
 
-interface Cat { name: string; color: string; lines: string[] }
-interface Loaded { budget: BudgetConfig; locations: string[]; categories: Cat[] }
-type Draft = Record<string, Record<string, string>>; // location -> line -> text typed
+interface Line { id: string; name: string; category: string }
+interface Loaded { budget: BudgetConfig; locations: string[]; lines: Line[] }
+type Cells = Record<string, Record<string, Record<string, string | number>>>;   // column -> restaurant -> line id -> amount (text while typing)
+type Work = Record<BudgetMode, Record<string, Cells>>;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const short = (iso: string) => { const d = new Date(iso + 'T00:00:00Z'); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const FISCAL_COLS = Array.from({ length: 12 }, (_, i) => 'P' + String(i + 1).padStart(2, '0'));
+const MONTH_COLS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const YEARS = Object.keys(FISCAL).sort().reverse();
+const colName = (mode: BudgetMode, c: string) => (mode === 'monthly' ? MONTH_NAMES[+c - 1] : 'Period ' + +c.slice(1));
+const num = (t: unknown) => { const n = parseFloat(String(t ?? '').replace(/[$,\s]/g, '')); return Number.isFinite(n) ? n : 0; };
+const csv = (x: string) => (/[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x);
 
 /**
- * The owner's budget: one amount for every restaurant and every line (the lines of the mapping), for one fiscal week at a time.
- * The dashboard's Budget figures come from here: the week is the weekly budget, and Period / Month / Quarter / Year to Date add up the weeks inside them.
+ * The owner's budget, the same record, layout and template as the PMIX dashboard: one amount for every restaurant and every line, per fiscal period or per calendar month.
+ * Weekly, Period / Quarter / Year to Date come from the fiscal periods (a period is spread evenly over its weeks); Month to Date comes from the calendar months.
+ * Amounts are saved under the line's fixed id, so renaming a line never loses its budget. How lines roll up into categories on the dashboard comes from the Mapping.
  */
 export function BudgetScreen({ currentWeek }: { currentWeek: string }) {
   const [data, setData] = useState<Loaded | null>(null);
-  const weeks = useMemo(() => Object.keys(FISCAL).map(Number).flatMap((fy) => fiscalWeeks(fy).map((w) => ({ ...w, fy }))), []);
-  const [ws, setWs] = useState(() => (weeks.some((w) => w.weekStart === currentWeek) ? currentWeek : weeks[0]?.weekStart ?? ''));
-  const [draft, setDraft] = useState<Draft>({});
+  const [mode, setMode] = useState<BudgetMode>('fiscal');
+  const [year, setYear] = useState(() => (YEARS.includes(currentWeek.slice(0, 4)) ? currentWeek.slice(0, 4) : YEARS[0]));
+  const [col, setCol] = useState('P01');
+  const [work, setWork] = useState<Work>({ fiscal: {}, monthly: {} });
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => { setData(await api<Loaded>('/api/admin/budget')); }, []);
+  const load = useCallback(async () => {
+    const d = await api<Loaded>('/api/admin/budget');
+    setData(d);
+    setWork(JSON.parse(JSON.stringify({ fiscal: d.budget.fiscal ?? {}, monthly: d.budget.monthly ?? {} })));
+  }, []);
   useEffect(() => { load().catch((e) => setStatus({ kind: 'err', text: errText(e) })); }, [load]);
 
-  // the typed figures follow the chosen week (the saved ones, or blank)
-  useEffect(() => {
-    if (!data) return;
-    const saved = data.budget.weeks[ws] ?? {};
-    const d: Draft = {};
-    for (const loc of data.locations) { d[loc] = {}; for (const [line, v] of Object.entries(saved[loc] ?? {})) d[loc][line] = String(v); }
-    setDraft(d);
-  }, [data, ws]);
+  const cols = mode === 'fiscal' ? FISCAL_COLS : MONTH_COLS;
+  const lines = data?.lines ?? [];
+  const groups = useMemo(() => {   // the line list's own categories, in its order (like PMIX)
+    const g: { name: string; lines: Line[] }[] = [];
+    for (const l of lines) { let x = g.find((y) => y.name === l.category); if (!x) g.push((x = { name: l.category, lines: [] })); x.lines.push(l); }
+    return g;
+  }, [lines]);
+  const slice = (): Cells => work[mode][year] ?? {};
+  const cell = (c: string, loc: string, id: string) => slice()[c]?.[loc]?.[id];
+  const switchMode = (m: BudgetMode) => { setStatus(null); setMode(m); setCol(m === 'fiscal' ? 'P01' : '01'); };
 
-  const num = (t: string | undefined) => { const n = parseFloat(String(t ?? '').replace(/[$,\s]/g, '')); return Number.isFinite(n) ? n : 0; };
-  const colTotal = (loc: string) => Object.values(draft[loc] ?? {}).reduce((t, v) => t + num(v), 0);
-  const lineTotal = (line: string) => (data?.locations ?? []).reduce((t, l) => t + num(draft[l]?.[line]), 0);
+  const set = (loc: string, id: string, v: string) => {
+    setStatus(null);
+    setWork((w) => {
+      const yr = JSON.parse(JSON.stringify(w[mode][year] ?? {})) as Cells;
+      const row = ((yr[col] ??= {})[loc] ??= {});
+      if (v.trim() === '') delete row[id]; else row[id] = v;
+      return { ...w, [mode]: { ...w[mode], [year]: yr } };
+    });
+  };
+  const hasData = (c: string) => Object.values(slice()[c] ?? {}).some((byLine) => Object.values(byLine).some((v) => num(v) > 0));
+  const colTotal = (loc: string) => lines.reduce((t, l) => t + num(cell(col, loc, l.id)), 0);
+  const lineTotal = (id: string) => (data?.locations ?? []).reduce((t, l) => t + num(cell(col, l, id)), 0);
   const grand = (data?.locations ?? []).reduce((t, l) => t + colTotal(l), 0);
-  const set = (loc: string, line: string, v: string) => { setStatus(null); setDraft((p) => ({ ...p, [loc]: { ...p[loc], [line]: v } })); };
 
-  const payload = (): BudgetConfig['weeks'][string] => {
-    const out: BudgetConfig['weeks'][string] = {};
-    for (const loc of data?.locations ?? []) {
-      const row: Record<string, number> = {};
-      for (const [line, t] of Object.entries(draft[loc] ?? {})) if (num(t) > 0) row[line] = num(t);
-      if (Object.keys(row).length) out[loc] = row;
-    }
-    return out;
+  const copyToAll = () => {
+    setStatus(null);
+    setWork((w) => {
+      const yr = JSON.parse(JSON.stringify(w[mode][year] ?? {})) as Cells;
+      const src = yr[col] ?? {};
+      for (const c of cols) yr[c] = JSON.parse(JSON.stringify(src));
+      return { ...w, [mode]: { ...w[mode], [year]: yr } };
+    });
   };
 
-  async function save(targets: string[], note: string) {
+  // same file as the PMIX "Download template (CSV)": Location, Category, Line, then one column per period / month, filled with what is typed
+  const downloadTemplate = () => {
+    if (!data) return;
+    const rows = [['Location', 'Category', 'Line', ...cols.map((c) => colName(mode, c))].join(',')];
+    for (const loc of data.locations) for (const l of lines) {
+      rows.push([loc, l.category, l.name, ...cols.map((c) => { const v = cell(c, loc, l.id); return v == null ? '' : String(v); })].map(csv).join(','));
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+    a.download = `gyro_budget_${mode}_${year}.csv`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  };
+
+  async function save() {
     setBusy(true); setStatus(null);
     try {
-      const body = payload();
-      const r = await api<{ budget: BudgetConfig }>('/api/admin/budget', 'PUT', { weeks: Object.fromEntries(targets.map((w) => [w, body])) });
+      const out: BudgetColMap = {};
+      for (const [c, byLoc] of Object.entries(slice())) for (const [loc, byLine] of Object.entries(byLoc)) for (const [id, v] of Object.entries(byLine)) {
+        if (num(v) > 0) (((out[c] ??= {})[loc] ??= {})[id] = num(v));
+      }
+      const r = await api<{ budget: BudgetConfig }>('/api/admin/budget', 'PUT', { mode, year, cols: out });
       setData((d) => (d ? { ...d, budget: r.budget } : d));
-      setStatus({ kind: 'ok', text: <>{note} <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard to see it</button></> });
+      setStatus({ kind: 'ok', text: <>Budget confirmed: {mode === 'fiscal' ? `FY ${year}` : `calendar months ${year}`}. It is shared with the PMIX dashboard. <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard to see it</button></> });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }
-
-  const cur = weeks.find((w) => w.weekStart === ws);
-  const periodWeeks = weeks.filter((w) => cur && w.fy === cur.fy && w.period === cur.period).map((w) => w.weekStart);
-  const label = (w: (typeof weeks)[number]) => `FY${w.fy} · Period ${w.period} · Week ${w.week} (${short(w.weekStart)} - ${short(addDaysISO(w.weekStart, 6))})`;
-  const hasBudget = (w: string) => !!data?.budget.weeks[w];
 
   if (!data) return <div className="adm"><Msg s={status} /></div>;
   return (
     <div className="adm">
       <div className="filters" style={{ justifyContent: 'space-between' }}>
         <span className="eyebrow" style={{ margin: 0 }}>Budget</span>
-        <select className="sel" aria-label="Fiscal week" value={ws} onChange={(e) => { setStatus(null); setWs(e.target.value); }}>
-          {weeks.map((w) => <option key={w.weekStart} value={w.weekStart}>{hasBudget(w.weekStart) ? '✓ ' : ''}{label(w)}</option>)}
-        </select>
+        <div className="row">
+          <div className="seg" role="tablist" style={{ margin: 0 }}>
+            {(['fiscal', 'monthly'] as BudgetMode[]).map((m) => (
+              <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''} onClick={() => switchMode(m)}>{m === 'fiscal' ? 'Fiscal periods' : 'Calendar months'}</button>
+            ))}
+          </div>
+          <select className="sel" aria-label="Year" value={year} onChange={(e) => { setStatus(null); setYear(e.target.value); }}>
+            {YEARS.map((y) => <option key={y} value={y}>{mode === 'fiscal' ? 'FY ' + y : y}</option>)}
+          </select>
+        </div>
       </div>
       <Msg s={status} />
-      <p className="note" style={{ marginBottom: 14 }}>
-        Type the budget in dollars for every line and restaurant, one fiscal week at a time. It is the Budget on Overview and Revenue Channels:
-        the week you type is the Weekly budget, and Period, Month, Quarter and Year to Date add up the weeks inside them (a week you have not typed counts as nothing).
-        A week with a tick already has a budget. Blank or 0 means no budget.
+      <p className="note" style={{ marginBottom: 12 }}>
+        Net sales budget per line, in dollars. The same budget is used by the PMIX dashboard. Fiscal periods give the Weekly, Period, Quarter and Year to Date budget on the dashboard
+        (a period is spread evenly over its 4 or 5 weeks); calendar months give the Month to Date budget. Blank means no budget.
       </p>
-      <Panel title={cur ? label(cur) : 'Budget'} right={<span className="note" style={{ margin: 0 }}>Total {money(grand)}</span>}>
+      <div className="row" style={{ gap: 6, marginBottom: 14 }}>
+        {cols.map((c) => (
+          <button key={c} className={`btn sm ${col === c ? '' : 'ghost'}`} onClick={() => setCol(c)}>{colName(mode, c).replace('Period ', 'P')}{hasData(c) ? ' ✓' : ''}</button>
+        ))}
+      </div>
+      <Panel title={`${colName(mode, col)} · ${mode === 'fiscal' ? 'FY ' : ''}${year}`} right={<span className="note" style={{ margin: 0 }}>Total {money(grand)}</span>}>
         <div className="tablewrap">
           <table>
             <thead><tr><th>Line</th>{data.locations.map((l) => <th key={l}>{l}</th>)}<th>All Locations</th></tr></thead>
             <tbody>
-              {data.categories.map((c) => <CategoryRows key={c.name} cat={c} locs={data.locations} draft={draft} set={set} lineTotal={lineTotal} />)}
-              <tr className="tot"><td>Total</td>{data.locations.map((l) => <td key={l}>{money(colTotal(l))}</td>)}<td>{money(grand)}</td></tr>
+              {groups.map((g) => <GroupRows key={g.name} name={g.name} lines={g.lines} locs={data.locations} value={(l, id) => String(cell(col, l, id) ?? '')} set={set} lineTotal={lineTotal} />)}
+              <tr className="tot"><td>Total · {colName(mode, col)}</td>{data.locations.map((l) => <td key={l}>{money(colTotal(l))}</td>)}<td>{money(grand)}</td></tr>
             </tbody>
           </table>
         </div>
       </Panel>
       <div className="row end" style={{ gap: 10 }}>
-        <button className="btn ghost" disabled={busy || !periodWeeks.length} onClick={() => save(periodWeeks, `Saved to all ${periodWeeks.length} weeks of Period ${cur?.period}.`)}>
-          Save to all weeks of Period {cur?.period}
-        </button>
-        <button className="btn" disabled={busy || !ws} onClick={() => save([ws], 'Saved.')}>Save this week</button>
+        <button className="btn ghost" disabled={busy} onClick={copyToAll}>Copy {colName(mode, col)} → all {mode === 'fiscal' ? 'periods' : 'months'}</button>
+        <button className="btn ghost" disabled={busy} onClick={downloadTemplate}>Download template (CSV)</button>
+        <button className="btn" disabled={busy} onClick={save}>{busy ? 'Confirming…' : `Confirm budget (${mode === 'fiscal' ? 'FY ' : ''}${year})`}</button>
       </div>
     </div>
   );
 }
 
-function CategoryRows({ cat, locs, draft, set, lineTotal }: { cat: Cat; locs: string[]; draft: Draft; set: (loc: string, line: string, v: string) => void; lineTotal: (line: string) => number }) {
+function GroupRows({ name, lines, locs, value, set, lineTotal }: { name: string; lines: Line[]; locs: string[]; value: (loc: string, id: string) => string; set: (loc: string, id: string, v: string) => void; lineTotal: (id: string) => number }) {
   return (
     <>
-      <tr className="ch"><td colSpan={locs.length + 2}><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: cat.color, marginRight: 7 }} />{cat.name}</td></tr>
-      {cat.lines.map((line) => (
-        <tr key={line} className="sub">
-          <td>{line}</td>
+      <tr className="ch"><td colSpan={locs.length + 2}>{name}</td></tr>
+      {lines.map((line) => (
+        <tr key={line.id} className="sub">
+          <td>{line.name}</td>
           {locs.map((l) => (
             <td key={l}>
-              <input type="number" min="0" step="any" className="narrow" aria-label={`${line} budget for ${l}`} value={draft[l]?.[line] ?? ''} onChange={(e) => set(l, line, e.target.value)} />
+              <span className="dol"><i>$</i><input type="number" min="0" step="0.01" inputMode="decimal" className="narrow budin" placeholder="–" aria-label={`${line.name} budget for ${l}`} value={value(l, line.id)} onChange={(e) => set(l, line.id, e.target.value)} /></span>
             </td>
           ))}
-          <td>{money(lineTotal(line))}</td>
+          <td>{money(lineTotal(line.id))}</td>
         </tr>
       ))}
     </>

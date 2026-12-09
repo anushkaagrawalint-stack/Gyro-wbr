@@ -1,5 +1,5 @@
 import { ALL, type BudgetConfig, type Kind, type Mapping, type PeriodKey, type ToastRow, type WeekData } from '../types';
-import { budgetWeeks } from '../fiscal';
+import { budgetParts } from '../fiscal';
 import { mappingIndex, UNMAPPED, UNMAPPED_COLOR } from './config';
 
 /** What the dashboard's Revenue/Overview code reads: net sales per line, and per sales category under each line. */
@@ -93,19 +93,23 @@ export function buildLocData(week: WeekData, o: BuildLocDataOptions): { locData:
 
 /**
  * Adds the owner's budget to locData as the "bud" series, for every period the week has data for.
- * Weekly = that week's budget; the to-date periods add up the budgeted weeks inside them (see budgetWeeks). Restaurants and periods with no budget typed in stay empty.
+ * The budget is typed per fiscal period / calendar month; budgetParts says how much of each counts for a view
+ * (weekly = a period's even share of one week, PTD / QTD / YTD = finished periods + the share so far, MTD = the month so far).
+ * Restaurants and periods with no budget typed in stay empty.
  */
 export function addBudget(locData: LocData, budget: BudgetConfig, ws: string, m: Mapping, allowed: string[]): void {
-  const keys = Object.keys(budget.weeks);
-  if (!keys.length) return;
   const lineNames = m.categories.flatMap((c) => c.lines.map((l) => l.name));
+  const nameOfId = new Map(m.categories.flatMap((c) => c.lines.map((l) => [l.id, l.name] as const)));   // the budget is typed per line id; the mapping says which line (and so which category) an id is
   for (const period of Object.keys(locData) as PeriodKey[]) {
-    const weeks = budgetWeeks(period, ws, keys);
+    const p = budgetParts(period, ws);
+    if (!p) continue;
+    const slice = budget[p.mode]?.[p.year] ?? {};
     const out: Record<string, LocEntry> = {};
     for (const loc of allowed) {
       const lines: Record<string, number> = Object.fromEntries(lineNames.map((l) => [l, 0]));
       let any = false;
-      for (const w of weeks) for (const [line, v] of Object.entries(budget.weeks[w]?.[loc] ?? {})) { lines[line] = r2((lines[line] ?? 0) + v); any = true; }
+      for (const { col, factor } of p.parts) for (const [id, v] of Object.entries(slice[col]?.[loc] ?? {})) { const line = nameOfId.get(id); if (line === undefined) continue; lines[line] = (lines[line] ?? 0) + v * factor; any = true; }
+      for (const l of Object.keys(lines)) lines[l] = r2(lines[l]);
       if (any) out[loc] = { total: r2(Object.values(lines).reduce((t, v) => t + v, 0)), lines, tab: `${period}-${loc}-budget`, cats: {} };
     }
     if (!Object.keys(out).length) continue;

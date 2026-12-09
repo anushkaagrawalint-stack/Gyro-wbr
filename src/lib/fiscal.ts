@@ -22,23 +22,36 @@ export function fiscalPeriodOf(iso: string): { fy: number; period: number; quart
 }
 
 export type BudgetPeriod = 'weekly' | 'ptd' | 'mtd' | 'quarterly' | 'ytd';
+export const periodCol = (p: number) => 'P' + String(p).padStart(2, '0');
+
 /**
- * Which budgeted weeks (Mondays) make up a period view of the week `ws`, matching the period filters of the dashboard:
- * weekly = that week; ptd = the fiscal period so far; mtd = the calendar month of the week's last day so far;
- * quarterly = the fiscal quarter so far; ytd = the calendar year so far.
+ * Which stored budget columns make up a period view of the week `ws`, and how much of each counts.
+ * The budget is typed per fiscal period (P01..P12) or calendar month; a period is spread evenly over its weeks:
+ *   weekly    = this period / its weeks
+ *   ptd       = this period x (weeks so far / its weeks)
+ *   quarterly = the finished periods of the fiscal quarter + the share of this one so far
+ *   ytd       = the finished periods of the fiscal year + the share of this one so far
+ *   mtd       = the calendar month of the week's last day x (days so far / days in the month)   (monthly budget)
+ * Returns null when the week is outside the fiscal calendar.
  */
-export function budgetWeeks(period: BudgetPeriod, ws: string, keys: string[]): string[] {
-  const end = addDaysISO(ws, 6), f = fiscalPeriodOf(ws);
-  const inRange = (k: string): boolean => {
-    if (k > ws) return false;
-    const kEnd = addDaysISO(k, 6);
-    switch (period) {
-      case 'weekly': return k === ws;
-      case 'ptd': return !!f && k >= f.pStart;
-      case 'mtd': return kEnd.slice(0, 7) === end.slice(0, 7);
-      case 'quarterly': return !!f && k >= f.qStart;
-      case 'ytd': return kEnd.slice(0, 4) === end.slice(0, 4);
-    }
-  };
-  return keys.filter(inRange).sort();
+export function budgetParts(period: BudgetPeriod, ws: string): { mode: 'fiscal' | 'monthly'; year: string; parts: { col: string; factor: number }[] } | null {
+  if (period === 'mtd') {
+    const end = addDaysISO(ws, 6), y = +end.slice(0, 4), m = +end.slice(5, 7);
+    const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return { mode: 'monthly', year: String(y), parts: [{ col: end.slice(5, 7), factor: +end.slice(8, 10) / dim }] };
+  }
+  const f = fiscalPeriodOf(ws);
+  if (!f) return null;
+  const weeks = fiscalWeeks(f.fy).filter((w) => w.period === f.period);
+  const n = weeks.length, k = weeks.findIndex((w) => w.weekStart === ws) + 1;
+  if (!n || !k) return null;
+  const share = k / n;
+  const quarterOf = (p: number) => FISCAL[f.fy][p - 1][2];
+  const done = (keep: (p: number) => boolean) => Array.from({ length: f.period - 1 }, (_, i) => i + 1).filter(keep).map((p) => ({ col: periodCol(p), factor: 1 }));
+  const cur = (factor: number) => ({ col: periodCol(f.period), factor });
+  const parts = period === 'weekly' ? [cur(1 / n)]
+    : period === 'ptd' ? [cur(share)]
+    : period === 'quarterly' ? [...done((p) => quarterOf(p) === f.quarter), cur(share)]
+    : [...done(() => true), cur(share)];
+  return { mode: 'fiscal', year: String(f.fy), parts };
 }

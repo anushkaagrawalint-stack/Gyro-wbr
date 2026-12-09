@@ -5,6 +5,7 @@
    "color": "#f9a8d4",
    "lines": [
     {
+     "id": "takeout-and-instore",
      "name": "Takeout and Instore",
      "options": [
       "Dine In",
@@ -18,6 +19,14 @@
      ]
     },
     {
+     "id": "phone-order",
+     "name": "Phone Order",
+     "options": [
+      "Phone Order"
+     ]
+    },
+    {
+     "id": "app-pickup",
      "name": "App Pickup",
      "options": [
       "App Pickup",
@@ -27,6 +36,7 @@
      ]
     },
     {
+     "id": "curbside",
      "name": "Curbside",
      "options": [
       "App Curbside",
@@ -35,6 +45,16 @@
      ]
     },
     {
+     "id": "google-ordering",
+     "name": "Google Ordering",
+     "options": [
+      "Direct Order by Google",
+      "Google Food Ordering",
+      "Google Ordering"
+     ]
+    },
+    {
+     "id": "doordash-takeout",
      "name": "Doordash Takeout",
      "options": [
       "DoorDash - Takeout",
@@ -44,6 +64,7 @@
      ]
     },
     {
+     "id": "uber-eats-takeout",
      "name": "Uber Eats - Takeout",
      "options": [
       "Uber Eats - Takeout",
@@ -53,26 +74,14 @@
      ]
     },
     {
+     "id": "grubhub-takeout",
      "name": "Grubhub Takeout",
      "options": [
       "Grubhub - Takeout"
      ]
     },
     {
-     "name": "Phone Order",
-     "options": [
-      "Phone Order"
-     ]
-    },
-    {
-     "name": "Google Ordering",
-     "options": [
-      "Direct Order by Google",
-      "Google Food Ordering",
-      "Google Ordering"
-     ]
-    },
-    {
+     "id": "postmates-takeout",
      "name": "Postmates Takeout",
      "options": [
       "Postmates Takeout"
@@ -85,23 +94,7 @@
    "color": "#86efac",
    "lines": [
     {
-     "name": "Uber Eats - Delivery",
-     "options": [
-      "Uber Eats - Delivery",
-      "UberEats - Delivery",
-      "UberEats Delivery",
-      "Ubereats Delivery"
-     ]
-    },
-    {
-     "name": "App Delivery",
-     "options": [
-      "App Delivery",
-      "Mobile App - Delivery",
-      "Online Ordering - Delivery"
-     ]
-    },
-    {
+     "id": "delivery",
      "name": "Delivery",
      "options": [
       "Delivery",
@@ -110,6 +103,16 @@
      ]
     },
     {
+     "id": "app-delivery",
+     "name": "App Delivery",
+     "options": [
+      "App Delivery",
+      "Mobile App - Delivery",
+      "Online Ordering - Delivery"
+     ]
+    },
+    {
+     "id": "doordash-delivery",
      "name": "DoorDash Delivery",
      "options": [
       "DoorDash -  Delivery",
@@ -120,12 +123,24 @@
      ]
     },
     {
+     "id": "uber-eats-delivery",
+     "name": "Uber Eats - Delivery",
+     "options": [
+      "Uber Eats - Delivery",
+      "UberEats - Delivery",
+      "UberEats Delivery",
+      "Ubereats Delivery"
+     ]
+    },
+    {
+     "id": "grubhub-delivery",
      "name": "Grubhub - Delivery",
      "options": [
       "Grubhub - Delivery"
      ]
     },
     {
+     "id": "google-delivery",
      "name": "Google Delivery",
      "options": [
       "Google Delivery"
@@ -138,6 +153,7 @@
    "color": "#fcd34d",
    "lines": [
     {
+     "id": "app-catering",
      "name": "App Catering",
      "options": [
       "App Catering",
@@ -148,18 +164,21 @@
      ]
     },
     {
+     "id": "catering-phone-in-store",
      "name": "Catering (Phone/In store)",
      "options": [
       "Catering (Phone/In store)"
      ]
     },
     {
+     "id": "ez-cater",
      "name": "Ez Cater",
      "options": [
       "Ez Cater"
      ]
     },
     {
+     "id": "deliverthat",
      "name": "DeliverThat",
      "options": [
       "DeliverThat"
@@ -172,6 +191,7 @@
    "color": "#93c5fd",
    "lines": [
     {
+     "id": "no-dining-option",
      "name": "No Dining Option",
      "options": [
       "No Dining Option"

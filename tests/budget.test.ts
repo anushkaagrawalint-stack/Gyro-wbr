@@ -1,64 +1,172 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
-import { budgetWeeks } from '../src/lib/fiscal';
-import { ConfigError, loadBudget, saveBudget, saveLocations, saveMapping } from '../src/lib/data/config';
+import { describe, expect, it } from 'vitest';
+import { budgetParts } from '../src/lib/fiscal';
+import { cleanSlice, loadBudget, toSharedLocation, loadBudgetLines, newBudgetLines, saveBudgetSlice, syncBudgetLines, type BudgetLine, type SettingsStore } from '../src/lib/data/budget';
+import { ConfigError, validateMapping, withLineIds } from '../src/lib/data/config';
 import { addBudget, type LocData } from '../src/lib/data/revenue';
-import { LocalStorage } from '../src/lib/storage/local';
-import type { Mapping } from '../src/lib/types';
+import type { BudgetConfig, LocationConfig, Mapping } from '../src/lib/types';
 
-const dir = mkdtempSync(path.join(tmpdir(), 'wbr-budget-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const m: Mapping = { categories: [{ name: 'Takeout and Instore', color: '#f9a8d4', lines: [{ id: 'takeout-and-instore', name: 'Takeout and Instore', options: ['Dine In'] }] }, { name: 'Delivery', color: '#86efac', lines: [{ id: 'doordash-delivery', name: 'DoorDash Delivery', options: ['DoorDash - Delivery'] }] }] };
+const lines: BudgetLine[] = [{ id: 'takeout-and-instore', name: 'Takeout and Instore', category: 'Takeout and Instore' }, { id: 'doordash-delivery', name: 'DoorDash Delivery', category: 'Delivery' }];
+const locs: LocationConfig[] = [{ name: 'Fondren', hidden: false, platforms: [], aliases: [] }, { name: 'Katy', hidden: false, platforms: [], aliases: [] }];
+const memory = (): SettingsStore => { const kv = new Map<string, unknown>(); return { get: async (k) => kv.get(k), set: async (k, v) => { kv.set(k, v); } }; };
 
-const m: Mapping = { categories: [{ name: 'Takeout and Instore', color: '#f9a8d4', lines: [{ name: 'Takeout and Instore', options: ['Dine In'] }] }, { name: 'Delivery', color: '#86efac', lines: [{ name: 'DoorDash Delivery', options: ['DoorDash - Delivery'] }] }] };
-const WEEKS = ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23'];
-
-describe('which budgeted weeks make up a period', () => {
-  it('weekly is the week itself', () => expect(budgetWeeks('weekly', '2026-11-23', WEEKS)).toEqual(['2026-11-23']));
-  it('period to date = the fiscal period so far (period 11 starts 26 Oct 2026)', () => {
-    expect(budgetWeeks('ptd', '2026-11-16', [...WEEKS, '2026-10-19', '2026-10-26'])).toEqual(['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16']);
+describe('which stored columns make up a period view of a week', () => {
+  // FY2026 period 11 = 26 Oct to 22 Nov 2026 (4 weeks), quarter 4 starts with period 10
+  it('weekly = this fiscal period spread over its weeks', () => {
+    expect(budgetParts('weekly', '2026-11-09')).toEqual({ mode: 'fiscal', year: '2026', parts: [{ col: 'P11', factor: 0.25 }] });
   });
-  it('month to date = weeks whose last day is in the same month, up to the week', () => {
-    expect(budgetWeeks('mtd', '2026-11-16', [...WEEKS, '2026-10-26'])).toEqual(['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16']);   // 26 Oct to 1 Nov ends in November
-    expect(budgetWeeks('mtd', '2026-11-16', ['2026-10-19', ...WEEKS])).not.toContain('2026-10-19');
+  it('period to date = the share of the period so far (week 3 of 4)', () => {
+    expect(budgetParts('ptd', '2026-11-09')!.parts).toEqual([{ col: 'P11', factor: 0.75 }]);
   });
-  it('quarter to date = the fiscal quarter so far (Q4 starts 28 Sep 2026); year to date = the calendar year so far', () => {
-    expect(budgetWeeks('quarterly', '2026-11-09', ['2026-09-21', '2026-09-28', ...WEEKS])).toEqual(['2026-09-28', '2026-11-02', '2026-11-09']);
-    expect(budgetWeeks('ytd', '2026-11-09', ['2025-12-22', '2026-01-05', ...WEEKS])).toEqual(['2026-01-05', '2026-11-02', '2026-11-09']);
+  it('a 5-week period is spread over 5 weeks (period 3 of 2026)', () => {
+    expect(budgetParts('weekly', '2026-02-23')!.parts).toEqual([{ col: 'P03', factor: 0.2 }]);
+  });
+  it('quarter to date = finished periods of the quarter + the share so far', () => {
+    expect(budgetParts('quarterly', '2026-11-09')!.parts).toEqual([{ col: 'P10', factor: 1 }, { col: 'P11', factor: 0.75 }]);
+    expect(budgetParts('quarterly', '2026-09-28')!.parts).toEqual([{ col: 'P10', factor: 0.25 }]);   // first week of the quarter
+  });
+  it('year to date = every finished period of the fiscal year + the share so far', () => {
+    const p = budgetParts('ytd', '2026-01-26')!.parts;   // first week of period 2
+    expect(p).toEqual([{ col: 'P01', factor: 1 }, { col: 'P02', factor: 0.25 }]);
+  });
+  it('month to date = the calendar month of the last day of the week, by days so far', () => {
+    expect(budgetParts('mtd', '2026-11-09')).toEqual({ mode: 'monthly', year: '2026', parts: [{ col: '11', factor: 15 / 30 }] });
+    expect(budgetParts('mtd', '2026-10-26')!.parts).toEqual([{ col: '11', factor: 1 / 30 }]);   // 26 Oct to 1 Nov ends in November
+  });
+  it('a week outside the fiscal calendar has no fiscal budget', () => expect(budgetParts('weekly', '2031-01-06')).toBeNull());
+});
+
+describe('budget storage', () => {
+  it('keeps only known restaurants and mapped lines, and amounts above zero rounded to cents', () => {
+    const out = cleanSlice('fiscal', { P01: { Fondren: { 'doordash-delivery': 100.456, 'takeout-and-instore': 0, mystery: 5 }, Nowhere: { 'doordash-delivery': 1 } } }, locs, lines);
+    expect(out).toEqual({ P01: { Fondren: { 'doordash-delivery': 100.46 } } });
+  });
+  it('rejects a column that is not a period / month of the chosen mode', () => {
+    expect(() => cleanSlice('fiscal', { '03': {} }, locs, lines)).toThrow(ConfigError);
+    expect(() => cleanSlice('monthly', { P03: {} }, locs, lines)).toThrow(ConfigError);
+  });
+  it('replaces one mode and year and leaves the rest alone', async () => {
+    const s = memory();
+    await saveBudgetSlice('fiscal', '2026', { P11: { Fondren: { 'doordash-delivery': 400 } } }, locs, lines, s);
+    await saveBudgetSlice('monthly', '2026', { '11': { Fondren: { 'doordash-delivery': 3000 } } }, locs, lines, s);
+    await saveBudgetSlice('fiscal', '2025', { P01: { Katy: { 'doordash-delivery': 9 } } }, locs, lines, s);
+    await saveBudgetSlice('fiscal', '2026', { P11: { Fondren: { 'doordash-delivery': 500 } } }, locs, lines, s);
+    const b = await loadBudget(s);
+    expect(b.fiscal['2026']).toEqual({ P11: { Fondren: { 'doordash-delivery': 500 } } });
+    expect(b.fiscal['2025']).toEqual({ P01: { Katy: { 'doordash-delivery': 9 } } });
+    expect(b.monthly['2026']).toEqual({ '11': { Fondren: { 'doordash-delivery': 3000 } } });
+  });
+  it('rejects a bad mode or year', async () => {
+    await expect(saveBudgetSlice('weekly' as never, '2026', {}, locs, lines, memory())).rejects.toBeInstanceOf(ConfigError);
+    await expect(saveBudgetSlice('fiscal', '26', {}, locs, lines, memory())).rejects.toBeInstanceOf(ConfigError);
   });
 });
 
-describe('budget storage and series', () => {
-  const s = new LocalStorage(path.join(dir, 's'));
-  it('rejects a date that is not a Monday, an unknown restaurant, an unknown line and a negative amount', async () => {
-    await saveLocations(s, [{ name: 'Fondren', hidden: false, platforms: [], aliases: [] }, { name: 'Katy', hidden: false, platforms: [], aliases: [] }]);
-    await saveMapping(s, m);
-    await expect(saveBudget(s, { '2026-11-17': { Fondren: { 'DoorDash Delivery': 1 } } })).rejects.toBeInstanceOf(ConfigError);
-    await expect(saveBudget(s, { '2026-11-16': { Nowhere: { 'DoorDash Delivery': 1 } } })).rejects.toBeInstanceOf(ConfigError);
-    await expect(saveBudget(s, { '2026-11-16': { Fondren: { Mystery: 1 } } })).rejects.toBeInstanceOf(ConfigError);
-    await expect(saveBudget(s, { '2026-11-16': { Fondren: { 'DoorDash Delivery': -5 } } })).rejects.toBeInstanceOf(ConfigError);
-  });
-  it('keeps each week apart, drops zero amounts, and removes a week sent empty', async () => {
-    await saveBudget(s, { '2026-11-09': { Fondren: { 'DoorDash Delivery': 100, 'Takeout and Instore': 0 } }, '2026-11-16': { Fondren: { 'DoorDash Delivery': 150, 'Takeout and Instore': 400 }, Katy: { 'DoorDash Delivery': 50 } } });
-    expect((await loadBudget(s)).weeks).toEqual({ '2026-11-09': { Fondren: { 'DoorDash Delivery': 100 } }, '2026-11-16': { Fondren: { 'DoorDash Delivery': 150, 'Takeout and Instore': 400 }, Katy: { 'DoorDash Delivery': 50 } } });
-    await saveBudget(s, { '2026-11-09': {} });
-    expect(Object.keys((await loadBudget(s)).weeks)).toEqual(['2026-11-16']);
-  });
-  it('turns it into the Budget series: per restaurant, All Locations is their sum, to-date periods add the weeks', async () => {
-    await saveBudget(s, { '2026-11-09': { Fondren: { 'DoorDash Delivery': 100 } } });
-    const b = await loadBudget(s);
-    const ld: LocData = { weekly: { actual: {} }, mtd: { actual: {} } };
-    addBudget(ld, b, '2026-11-16', m, ['Fondren', 'Katy']);
-    expect(ld.weekly.bud.Fondren.total).toBe(550);
-    expect(ld.weekly.bud.Fondren.lines).toEqual({ 'Takeout and Instore': 400, 'DoorDash Delivery': 150 });
-    expect(ld.weekly.bud['All Locations'].total).toBe(600);
-    expect(ld.mtd.bud.Fondren.total).toBe(650);   // 9 Nov (100) + 16 Nov (550)
-    expect(ld.mtd.bud.Katy.total).toBe(50);
+describe('the Budget series on the dashboard', () => {
+  const budget: BudgetConfig = {
+    fiscal: { '2026': { P10: { Fondren: { 'doordash-delivery': 800 } }, P11: { Fondren: { 'doordash-delivery': 400, 'takeout-and-instore': 800 }, Katy: { 'doordash-delivery': 40 } } } },
+    monthly: { '2026': { '11': { Fondren: { 'doordash-delivery': 3000 } } } },
+  };
+  it('weekly = a quarter of the period, All Locations is the sum; to-date periods add up', () => {
+    const ld: LocData = { weekly: { actual: {} }, ptd: { actual: {} }, quarterly: { actual: {} }, mtd: { actual: {} } };
+    addBudget(ld, budget, '2026-11-09', m, ['Fondren', 'Katy']);   // week 3 of 4 in period 11
+    expect(ld.weekly.bud.Fondren.total).toBe(300);
+    expect(ld.weekly.bud.Fondren.lines).toEqual({ 'Takeout and Instore': 200, 'DoorDash Delivery': 100 });   // the dashboard series is by the mapping's line names
+    expect(ld.weekly.bud.Katy.total).toBe(10);
+    expect(ld.weekly.bud['All Locations'].total).toBe(310);
+    expect(ld.ptd.bud.Fondren.total).toBe(900);               // 3/4 of 1200
+    expect(ld.quarterly.bud.Fondren.total).toBe(1700);        // P10 in full (800) + 3/4 of P11
+    expect(ld.mtd.bud.Fondren.total).toBe(1500);              // 15 of 30 days of 3000
+    expect(ld.mtd.bud.Katy).toBeUndefined();                  // no monthly budget for Katy
   });
   it('leaves the Budget series out when nothing is typed for the period', () => {
     const ld: LocData = { weekly: { actual: {} } };
-    addBudget(ld, { weeks: { '2026-11-02': { Fondren: { 'DoorDash Delivery': 5 } } } }, '2026-11-16', m, ['Fondren']);
+    addBudget(ld, { fiscal: { '2026': { P03: { Fondren: { 'doordash-delivery': 5 } } } }, monthly: {} }, '2026-11-09', m, ['Fondren']);
     expect(ld.weekly.bud).toBeUndefined();
+  });
+});
+
+describe('fixed line ids: a rename loses nothing', () => {
+  const budget: BudgetConfig = { fiscal: { '2026': { P11: { Fondren: { 'doordash-delivery': 400 } } } }, monthly: {} };
+  it('the amount follows the id when the line is renamed in the mapping', () => {
+    const renamed: Mapping = { categories: m.categories.map((c) => ({ ...c, lines: c.lines.map((l) => (l.id === 'doordash-delivery' ? { ...l, name: 'DoorDash Dispatch' } : l)) })) };
+    const ld: LocData = { weekly: { actual: {} } };
+    addBudget(ld, budget, '2026-11-09', renamed, ['Fondren']);
+    expect(ld.weekly.bud.Fondren.lines['DoorDash Dispatch']).toBe(100);
+  });
+  it('rolls up into whichever category the mapping puts the line in', () => {
+    const moved: Mapping = { categories: [{ name: 'Delivery', color: '#86efac', lines: [m.categories[0].lines[0], m.categories[1].lines[0]] }] };
+    const ld: LocData = { weekly: { actual: {} } };
+    addBudget(ld, budget, '2026-11-09', moved, ['Fondren']);
+    expect(ld.weekly.bud.Fondren.total).toBe(100);
+  });
+  it('an id that the mapping does not have is not counted', () => {
+    const ld: LocData = { weekly: { actual: {} } };
+    addBudget(ld, { fiscal: { '2026': { P11: { Fondren: { 'no-such-line': 400 } } } }, monthly: {} }, '2026-11-09', m, ['Fondren']);
+    expect(ld.weekly.bud).toBeUndefined();
+  });
+  it('lines without an id get one from their name (like the shared list), and keep it when renamed', () => {
+    const w = withLineIds({ categories: [{ name: 'Catering', color: '#fcd34d', lines: [{ name: 'Catering (Phone/In store)', options: [] }, { name: 'Ez Cater', options: [] }] }] });
+    expect(w.categories[0].lines.map((l) => l.id)).toEqual(['catering-phone-in-store', 'ez-cater']);
+    const saved = validateMapping({ categories: [{ name: 'Catering', color: '#fcd34d', lines: [{ id: 'ez-cater', name: 'EZ Cater Orders', options: [] }, { name: 'Ez Cater', options: [] }] }] });
+    expect(saved.categories[0].lines.map((l) => l.id)).toEqual(['ez-cater', 'ez-cater-2']);   // renamed keeps its id; a new line never reuses it
+  });
+  it('syncs the shared line list from the mapping: adds new lines, carries renames, never removes, writes only id and name', async () => {
+    const st = memory();
+    await st.set('budget_lines', [{ id: 'takeout-and-instore', name: 'Takeout and Instore' }, { id: 'doordash-delivery', name: 'DoorDash Delivery' }]);
+    const next: Mapping = { categories: [{ name: 'Delivery', color: '#86efac', lines: [{ id: 'doordash-delivery', name: 'DoorDash Dispatch', options: [] }, { id: 'google-delivery', name: 'Google Delivery', options: [] }] }] };
+    expect(await syncBudgetLines(next, st)).toBe(true);
+    expect(await st.get('budget_lines')).toEqual([{ id: 'takeout-and-instore', name: 'Takeout and Instore' }, { id: 'doordash-delivery', name: 'DoorDash Dispatch' }, { id: 'google-delivery', name: 'Google Delivery' }]);
+    expect(await syncBudgetLines(next, st)).toBe(false);
+  });
+  it('the category of a line comes from the mapping, since the shared list only has id and name', async () => {
+    const st = memory();
+    await st.set('budget_lines', [{ id: 'doordash-delivery', name: 'DoorDash Delivery' }, { id: 'takeout-and-instore', name: 'Takeout and Instore' }, { id: 'only-in-list', name: 'Only In List' }]);
+    expect(await loadBudgetLines(m, st)).toEqual([
+      { id: 'doordash-delivery', name: 'DoorDash Delivery', category: 'Delivery' },
+      { id: 'takeout-and-instore', name: 'Takeout and Instore', category: 'Takeout and Instore' },
+      { id: 'only-in-list', name: 'Only In List', category: 'New lines' },
+    ]);
+  });
+  it('a line added to the shared list (say in PMIX) is offered in Mapping until it has a category, and the dashboard ignores its budget until then', async () => {
+    const st = memory();
+    await st.set('budget_lines', [{ id: 'takeout-and-instore', name: 'Takeout and Instore' }, { id: 'doordash-delivery', name: 'DoorDash Delivery' }, { id: 'ghost-kitchen', name: 'Ghost Kitchen' }]);
+    expect(await newBudgetLines(m, st)).toEqual([{ id: 'ghost-kitchen', name: 'Ghost Kitchen' }]);
+    expect((await loadBudgetLines(m, st)).map((l) => `${l.name}:${l.category}`)).toContain('Ghost Kitchen:New lines');   // typed in the Budget tab right away
+    const ld: LocData = { weekly: { actual: {} } };
+    addBudget(ld, { fiscal: { '2026': { P11: { Fondren: { 'ghost-kitchen': 400 } } } }, monthly: {} }, '2026-11-09', m, ['Fondren']);
+    expect(ld.weekly.bud).toBeUndefined();
+    const placed: Mapping = { categories: [...m.categories, { name: 'Delivery 2', color: '#000000', lines: [{ id: 'ghost-kitchen', name: 'Ghost Kitchen', options: [] }] }] };
+    expect(await newBudgetLines(placed, st)).toEqual([]);
+    addBudget(ld, { fiscal: { '2026': { P11: { Fondren: { 'ghost-kitchen': 400 } } } }, monthly: {} }, '2026-11-09', placed, ['Fondren']);
+    expect(ld.weekly.bud.Fondren.total).toBe(100);   // counted once the line has a category
+  });
+  it('with no shared list yet the lines come from the mapping', async () => {
+    expect((await loadBudgetLines(m, memory())).map((l) => l.id)).toEqual(['takeout-and-instore', 'doordash-delivery']);
+  });
+});
+
+describe('Spring (WBR) is Spring Klein (PMIX)', () => {
+  const spring: LocationConfig[] = [{ name: 'Spring', hidden: false, platforms: [], aliases: ['Klein'] }, ...locs];
+  it('saves under the shared spelling and reads back as Spring', async () => {
+    const st = memory();
+    const b = await saveBudgetSlice('fiscal', '2026', { P11: { Spring: { 'doordash-delivery': 400 } } }, spring, lines, st);
+    expect(await st.get('budget')).toEqual({ fiscal: { '2026': { P11: { 'Spring Klein': { 'doordash-delivery': 400 } } } }, monthly: {} });
+    expect(b.fiscal['2026'].P11).toEqual({ Spring: { 'doordash-delivery': 400 } });
+    expect((await loadBudget(st)).fiscal['2026'].P11).toEqual({ Spring: { 'doordash-delivery': 400 } });
+  });
+  it('a budget typed in PMIX for Spring Klein shows on the Spring tab', async () => {
+    const st = memory();
+    await st.set('budget', { fiscal: { '2026': { P11: { 'Spring Klein': { 'doordash-delivery': 400 } } } }, monthly: {} });
+    const ld: LocData = { weekly: { actual: {} } };
+    addBudget(ld, await loadBudget(st), '2026-11-09', m, ['Spring']);
+    expect(ld.weekly.bud.Spring.total).toBe(100);
+  });
+  it('another save keeps the PMIX amounts of the other restaurants and years', async () => {
+    const st = memory();
+    await st.set('budget', { fiscal: { '2025': { P01: { 'Spring Klein': { 'doordash-delivery': 9 } } } }, monthly: {} });
+    await saveBudgetSlice('fiscal', '2026', { P01: { Spring: { 'doordash-delivery': 5 } } }, spring, lines, st);
+    expect((await st.get('budget') as any).fiscal['2025']).toEqual({ P01: { 'Spring Klein': { 'doordash-delivery': 9 } } });
+    expect(toSharedLocation('Fondren')).toBe('Fondren');
   });
 });

@@ -32,6 +32,8 @@ export interface LocationConfig {
 }
 
 export interface MappingLine {
+  /** Fixed id, shared with the PMIX budget line list. Never changes, even when the line is renamed. Added automatically on save. */
+  id?: string;
   name: string;
   /** Raw Toast dining-option names merged into this line. */
   options: string[];
@@ -66,8 +68,17 @@ export const DD_STATUSES = ['Most Loved', 'Almost There', 'Need Work', 'Poor'] a
 export const UE_STATUSES = ['Top Eats'] as const;
 export interface DeliveryStatus { ue: Record<string, string>; dd: Record<string, string> }
 
-/** Budget typed in by the owner: week (Monday) -> restaurant -> line -> dollars. */
-export interface BudgetConfig { weeks: Record<string, Record<string, Record<string, number>>> }
+/**
+ * The owner's budget, one record shared with the PMIX dashboard (public.app_settings, key "budget").
+ * Typed per fiscal period (P01..P12) or calendar month (01..12), per restaurant and line:
+ *   fiscal | monthly -> year -> P01..P12 | 01..12 -> restaurant -> line id -> dollars
+ */
+export type BudgetLineMap = Record<string, number>;
+export type BudgetLocMap = Record<string, BudgetLineMap>;
+export type BudgetColMap = Record<string, BudgetLocMap>;
+export type BudgetYearMap = Record<string, BudgetColMap>;
+export type BudgetMode = 'fiscal' | 'monthly';
+export interface BudgetConfig { fiscal: BudgetYearMap; monthly: BudgetYearMap }
 
 export const PERIODS = ['weekly', 'ptd', 'mtd', 'quarterly', 'ytd'] as const;
 export type PeriodKey = (typeof PERIODS)[number];

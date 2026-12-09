@@ -18,16 +18,18 @@ export function MappingScreen() {
   const [busy, setBusy] = useState(false);
   const [newCat, setNewCat] = useState('');
   const [newLine, setNewLine] = useState<Record<string, string>>({});
+  const [fresh, setFresh] = useState<{ id: string; name: string }[]>([]);
 
   const load = useCallback(async () => {
-    const r = await api<{ mapping: Mapping; options: Seen[] }>('/api/admin/mapping');
-    setSaved(r.mapping); setDraft(clone(r.mapping)); setSeen(r.options);
+    const r = await api<{ mapping: Mapping; options: Seen[]; newLines?: { id: string; name: string }[] }>('/api/admin/mapping');
+    setSaved(r.mapping); setDraft(clone(r.mapping)); setSeen(r.options); setFresh(r.newLines ?? []);
   }, []);
   useEffect(() => { load().catch((e) => setStatus({ kind: 'err', text: errText(e) })); }, [load]);
 
   const dirty = useMemo(() => JSON.stringify(saved) !== JSON.stringify(draft), [saved, draft]);
   const assigned = useMemo(() => new Set((draft?.categories ?? []).flatMap((c) => c.lines.flatMap((l) => l.options))), [draft]);
   const unassigned = seen.filter((o) => !assigned.has(o.name));
+  const pendingLines = fresh.filter((n) => !(draft?.categories ?? []).some((c) => c.lines.some((l) => l.id === n.id)));
   const lineChoices = (draft?.categories ?? []).flatMap((c) => c.lines.map((l) => ({ cat: c.name, line: l.name })));
 
   const edit = (fn: (m: Mapping) => void) => setDraft((d) => { if (!d) return d; const m = clone(d); fn(m); return m; });
@@ -53,6 +55,30 @@ export function MappingScreen() {
         Every dining option from Toast is assigned to a line. Assigning several options to one line merges them. A line belongs to one category
         (the groups shown on the Revenue Channels tab). Options with no line are counted on the "{UNMAPPED}" line, so no sales go missing.
       </p>
+
+      {pendingLines.length > 0 && (
+        <Panel title={`New budget lines (${pendingLines.length})`}>
+          <p className="note">These lines were added to the shared budget list (for example in the PMIX dashboard). They are already in the Budget tab. Choose the category each one belongs to here; until then their budget is not counted on the dashboard. Save the mapping after choosing.</p>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Line</th><th>Category</th></tr></thead>
+              <tbody>
+                {pendingLines.map((n) => (
+                  <tr key={n.id} className="unm">
+                    <td>{n.name}</td>
+                    <td>
+                      <select className="sel" value="" aria-label={`Category for ${n.name}`} onChange={(e) => e.target.value && edit((m) => m.categories.find((c) => c.name === e.target.value)?.lines.push({ id: n.id, name: n.name, options: [] }))}>
+                        <option value="">Choose a category...</option>
+                        {draft.categories.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
 
       <Panel title={`Dining options without a line (${unassigned.length})`}>
         {unassigned.length === 0 ? <p className="note">{seen.length ? 'Every dining option seen so far is assigned.' : 'No dining options yet. Upload a weekly workbook first.'}</p> : (

@@ -1,5 +1,5 @@
 import type { Storage } from '../storage';
-import { DD_STATUSES, UE_STATUSES, type BudgetConfig, type DeliveryStatus, type FormatConfig, type LocationConfig, type Mapping, type MappingCategory } from '../types';
+import { DD_STATUSES, UE_STATUSES, type DeliveryStatus, type FormatConfig, type LocationConfig, type Mapping, type MappingCategory } from '../types';
 
 export const UNMAPPED = 'Unmapped';
 export const UNMAPPED_COLOR = '#d1d5db';
@@ -65,8 +65,24 @@ export const DEFAULT_MAPPING: Mapping = {
   ],
 };
 
+/** lowercase letters, digits and hyphens, the same rule as the shared budget line list ("Catering (Phone/In store)" -> "catering-phone-in-store") */
+export const lineSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'line';
+
+/** Gives every line a fixed id: the one it already has, else a slug of its name (made unique). */
+export function withLineIds(m: Mapping): Mapping {
+  const used = new Set(m.categories.flatMap((c) => c.lines.map((l) => l.id).filter(Boolean) as string[]));
+  return { categories: m.categories.map((c) => ({ ...c, lines: c.lines.map((l) => {
+    if (l.id) return l;
+    const base = lineSlug(l.name);
+    let id = base, n = 2;
+    while (used.has(id)) id = base + '-' + n++;
+    used.add(id);
+    return { ...l, id };
+  }) })) };
+}
+
 export async function loadMapping(s: Storage): Promise<Mapping> {
-  return (await s.get<Mapping>('config/mapping.json')) ?? JSON.parse(JSON.stringify(DEFAULT_MAPPING));
+  return withLineIds((await s.get<Mapping>('config/mapping.json')) ?? JSON.parse(JSON.stringify(DEFAULT_MAPPING)));
 }
 
 export function validateMapping(m: Mapping): Mapping {
@@ -89,11 +105,11 @@ export function validateMapping(m: Mapping): Mapping {
         if (opts.has(o)) throw new ConfigError(`"${o}" is assigned to both "${opts.get(o)}" and "${ln}".`);
         opts.set(o, ln);
       }
-      return { name: ln, options };
+      return { ...(l.id ? { id: String(l.id) } : {}), name: ln, options };
     });
     return { name, color, lines };
   });
-  return { categories };
+  return withLineIds({ categories });
 }
 
 export async function saveMapping(s: Storage, m: Mapping): Promise<Mapping> {
@@ -136,41 +152,6 @@ export async function saveFormats(s: Storage, list: FormatConfig[]): Promise<For
 }
 
 /* ---------- delivery app status (DoorDash: Most Loved ... Poor, Uber Eats: Top Eats) ---------- */
-
-/* ---------- budget (typed in by the owner) ---------- */
-
-export async function loadBudget(s: Storage): Promise<BudgetConfig> {
-  const v = await s.get<Partial<BudgetConfig>>('config/budget.json');
-  return { weeks: { ...(v?.weeks ?? {}) } };
-}
-
-/**
- * Merges the given weeks into the stored budget. A week replaces that week's figures; a week sent empty is removed.
- * Only known restaurants and mapped lines are kept, and only non-negative numbers; zero or blank cells are left out.
- */
-export async function saveBudget(s: Storage, input: BudgetConfig['weeks']): Promise<BudgetConfig> {
-  const names = new Set((await loadLocations(s)).map((l) => l.name));
-  const lines = new Set((await loadMapping(s)).categories.flatMap((c) => c.lines.map((l) => l.name)));
-  const cur = await loadBudget(s);
-  for (const [ws, byLoc] of Object.entries(input ?? {})) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(ws) || new Date(ws + 'T00:00:00Z').getUTCDay() !== 1) throw new ConfigError(`"${ws}" is not a Monday.`);
-    const week: Record<string, Record<string, number>> = {};
-    for (const [loc, byLine] of Object.entries(byLoc ?? {})) {
-      if (!names.has(loc)) throw new ConfigError(`"${loc}" is not a restaurant.`);
-      const row: Record<string, number> = {};
-      for (const [line, v] of Object.entries(byLine ?? {})) {
-        if (!lines.has(line)) throw new ConfigError(`"${line}" is not a line in the mapping.`);
-        const n = Number(v);
-        if (!Number.isFinite(n) || n < 0) throw new ConfigError(`Budget for ${loc} / ${line} must be a number of zero or more.`);
-        if (n) row[line] = Math.round(n * 100) / 100;
-      }
-      if (Object.keys(row).length) week[loc] = row;
-    }
-    if (Object.keys(week).length) cur.weeks[ws] = week; else delete cur.weeks[ws];
-  }
-  await s.put('config/budget.json', cur);
-  return cur;
-}
 
 export async function loadDeliveryStatus(s: Storage): Promise<DeliveryStatus> {
   const v = await s.get<Partial<DeliveryStatus>>('config/delivery-status.json');

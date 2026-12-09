@@ -26,3 +26,8 @@
 .adm .dim{color:var(--muted)}
 .adm td .row{flex-wrap:nowrap}
 .adm td{vertical-align:middle}
+.adm .dol{position:relative;display:inline-flex;align-items:center}
+.adm .dol i{position:absolute;left:8px;font-style:normal;font-size:11px;color:var(--muted);pointer-events:none}
+.adm .dol input{padding-left:18px;text-align:right}
+.adm input.budin::-webkit-outer-spin-button,.adm input.budin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.adm input.budin{-moz-appearance:textfield;appearance:textfield}

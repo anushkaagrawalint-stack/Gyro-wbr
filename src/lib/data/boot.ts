@@ -1,6 +1,7 @@
 import { allowedLocations, tabsFor } from '../auth/access';
 import type { Storage } from '../storage';
-import { PLATFORMS, loadBudget, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
+import { PLATFORMS, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
+import { loadBudget } from './budget';
 import { addBudget, buildLocData, channelsFor, fillUnmapped, type Channel, type LocData } from './revenue';
 import { addDays, getWeek, latestWeekStart, listWeeks, sectionFor } from './weeks';
 import type { DeliveryStatus, FormatConfig, LoyaltyData, Mapping, PublicPerson, ReviewsData, UeAdRow, WeekData } from '../types';
@@ -169,7 +170,7 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
 export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: string | null): Promise<BootResult | null> {
   const weeks = await listWeeks(s);
   const ws = weekStart && weeks.some((w) => w.weekStart === weekStart) ? weekStart : await latestWeekStart(s);
-  const [locCfg, mapping, formats, statusAll, budget] = await Promise.all([loadLocations(s), loadMapping(s), loadFormats(s), loadDeliveryStatus(s), loadBudget(s)]);
+  const [locCfg, mapping, formats, statusAll, budget] = await Promise.all([loadLocations(s), loadMapping(s), loadFormats(s), loadDeliveryStatus(s), loadBudget().catch(() => ({ fiscal: {}, monthly: {} }))]);   // a budget that cannot be read must never take the dashboard down
   const visible = locCfg.filter((l) => !l.hidden).map((l) => l.name);
   const allowed = allowedLocations(person, visible);
   const only = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([l]) => allowed.includes(l)));
