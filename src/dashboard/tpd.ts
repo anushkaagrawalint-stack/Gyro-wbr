@@ -2,7 +2,7 @@
 /* eslint-disable */
 // Ported verbatim from reference/index.html (the source of truth for every number and layout).
 // DOM-string rendering, so the types are loose; the public entry is mount() in ./main.ts and the data contract is Boot in src/lib/data/boot.ts.
-import { BOOT, DATA, LOCATIONS, money, sum } from './core';
+import { BOOT, DATA, LOCATIONS, money, pct, sum, varPct } from './core';
 import { rwRows, rwStats } from './reviews';
 
 /* =========================================================================
@@ -86,23 +86,56 @@ const payPct = tb => {   // adds a "% of Net Payout" column (net payout as a sha
   const ins = (a, v) => [...a.slice(0, p + 1), v, ...a.slice(p + 1)];
   return { ...tb, head: ins(tb.head, '% of Net Payout'), rows: tb.rows.map(r => ins(r, num(r[s]) ? T_p1(num(r[p]) / num(r[s]) * 100) : DASH)) };
 };
+// the headline figures of a platform for one week's 3rd Party Delivery data T (this week's, or the week before's) and that week's Uber Eats ads
+const shvOf = (tb, re) => { const i = tb ? tb.head.findIndex(h => re.test(h)) : -1, r = tb?.rows.find(x => x[0] === 'All Stores'), v = i >= 0 && r ? parseFloat(String(r[i]).replace(/[$,%\s]/g, '')) : NaN; return isNaN(v) ? null : v; };
+export function ueFigs(T, ads){
+  const tot = tpSum(T?.ue || {}), SH = T?.sheet, a = (ads || []).reduce((t, x) => ({ sales: t.sales + (x.sales || 0), spend: t.spend + (x.spend || 0) }), { sales: 0, spend: 0 });
+  return { sales: shvOf(SH?.uePerf, /^total sales/i) ?? tot.sales, ord: shvOf(SH?.uePerf, /^order volume/i) ?? tot.orders, pay: shvOf(SH?.uePerf, /^net payout/i) ?? tot.payout,
+    err: shvOf(SH?.ueOps, /^order error rate/i) ?? div(tot.inaccurate, tot.accOrders) * 100, roas: a.spend ? a.sales / a.spend : null };
+}
+export function ddFigs(T){
+  const tot = tpSum(T?.dd || {});
+  return { sales: tot.sales, ord: tot.orders, pay: tot.payout, err: div(tot.errOrders, tot.opsOrders) * 100, pRoas: div(tot.pSales, tot.pSpend), sRoas: div(tot.sSales, tot.sSpend) };
+}
+// "vs LW" text of a card: the change from last week's figure (dollars, a count, a rate, or a ROAS)
+const okN = v => v != null && isFinite(v);
+const sgn = (d, f) => d < 0 ? '(' + f(-d) + ')' : f(d);
+const vsLW = (kind, c, p) => {
+  if (!okN(c) || !okN(p)) return kind === 'm' ? VLW : kind === 'n' ? VLW1 : kind === 'r' ? VLW2 : '<span>Var: -<br>Var%: - vs LW</span>';
+  const vp = pct(varPct(c, p));
+  if (kind === 'm') return `<span>Var $: ${sgn(c - p, v => money(v))}<br>Var%: ${vp} vs LW</span>`;
+  if (kind === 'n') return `<span>Var: ${sgn(c - p, v => T_n(v))}<br>Var%: ${vp} vs LW</span>`;
+  if (kind === 'r') return `<span>Var%: ${vp} vs LW</span>`;
+  return `<span>Var: ${sgn(c - p, v => v.toFixed(2) + '×')}<br>Var%: ${vp} vs LW</span>`;
+};
 export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
   let kp = '', html = '';
-  if(tpMode==='ez'){                                                                     // ezCater: the two tabs as two tables
-    const EZ = DATA.tpd?.ez || {};
-    const ezT = (title, tb) => tb ? tpTable(title, tb.head.map(esc0), tb.rows.map(r => r.map(esc0)), null) : '';
-    html = ezT('ezCater Performance', EZ.perf) + ezT('ezCater Reviews', EZ.reviews);
-    if (!html) html = '<section class="card panel"><div class="panel-h"><span class="t-title">ezCater</span></div><p class="note">No ezCater data in this week.</p></section>';
+  if(tpMode==='ez'){                                                                     // ezCater: one performance table built from the Performance and Reviews tabs
+    const EZ = DATA.tpd?.ez || {}, P = EZ.perf, R = EZ.reviews;
+    if (!P) html = '<section class="card panel"><div class="panel-h"><span class="t-title">ezCater</span></div><p class="note">No ezCater data in this week.</p></section>';
+    else {
+      const ix = n => P.head.findIndex(h => h.toLowerCase() === n), iO = ix('order #'), iS = ix('store'), iV = ix('order value'), iR = ix('rating');
+      const stars = {}; (R?.rows || []).forEach(x => { const o = String(x[0]).replace(/^order *# */i, '').trim(), v = parseFloat(x[1]); if (!isNaN(v)) stars[o] = v; });   // the Reviews tab: stars per order
+      const by = {};
+      P.rows.forEach(x => { const o = by[x[iS]] ||= { sales: 0, orders: 0, rs: 0, rn: 0 }; const v = parseFloat(String(x[iV]).replace(/[$, ]/g, '')); if (!isNaN(v)) o.sales += v; o.orders++;
+        const st = stars[String(x[iO]).trim()] ?? parseFloat(x[iR]); if (!isNaN(st)) { o.rs += st; o.rn++; } });
+      const names = LOCATIONS.filter(l => by[l]).concat(Object.keys(by).filter(l => !LOCATIONS.includes(l)));
+      const T = names.reduce((t, l) => ({ sales: t.sales + by[l].sales, orders: t.orders + by[l].orders, rs: t.rs + by[l].rs, rn: t.rn + by[l].rn }), { sales: 0, orders: 0, rs: 0, rn: 0 });
+      const row = (n, o) => [n, T_m0(o.sales), T_n(o.orders), T_m0(div(o.sales, o.orders)), T_rp(div(o.rs, o.rn))];   // AOV = sales / orders
+      kp = kcard('Total Sales', T_m0(T.sales), '&nbsp;') + kcard('Number of Orders', T_n(T.orders), '&nbsp;') + kcard('AOV', T_m0(div(T.sales, T.orders)), '&nbsp;');
+      html = tpTable('ezCater Performance', ['Location', 'Sales', 'Order Volume', 'AOV', 'Rating'], names.map(l => row(l, by[l])), row('All Stores', T));
+    }
   } else if(tpMode==='ue'){
     const err = d => div(d.inaccurate, d.accOrders)*100;
     // cards follow the tables on screen: with the tab's tables they read its All Stores row
     const shv = (tb, re) => { const i = tb ? tb.head.findIndex(h => re.test(h)) : -1, r = tb?.rows.find(x => x[0] === 'All Stores'), v = i >= 0 && r ? parseFloat(String(r[i]).replace(/[$,%\s]/g, '')) : NaN; return isNaN(v) ? null : v; };
     const cSales = shv(SHEET?.uePerf, /^total sales/i) ?? tot.sales, cPay = shv(SHEET?.uePerf, /^net payout/i) ?? tot.payout, cOrd = shv(SHEET?.uePerf, /^order volume/i) ?? tot.orders, cErr = shv(SHEET?.ueOps, /^order error rate/i) ?? err(tot);
-    kp = kcard('Total Sales', T_m0(cSales), VLW) + kcard('Number of Orders', T_n(cOrd), VLW1) +
-         kcard('Total Net Payout', T_m0(cPay), VLW) + kcard('Overall Error Rate', T_p1(cErr), VLW2) +
-         kcard('ROAS', T_x2((s => s.spend ? s.sales / s.spend : null)((DATA.ueAds || []).reduce((t, a) => ({ sales: t.sales + (a.sales || 0), spend: t.spend + (a.spend || 0) }), { sales: 0, spend: 0 }))), '<span>Var: -<br>Var%: - vs LW</span>');   // Uber Eats ads: ad sales / ad spend over every campaign
+    const fc = ueFigs(DATA.tpd, DATA.ueAds), fp = DATA.prev?.tpd ? ueFigs(DATA.prev.tpd, DATA.prev.ueAds) : {};   // fp: the week before, when it is in the dashboard
+    kp = kcard('Total Sales', T_m0(cSales), vsLW('m', cSales, fp.sales)) + kcard('Number of Orders', T_n(cOrd), vsLW('n', cOrd, fp.ord)) +
+         kcard('Total Net Payout', T_m0(cPay), vsLW('m', cPay, fp.pay)) + kcard('Overall Error Rate', T_p1(cErr), vsLW('r', cErr, fp.err)) +
+         kcard('ROAS', T_x2(fc.roas), vsLW('x', fc.roas, fp.roas));   // Uber Eats ads: ad sales / ad spend over every campaign
     // when the week has the "UBER EATS-DOOR DASH" tab, its tables are shown as they are; the Avg Rating column comes from the Uber Eats ratings of Reviews & Ratings (7 Days)
     const ue7 = rwRows('7').cur.filter(r => r[0]==='Uber Eats');
     html += SHEET?.uePerf ? sheetTable('UE Performance by Location', payPct(SHEET.uePerf), (r, c, h) => /^avg rating/i.test(h) ? T_rp(rwStats(ue7, ['Uber Eats'], r[0]==='All Stores' ? null : r[0]).rating) : /complaint/i.test(h) ? note(c) : c, l => trophy('ue', l)) :
@@ -135,9 +168,10 @@ export function renderTpd(){
     }
   } else {
     const err = d => div(d.errOrders, d.opsOrders)*100, pR = d => div(d.pSales,d.pSpend), sR = d => div(d.sSales,d.sSpend);
-    kp = kcard('Total Sales', T_m0(tot.sales), VLW) + kcard('Number of Orders', T_n(tot.orders), VLW1) +
-         kcard('Total Net Payout', T_m0(tot.payout), VLW) + kcard('Overall Error Rate', T_p1(err(tot)), VLW2) +
-         kcard('Promo ROAS', T_x2(pR(tot)), '<span>Var: -<br>Var%: - vs LW</span>') + kcard('Sponsor ROAS', T_x2(sR(tot)), '<span>Var: -<br>Var%: - vs LW</span>');
+    const dp = DATA.prev?.tpd ? ddFigs(DATA.prev.tpd) : {};
+    kp = kcard('Total Sales', T_m0(tot.sales), vsLW('m', tot.sales, dp.sales)) + kcard('Number of Orders', T_n(tot.orders), vsLW('n', tot.orders, dp.ord)) +
+         kcard('Total Net Payout', T_m0(tot.payout), vsLW('m', tot.payout, dp.pay)) + kcard('Overall Error Rate', T_p1(err(tot)), vsLW('r', err(tot), dp.err)) +
+         kcard('Promo ROAS', T_x2(pR(tot)), vsLW('x', pR(tot), dp.pRoas)) + kcard('Sponsor ROAS', T_x2(sR(tot)), vsLW('x', sR(tot), dp.sRoas));
     html += tpTable('DD Performance by Location',
       ['Location','Total Sales ($)','Net Payout ($)','% of Net Payout','Order Volume','AOV','Top Complaints'],
       L.map(([l,d,raw]) => [trophy('dd',l), T_m0(d.sales), T_m0(d.payout), T_p1(div(d.payout,d.sales)*100), T_n(d.orders), T_m0(div(d.sales,d.orders)), note(noOther(raw.topComplaint))]),

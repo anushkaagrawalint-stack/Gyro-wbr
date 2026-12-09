@@ -24,6 +24,8 @@ export interface Boot {
     loyalty?: LoyaltyData;
     marketing?: unknown;
     ueAds?: UeAdRow[];
+    /** the week before's own 3rd Party Delivery and Uber Eats ads (for the "vs LW" cards) */
+    prev?: { tpd?: unknown; ueAds?: UeAdRow[] };
     audit?: Record<string, number>;
     retention?: Record<string, { repeat: number; active: number }>;
     catering?: unknown;
@@ -226,6 +228,10 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
     if (f.from !== ws) asOf[k] = f.from;
   }
   const filtered = filterSections(person.role, allowed, sections);
+  if (prev && (prev.tpd != null || prev.ueAds != null)) {
+    const pf = filterSections(person.role, allowed, { ...(prev.tpd != null ? { tpd: prev.tpd } : {}), ...(prev.ueAds != null ? { ueAds: prev.ueAds } : {}) });
+    filtered.prev = { tpd: pf.tpd, ueAds: pf.ueAds };
+  }
   let tabs = tabsFor(person.role);
   // a location login only gets the Catering tab when catering outreach is tracked at one of their stores
   if (person.role === 'location' && !Object.keys((filtered.catering as Obj | undefined)?.location?.locations ?? {}).length) tabs = tabs.filter((t) => t !== 'Catering');
