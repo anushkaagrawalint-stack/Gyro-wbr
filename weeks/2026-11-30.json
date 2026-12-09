@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-30",
- "uploadedAt": "2026-12-09T16:56:33.492Z",
+ "uploadedAt": "2026-12-09T17:04:23.595Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -1296,6 +1296,573 @@
       23.64,
       0,
       1
+     ]
+    ]
+   },
+   "lw": {
+    "Richmond": [
+     [
+      "Dine In",
+      null,
+      8156.31,
+      970.4,
+      9126.71,
+      0,
+      387
+     ],
+     [
+      "App Pickup",
+      null,
+      1974.52,
+      200.21,
+      2174.73,
+      0,
+      80
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1307.22,
+      499.55,
+      1806.77,
+      0,
+      49
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      609.16,
+      252.33,
+      861.49,
+      0,
+      25
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      186.15,
+      121.89,
+      308.04,
+      0,
+      8
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      114.95,
+      61.17,
+      176.12,
+      0,
+      4
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      240,
+      0,
+      240,
+      0,
+      1
+     ]
+    ],
+    "Fondren": [
+     [
+      "Dine In",
+      null,
+      6065,
+      336.33,
+      6401.33,
+      0,
+      330
+     ],
+     [
+      "App Pickup",
+      null,
+      1078.19,
+      140.21,
+      1218.4,
+      0,
+      54
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1078.35,
+      411.5,
+      1489.85,
+      0,
+      42
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      944.8,
+      394.21,
+      1339.01,
+      0,
+      35
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      157.36,
+      108.18,
+      265.54,
+      0,
+      6
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      119.34,
+      84.96,
+      204.3,
+      0,
+      4
+     ]
+    ],
+    "Missouri City": [
+     [
+      "Dine In",
+      null,
+      5764.41,
+      198.16,
+      5962.57,
+      0,
+      305
+     ],
+     [
+      "App Pickup",
+      null,
+      1547.49,
+      157.87,
+      1705.36,
+      0,
+      62
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      978.11,
+      103.08,
+      1081.19,
+      0,
+      40
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      560.12,
+      191.16,
+      751.28,
+      0,
+      17
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      93.67,
+      18.7,
+      112.37,
+      0,
+      4
+     ],
+     [
+      "App Curbside",
+      null,
+      57.27,
+      9.23,
+      66.5,
+      0,
+      2
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      28.74,
+      21.24,
+      49.98,
+      0,
+      1
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      63,
+      0,
+      63,
+      0,
+      1
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      12.99,
+      0,
+      12.99,
+      0,
+      1
+     ]
+    ],
+    "Sugar Land": [
+     [
+      "Dine In",
+      null,
+      5432.47,
+      341.31,
+      5773.78,
+      0,
+      286
+     ],
+     [
+      "App Pickup",
+      null,
+      1160.25,
+      122.58,
+      1282.83,
+      0,
+      51
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1006.75,
+      469.81,
+      1476.56,
+      0,
+      41
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      691.89,
+      289.96,
+      981.85,
+      0,
+      37
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      188.56,
+      123.95,
+      312.51,
+      0,
+      7
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      92.44,
+      42.48,
+      134.92,
+      0,
+      3
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      22.58,
+      8,
+      30.58,
+      0,
+      2
+     ]
+    ],
+    "Katy": [
+     [
+      "Dine In",
+      null,
+      4149.69,
+      321.39,
+      4471.08,
+      0,
+      212
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      1527.36,
+      533.79,
+      2061.15,
+      0,
+      55
+     ],
+     [
+      "App Pickup",
+      null,
+      1225.8,
+      143.63,
+      1369.43,
+      0,
+      55
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1044.39,
+      348.56,
+      1392.95,
+      0,
+      48
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      61.11,
+      25.22,
+      86.33,
+      0,
+      3
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      83.73,
+      71.97,
+      155.7,
+      0,
+      3
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      48.84,
+      4,
+      52.84,
+      0,
+      2
+     ]
+    ],
+    "Spring": [
+     [
+      "Dine In",
+      null,
+      4112,
+      58.46,
+      4170.46,
+      0,
+      192
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      2223.52,
+      1064.64,
+      3288.16,
+      0,
+      105
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      1534.66,
+      1099.5,
+      2634.16,
+      0,
+      63
+     ],
+     [
+      "App Pickup",
+      null,
+      653.06,
+      78.34,
+      731.4,
+      0,
+      29
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      403.53,
+      302.28,
+      705.81,
+      0,
+      19
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      65.24,
+      37.98,
+      103.22,
+      0,
+      4
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      53.75,
+      0,
+      53.75,
+      0,
+      1
+     ]
+    ],
+    "Pearland": [
+     [
+      "Dine In",
+      null,
+      2050.2,
+      69.67,
+      2119.87,
+      0,
+      102
+     ],
+     [
+      "App Pickup",
+      null,
+      490.4,
+      79.47,
+      569.87,
+      0,
+      26
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      624.61,
+      185.15,
+      809.76,
+      0,
+      25
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      521.78,
+      242.52,
+      764.3,
+      0,
+      21
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      77.58,
+      39.21,
+      116.79,
+      0,
+      3
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      13.08,
+      3.9,
+      16.98,
+      0,
+      1
+     ]
+    ],
+    "All Locations": [
+     [
+      "Dine In",
+      null,
+      35730.08,
+      2295.72,
+      38025.8,
+      0,
+      1814
+     ],
+     [
+      "App Pickup",
+      null,
+      8129.71,
+      922.31,
+      9052.02,
+      0,
+      357
+     ],
+     [
+      "DoorDash - Delivery",
+      null,
+      8745.92,
+      3267.52,
+      12013.44,
+      0,
+      357
+     ],
+     [
+      "Uber Eats - Delivery",
+      null,
+      609.16,
+      252.33,
+      861.49,
+      0,
+      25
+     ],
+     [
+      "DoorDash - Takeout",
+      null,
+      787.79,
+      486.57,
+      1274.36,
+      0,
+      33
+     ],
+     [
+      "UberEats - Takeout",
+      null,
+      897.69,
+      576.56,
+      1474.25,
+      0,
+      37
+     ],
+     [
+      "Catering Online Ordering - Pick Up",
+      null,
+      240,
+      0,
+      240,
+      0,
+      1
+     ],
+     [
+      "UberEats Delivery",
+      null,
+      944.8,
+      394.21,
+      1339.01,
+      0,
+      35
+     ],
+     [
+      "UberEats - Delivery",
+      null,
+      4352.84,
+      2171.7,
+      6524.54,
+      0,
+      186
+     ],
+     [
+      "App Curbside",
+      null,
+      57.27,
+      9.23,
+      66.5,
+      0,
+      2
+     ],
+     [
+      "App Catering Pickup",
+      null,
+      63,
+      0,
+      63,
+      0,
+      1
+     ],
+     [
+      "Grubhub - Delivery",
+      null,
+      138.16,
+      12,
+      150.16,
+      0,
+      6
      ]
     ]
    }
@@ -8221,7 +8788,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(30-6) (2).xlsx",
+ "workbook": "Input-Gyro Republic WBR(30-6) (3).xlsx",
  "reviews": {
   "so7_90": [
    [
