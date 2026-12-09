@@ -105,11 +105,11 @@
  },
  "Dine In Guid": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "UberEats Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "No Dining Option": {
   "netSales": 0,
@@ -129,23 +129,23 @@
  },
  "Mobile App - Pickup": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "Online Ordering": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "Pickup": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "DoorDash Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "App Pickup Lane": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "Doordash Takeout": {
   "netSales": 0,
@@ -153,10 +153,10 @@
  },
  "Toast Delivery Services": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  },
  "Curbside": {
   "netSales": 0,
-  "lastWeek": "2026-11-23"
+  "lastWeek": "2026-11-30"
  }
 }
