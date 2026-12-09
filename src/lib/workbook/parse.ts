@@ -77,11 +77,12 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
     const all = rowsOf(wb.Sheets[name]);
     const head = (all[0] ?? []).map(key);
     const col = (n: string) => head.indexOf(key(n));
+    const lyCol = (n: string) => head.findIndex((h) => h.startsWith('same') && h.endsWith(key('LastYear_' + n)));   // sameWeekLastYear_ (weekly) or samePeriodLastYear_ (mtd, qtd, ytd)
     const cOpt = col('DINING_OPTION_NAME'), cLoc = col('LOCATION_NAME');
     if (cOpt < 0 || cLoc < 0) continue;
     const cols: Record<Kind, { net: number; disc: number; gross: number; ref: number; ord: number }> = {
       actual: { net: col('NET_SALES'), disc: col('DISCOUNT_AMOUNT'), gross: col('GROSS_SALES'), ref: col('REFUND_AMOUNT'), ord: col('ORDER_COUNT') },
-      ly: { net: col('sameWeekLastYear_NET_SALES'), disc: col('sameWeekLastYear_DISCOUNT_AMOUNT'), gross: col('sameWeekLastYear_GROSS_SALES'), ref: col('sameWeekLastYear_REFUND_AMOUNT'), ord: col('sameWeekLastYear_ORDER_COUNT') },
+      ly: { net: lyCol('NET_SALES'), disc: lyCol('DISCOUNT_AMOUNT'), gross: lyCol('GROSS_SALES'), ref: lyCol('REFUND_AMOUNT'), ord: lyCol('ORDER_COUNT') },
     };
     if (cols.actual.net < 0 && cols.ly.net < 0) { warnings.push(`Tab "${name.trim()}" has no NET_SALES column.`); continue; }
     for (const kind of ['actual', 'ly'] as Kind[]) {
@@ -295,7 +296,7 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
   }
 
   /* ---------- 30-day guest retention: Store, Repeat buyers and the active members of the same 30 days ---------- */
-  const ret = wb.Sheets[wb.SheetNames.find((n) => n.trim().toLowerCase() === '30 days guest retention') ?? ''];
+  const ret = wb.Sheets[wb.SheetNames.find((n) => ['30 days guest retention', '30 day guest retention'].includes(n.trim().toLowerCase())) ?? ''];
   if (ret) {
     const rows = rowsOf(ret);
     const head = (rows[0] ?? []).map((c) => txt(c).toLowerCase());
