@@ -1,5 +1,29 @@
 [
  {
+  "table": "Location Ranking",
+  "column": "Score (out of 100)",
+  "axis": "column",
+  "mode": "pill",
+  "rules": [
+   {
+    "op": ">",
+    "v": 85,
+    "color": "green"
+   },
+   {
+    "op": "<",
+    "v": 75,
+    "color": "red"
+   },
+   {
+    "op": "between",
+    "v": 75.01,
+    "v2": 84.99,
+    "color": "amber"
+   }
+  ]
+ },
+ {
   "table": "Location Results",
   "column": "Var vs LW",
   "axis": "column",
