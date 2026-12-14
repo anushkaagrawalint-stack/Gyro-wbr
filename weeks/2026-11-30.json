@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-30",
- "uploadedAt": "2026-12-14T14:09:19.168Z",
+ "uploadedAt": "2026-12-14T18:31:46.787Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -8788,7 +8788,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(30-6) (8).xlsx",
+ "workbook": "Input-Gyro Republic WBR(30-6) (9).xlsx",
  "reviews": {
   "so7_90": [
    [
@@ -13280,6 +13280,43 @@
   "Spring": {
    "repeat": 25,
    "active": 557
+  }
+ },
+ "scoreInputs": {
+  "Richmond": {
+   "retention": 22.5,
+   "signup": 0,
+   "penetration": 9.78
+  },
+  "Missouri City": {
+   "retention": 27,
+   "signup": 0.11,
+   "penetration": 5.83
+  },
+  "Fondren": {
+   "retention": 28.7,
+   "signup": 0.1,
+   "penetration": 5.49
+  },
+  "Sugar Land": {
+   "retention": 22.6,
+   "signup": 0.13,
+   "penetration": 6.31
+  },
+  "Katy": {
+   "retention": 20.9,
+   "signup": 0,
+   "penetration": 5.03
+  },
+  "Pearland": {
+   "retention": 22.6,
+   "signup": 0,
+   "penetration": 3.41
+  },
+  "Spring": {
+   "retention": 17.4,
+   "signup": 0,
+   "penetration": 1.24
   }
  },
  "discounts": {
