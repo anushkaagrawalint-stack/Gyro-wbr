@@ -17,6 +17,8 @@ if (locEl) {
   locEl.addEventListener('change', e => { dscLoc = e.target.value; renderDiscounts(); });
   chEl.addEventListener('change', e => { dscFilter = e.target.value; renderDiscounts(); });
 }
+const open = new Set();   // lines (channel|line) whose discount names are shown
+document.getElementById('dscBody')?.addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (!tr) return; const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); renderDiscounts(); });
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const num = n => (n || 0).toLocaleString('en-US');
 const mk = (id, cfg) => new Chart(document.getElementById(id), cfg);
@@ -51,13 +53,15 @@ export function renderDiscounts() {
   let html = '';
   order.filter(c => dscFilter === 'All' || c === dscFilter).forEach(c => {
     const cr = rows.filter(r => r[0] === c), [ca, cc] = sum(cr);
-    html += `<tr class="ch"><td>${esc(c)}</td><td>${money(ca)}</td><td>${num(cc)}</td><td>${share(ca)}</td></tr>`;
-    [...new Set(cr.map(r => r[1]))].forEach(l => {
+    const chKey = 'ch:' + c, chOpen = dscFilter !== 'All' || open.has(chKey);   // All Channels: each channel row opens to its lines
+    if (dscFilter === 'All') html += `<tr class="ch" data-k="${esc(chKey)}" style="cursor:pointer"><td><span style="display:inline-block;width:14px;color:var(--muted)">${chOpen ? '▾' : '▸'}</span>${esc(c)}</td><td>${money(ca)}</td><td>${num(cc)}</td><td>${share(ca)}</td></tr>`;
+    if (chOpen) [...new Set(cr.map(r => r[1]))].forEach(l => {
       const lr = cr.filter(r => r[1] === l), [la, lc] = sum(lr);
-      html += `<tr class="sub"><td>${esc(l)}</td><td>${money(la)}</td><td>${num(lc)}</td><td>${share(la)}</td></tr>`;
+      const k = c + '|' + l, isOpen = open.has(k);
+      html += `<tr class="sub" data-k="${esc(k)}" style="cursor:pointer"><td><span style="display:inline-block;width:14px;color:var(--muted)">${isOpen ? '▾' : '▸'}</span>${esc(l)}</td><td>${money(la)}</td><td>${num(lc)}</td><td>${share(la)}</td></tr>`;
       const byName = new Map();
       lr.forEach(r => { const t = byName.get(r[2]) || [0, 0]; byName.set(r[2], [t[0] + r[3], t[1] + r[4]]); });
-      [...byName].sort((a, b) => b[1][0] - a[1][0]).forEach(([n, [a, k]]) => {
+      if (isOpen) [...byName].sort((a, b) => b[1][0] - a[1][0]).forEach(([n, [a, k]]) => {
         html += `<tr class="sub"><td style="padding-left:34px;color:var(--muted)">${esc(n)}</td><td>${money(a)}</td><td>${num(k)}</td><td>${share(a)}</td></tr>`;
       });
     });
