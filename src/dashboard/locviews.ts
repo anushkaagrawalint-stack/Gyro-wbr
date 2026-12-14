@@ -31,7 +31,7 @@ function clientCompany() {
   if (DATA.catering) c.catering = { total: DATA.catering.location?.total ?? null };
   return c;
 }
-const IS_CLIENT = BOOT.user?.role === 'client';
+const IS_CLIENT = BOOT.user?.role === 'client' || BOOT.user?.role === 'admin';   // owners, and the admin who wants to see what an owner sees
 const CO = BOOT.company || (IS_CLIENT ? clientCompany() : null);
 const PUR = '#9f7cef', GREY = '#9ca3af';
 const STAR_COL = ['#86efac', '#bbf7d0', '#fde68a', '#fdba74', '#fca5a5'];        // 5 stars (green) ... 1 star (red)

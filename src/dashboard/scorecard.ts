@@ -100,7 +100,7 @@ export function scoreCompany(rows) {
 
 // every KPI card the other tabs show, copied as they stand now (the copies carry no ids, so the tabs' own cards are never confused with them)
 const KPI_VIEWS = [['Overview', 'overview'], ['Reviews & Ratings', 'reviews'], ['3rd Party Delivery', 'tpd'], ['Loyalty', 'loyalty'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
-const storeOf = () => (BOOT.user?.role === 'client' || BOOT.user?.role === 'location') && locSel !== 'All Locations' ? locSel : null;   // an owner who picked one store in the top bar
+const storeOf = () => (BOOT.user?.role === 'client' || BOOT.user?.role === 'admin' || BOOT.user?.role === 'location') && locSel !== 'All Locations' ? locSel : null;   // an owner who picked one store in the top bar
 function fillKpis() {
   const box = document.getElementById('scKpiAll');
   if (!box) return;
