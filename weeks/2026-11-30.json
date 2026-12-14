@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-30",
- "uploadedAt": "2026-12-09T17:04:23.595Z",
+ "uploadedAt": "2026-12-14T10:53:00.935Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -8788,7 +8788,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(30-6) (3).xlsx",
+ "workbook": "Input-Gyro Republic WBR(30-6) (4).xlsx",
  "reviews": {
   "so7_90": [
    [
@@ -12527,7 +12527,8 @@
     "loyaltyPct": 0.863,
     "newMembers": 26,
     "newApp": 11,
-    "newWeb": 7
+    "newWeb": 7,
+    "salesLY": 5548.4
    },
    "Richmond": {
     "sales": 6421.14,
@@ -12539,7 +12540,8 @@
     "loyaltyPct": 0.694,
     "newMembers": 9,
     "newApp": 5,
-    "newWeb": 4
+    "newWeb": 4,
+    "salesLY": 7961.11
    },
    "Sugar Land": {
     "sales": 3740.22,
@@ -12551,7 +12553,8 @@
     "loyaltyPct": 0.772,
     "newMembers": 16,
     "newApp": 6,
-    "newWeb": 7
+    "newWeb": 7,
+    "salesLY": 4547.36
    },
    "Missouri City": {
     "sales": 4896.85,
@@ -12563,7 +12566,8 @@
     "loyaltyPct": 0.862,
     "newMembers": 19,
     "newApp": 8,
-    "newWeb": 7
+    "newWeb": 7,
+    "salesLY": 3192.19
    },
    "Katy": {
     "sales": 2821.57,
@@ -12575,7 +12579,8 @@
     "loyaltyPct": 0.753,
     "newMembers": 19,
     "newApp": 3,
-    "newWeb": 10
+    "newWeb": 10,
+    "salesLY": 5057.08
    },
    "Spring": {
     "sales": 1724.22,
@@ -12587,7 +12592,8 @@
     "loyaltyPct": 0.82,
     "newMembers": 21,
     "newApp": 9,
-    "newWeb": 12
+    "newWeb": 12,
+    "salesLY": 1718.37
    },
    "Pearland": {
     "sales": 1395.67,
@@ -12599,7 +12605,8 @@
     "loyaltyPct": 0.85,
     "newMembers": 15,
     "newApp": 6,
-    "newWeb": 9
+    "newWeb": 9,
+    "salesLY": 1215.41
    }
   },
   "campaigns": [
@@ -13620,7 +13627,8 @@
      "Order Volume",
      "AOV",
      "Avg Rating - Weekly",
-     "Top Complaint"
+     "Top Complaint",
+     "Sales LY"
     ],
     "rows": [
      [
@@ -13630,7 +13638,8 @@
       "46",
       "$42.4",
       "",
-      "-"
+      "-",
+      "413.95"
      ],
      [
       "Sugar Land",
@@ -13639,7 +13648,8 @@
       "49",
       "$31.0",
       "",
-      "-"
+      "-",
+      "835.1"
      ],
      [
       "Richmond",
@@ -13648,7 +13658,8 @@
       "49",
       "$42.4",
       "",
-      "-"
+      "-",
+      "1730.72"
      ],
      [
       "Katy",
@@ -13657,7 +13668,8 @@
       "58",
       "$32.4",
       "",
-      "-"
+      "-",
+      "1161.19"
      ],
      [
       "Missouri City",
@@ -13666,7 +13678,8 @@
       "60",
       "$43.5",
       "",
-      "-"
+      "-",
+      "771.15"
      ],
      [
       "Spring",
@@ -13675,7 +13688,8 @@
       "98",
       "$37.9",
       "",
-      "Cold food"
+      "Cold food",
+      "882.18"
      ],
      [
       "Pearland",
@@ -13684,7 +13698,8 @@
       "26",
       "$35.3",
       "",
-      "Missing beverage"
+      "Missing beverage",
+      "638.99"
      ],
      [
       "All Stores",
@@ -13693,7 +13708,8 @@
       "386",
       "$38.0",
       "",
-      "-"
+      "-",
+      "6433.28"
      ]
     ]
    },
