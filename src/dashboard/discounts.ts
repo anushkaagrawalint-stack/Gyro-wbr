@@ -22,9 +22,9 @@ document.getElementById('dscBody')?.addEventListener('click', e => { const tr = 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const num = n => (n || 0).toLocaleString('en-US');
 const mk = (id, cfg) => new Chart(document.getElementById(id), cfg);
-const bar = locEl && mk('dscChart', { type: 'bar', data: { labels: [], datasets: [{ label: 'Discounts', data: [], backgroundColor: '#9f7cef', borderRadius: 4 }] },
-  options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: usdTip } } },
-    scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => v.toLocaleString('en-US') } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
+const bar = locEl && mk('dscChart', { type: 'bar', data: { labels: [], datasets: [{ label: 'Discount Amount', data: [], backgroundColor: '#9f7cef', borderRadius: 4 }] },
+  options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${money(c.parsed.x)} (${num(c.chart._cnt?.[c.dataIndex])} used)` } } },
+    scales: { x: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => v.toLocaleString('en-US') } }, y: { grid: grid(), ticks: { color: css('--muted') } } } } });
 const mix = locEl && mk('dscMix', { type: 'doughnut', data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 2, borderColor: '#fff' }] },
   options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'bottom', labels: { color: css('--muted'), boxWidth: 36, boxHeight: 12 } }, tooltip: { callbacks: { label: usdTip } } } }, plugins: [donutLabels] });
 
@@ -72,9 +72,13 @@ export function renderDiscounts() {
   const items = order.filter(c => dscFilter === 'All' || c === dscFilter).map(c => ({ n: c, a: sum(rows.filter(r => r[0] === c))[0] }));
   const one = dscFilter !== 'All';
   const parts = one ? [...new Set(rows.map(r => r[1]))].map(l => ({ n: l, a: sum(rows.filter(r => r[1] === l))[0] })) : items;
-  document.getElementById('dscBarTitle').textContent = one ? `Discounts by Line - ${dscFilter}` : 'Discounts by Channel';
+  document.getElementById('dscBarTitle').textContent = one ? `Top Discounts by Name - ${dscFilter}` : 'Top Discounts by Name';
   document.getElementById('dscMixTitle').textContent = one ? `Discount Mix - ${dscFilter}` : 'Discount Mix by Channel';
-  bar.data.labels = parts.map(x => x.n); bar.data.datasets[0].data = parts.map(x => x.a);
+  const byNm = new Map();   // the discounts by name, best performing (most discount amount) first
+  rows.forEach(r => { const t = byNm.get(r[2]) || [0, 0]; byNm.set(r[2], [t[0] + r[3], t[1] + r[4]]); });
+  const top = [...byNm].sort((a, b) => b[1][0] - a[1][0]).slice(0, 10);
+  bar._cnt = top.map(t => t[1][1]);
+  bar.data.labels = top.map(t => t[0]); bar.data.datasets[0].data = top.map(t => t[1][0]);
   mix.data.labels = parts.map(x => x.n); mix.data.datasets[0].data = parts.map(x => x.a);
   mix.data.datasets[0].backgroundColor = parts.map((x, i) => DONUT_COLS[i % DONUT_COLS.length]);
   bar.update(); mix.update();

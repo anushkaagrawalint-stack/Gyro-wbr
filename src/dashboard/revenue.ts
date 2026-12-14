@@ -97,7 +97,7 @@ export function renderRevenue(){
     if (!k) { k = document.createElement('section'); k.id = 'revKpis'; k.className = 'kpis'; k.style.gridTemplateColumns = 'repeat(auto-fit,minmax(240px,1fr))';
       document.querySelector('#view-revenue > .filters').after(k); }
     const card = (t, v, d) => `<div class="card kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-    k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW`) +
+    k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW<br>Var%: ${pill(varPct(ta, tl))} vs LY`) +
       card('Growth vs Last Year', money(tl), `Var%: ${pill(varPct(ta, tl))}<br>Var $:${ta == null || tl == null ? '-' : money(ta - tl)}`);
   } else document.getElementById('revKpis')?.remove();   // back to All Locations: no store cards
   document.getElementById('revBarTitle').textContent = `Revenue by Channel - ${P.label} vs LY & Budget`;

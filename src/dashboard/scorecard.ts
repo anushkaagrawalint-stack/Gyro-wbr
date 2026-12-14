@@ -148,7 +148,7 @@ export function renderScorecard() {
     </section>
     ${store ? "" : `<section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>`}
     ${compRow ? tpTable(store ? store + ' Ranking' : 'Location Ranking', head, rankRows, coRow).replace('</tbody>', () => `<tr class="tot">${compRow.map(c => `<td>${c}</td>`).join('')}</tr></tbody>`) : tpTable(store ? store + ' Ranking' : 'Location Ranking', head, rankRows, coRow)}
-    ${weights}
+    ${store ? '' : weights}
     ${old ? '' : '<div id="scKpiAll"></div>'}`;
   fillKpis();
   // "How the Score Works" starts closed: only its heading shows, and pressing the heading opens or closes the table

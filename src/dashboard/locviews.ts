@@ -9,7 +9,7 @@
    ========================================================================= */
 import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, MONTHS, PERIODS, css, grid, money, pct, pill, sum, varPct, view, weekLabels } from './core';
 import { RW_COL, RW_INTEG, RW_ORDER, fr, rwRows, rwStats } from './reviews';
-import { DASH, T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noEm, noOther, note, tpTable, vp } from './tpd';
+import { DASH, tpExt, vsLW, vsLY, T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noEm, noOther, note, tpTable, vp } from './tpd';
 import { LY_C, nfmt, pf1, rtnPill, usd0, usd2 } from './loyalty';
 import { CHANNELS, donutLabels, renderRevenue } from './revenue';
 import { render as renderShared } from './overview';
@@ -175,11 +175,14 @@ function renderTpdLoc() {
   const tot = sales || 1;
   // a purple / blue split line for any pair of Uber Eats / DoorDash values, with the values listed under it
   const split = (a, b, fmt) => { const t = (a || 0) + (b || 0) || 1; return `<div class="lc-split" style="margin:2px 0 8px"><i title="Uber Eats: ${fmt(a)}" style="width:${(a || 0) / t * 100}%;background:${UE_COL}"></i><i title="DoorDash: ${fmt(b)}" style="width:${(b || 0) / t * 100}%;background:${DD_COL}"></i></div>${dot(UE_COL)}Uber Eats ${fmt(a)}<br>${dot(DD_COL)}DoorDash ${fmt(b)}`; };
-  const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-    ${kcard('Delivery App Sales', money(sales), split(ue.sales, dd.sales, money))}
-    ${kcard('Orders', nfmt(orders), split(ue.orders, dd.orders, nfmt))}
-    ${kcard('Average Order', money(aov), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>All Locations ${money(coAov)}`)}
-  </section>`;
+  // last week and last year of this restaurant's cards, as on the shared tabs: last week from the week before's upload, last year from the sales LY columns
+  const PV = DATA.prev?.tpd, shRow = (tb, re) => { const i = tb ? tb.head.findIndex(x => re.test(x)) : -1, r = tb?.rows?.find(x => x[0] === loc), v = i >= 0 && r ? parseFloat(String(r[i]).replace(/[$,%\s]/g, '')) : NaN; return isNaN(v) ? null : v; };
+  const pUe = tpExt(PV?.ue?.[loc] || {}), pDd = tpExt(PV?.dd?.[loc] || {});
+  const lwOf = (u, d) => PV ? (u ?? 0) + (d ?? 0) : null;
+  const lwSales = lwOf(shRow(PV?.sheet?.uePerf, /^total sales/i) ?? pUe.sales, pDd.sales), lwOrders = lwOf(shRow(PV?.sheet?.uePerf, /^order volume/i) ?? pUe.orders, pDd.orders);
+  const lyUe = shRow(DATA.tpd?.sheet?.uePerf, /^sales ly$/i), lyDd = DATA.tpd?.dd?.[loc]?.salesLY ?? null, lySales = lyUe == null && lyDd == null ? null : (lyUe ?? 0) + (lyDd ?? 0);
+  const cmpBox = x => `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">${x}</div>`;   // the vs LW / vs LY lines sit apart from the Uber Eats / DoorDash split
+
 
   // table: this restaurant against all locations, side by side for each app; the restaurant's figure is green when better, red when worse
   const t = v => String(v).replace(/<.*?>/g, '');
@@ -195,20 +198,42 @@ function renderTpdLoc() {
   };
   const table = `<div class="ov-two">${tpTable(`${dot(UE_COL)}Uber Eats: ${loc} vs All Locations`, ['Metric', loc, 'All Locations'], rowsFor(ue, co.ue, false), null)}${tpTable(`${dot(DD_COL)}DoorDash: ${loc} vs All Locations`, ['Metric', loc, 'All Locations'], rowsFor(dd, co.dd, true), null)}</div>`;
 
+  // ezCater, presented like the two apps: sales / orders / AOV / rating of this store against all locations (from the Performance and Reviews tabs)
+  const EZ = DATA.tpd?.ez || {}, ezP = EZ.perf, EZ_COL = '#f9a8d4';
+  let ezHtml = '', ezM = null, ezA = null;
+  if (ezP) {
+    const ix = n => ezP.head.findIndex(x => x.toLowerCase() === n), iO = ix('order #'), iS = ix('store'), iV = ix('order value'), iR = ix('rating');
+    const stars = {}; (EZ.reviews?.rows || []).forEach(x => { const o = String(x[0]).replace(/^order *# */i, '').trim(), v = parseFloat(x[1]); if (!isNaN(v)) stars[o] = v; });
+    const stat = rows => { let sales = 0, rs = 0, rn = 0; rows.forEach(x => { const v = parseFloat(String(x[iV]).replace(/[$, ]/g, '')); if (!isNaN(v)) sales += v; const st = stars[String(x[iO]).trim()] ?? parseFloat(x[iR]); if (!isNaN(st)) { rs += st; rn++; } });
+      return { sales, orders: rows.length, aov: rows.length ? sales / rows.length : null, rating: rn ? rs / rn : null }; };
+    const mine = ezP.rows.filter(x => x[iS] === loc);
+    ezM = stat(mine); ezA = BOOT.user?.role === 'location' ? null : stat(ezP.rows);   // a restaurant login only has its own orders: no all-locations figure
+    const r2 = (label, k, fmt, best) => [label, ezA && ok(ezM[k]) && ok(ezA[k]) && best ? vp(fmt(ezM[k]), (ezM[k] >= ezA[k]) ? 'pos' : 'neg') : fmt(ezM[k]), ezA ? fmt(ezA[k]) : '-'];
+    const rt = v => ok(v) ? v.toFixed(2) : '-';
+    ezHtml = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs All Locations`, ['Metric', loc, 'All Locations'], [r2('Sales', 'sales', mon), r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), r2('Rating', 'rating', rt, 'high')], null);
+  }
+
+  const ezRow = v => ezM ? `<div style="margin-top:2px">${dot(EZ_COL)}ezCater ${v}</div>` : '';   // ezCater on the cards, under the two apps (its figures are not part of the app totals)
+  const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    ${kcard('Delivery App Sales', money(sales), split(ue.sales, dd.sales, money) + ezRow(ezM && money(ezM.sales)) + cmpBox(vsLW('m', sales, lwSales) + '<br>' + vsLY(sales, lySales)))}
+    ${kcard('Orders', nfmt(orders), split(ue.orders, dd.orders, nfmt) + ezRow(ezM && nfmt(ezM.orders)) + cmpBox(vsLW('n', orders, lwOrders)))}
+    ${kcard('Average Order', money(aov), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>${dot(EZ_COL)}ezCater ${ezM && ezM.aov != null ? money(ezM.aov) : '-'}<br>All Locations ${money(coAov)}`)}
+  </section>`;
+
   const tags = d => { const l = (d.top || '').split(',').map(x => x.trim()).filter(Boolean); return l.length ? `<div class="lc-tags" style="margin-top:0">${l.map(x => `<span class="lc-tag">${x}</span>`).join('')}</div>` : '<span class="mut" style="font-size:12px">No complaint themes this week</span>'; };
   const complaints = `<section class="card panel"><div class="panel-h"><span class="t-title">Top Complaints</span></div><div class="ov-two" style="margin:0">
     <div><div class="lv-h4" style="margin-top:0">${dot(UE_COL)}Uber Eats</div>${tags(ue)}</div><div><div class="lv-h4" style="margin-top:0">${dot(DD_COL)}DoorDash</div>${tags(dd)}</div></div></section>`;
 
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">3rd Party Delivery · ${loc}</span></div>` + kpis +
-    `<div class="ov-two">${chartCard('Sales by App', 'lvTpSales')}${chartCard('Orders by App', 'lvTpOrders')}</div>` + table + complaints;
+    `<div class="ov-two">${chartCard('Sales by App', 'lvTpSales')}${chartCard('Orders by App', 'lvTpOrders')}</div>` + table + ezHtml + complaints;
   wireDownloads(h);
 
   const legend = { position: 'bottom', labels: { boxWidth: 36, boxHeight: 12, color: css('--muted') } };
   chart('lvTpSales', { type: 'bar', data: { labels: ['Sales'], datasets: [
-    { label: 'Uber Eats', data: [ue.sales || 0], backgroundColor: UE_COL, borderRadius: 4 }, { label: 'DoorDash', data: [dd.sales || 0], backgroundColor: DD_COL, borderRadius: 4 }] },
+    { label: 'Uber Eats', data: [ue.sales || 0], backgroundColor: UE_COL, borderRadius: 4 }, { label: 'DoorDash', data: [dd.sales || 0], backgroundColor: DD_COL, borderRadius: 4 }, ...(ezM ? [{ label: 'ezCater', data: [ezM.sales], backgroundColor: EZ_COL, borderRadius: 4 }] : [])] },
     options: { maintainAspectRatio: false, plugins: { legend, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${money(c.parsed.y)}` } } },
       scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => '$' + v.toLocaleString('en-US') } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
-  chart('lvTpOrders', { type: 'doughnut', plugins: [donutLabels], data: { labels: ['Uber Eats', 'DoorDash'], datasets: [{ data: [ue.orders || 0, dd.orders || 0], backgroundColor: DONUT_COLS.slice(0, 2), borderWidth: 2, borderColor: '#fff' }] },
+  chart('lvTpOrders', { type: 'doughnut', plugins: [donutLabels], data: { labels: ['Uber Eats', 'DoorDash', ...(ezM ? ['ezCater'] : [])], datasets: [{ data: [ue.orders || 0, dd.orders || 0, ...(ezM ? [ezM.orders] : [])], backgroundColor: DONUT_COLS.slice(0, ezM ? 3 : 2), borderWidth: 2, borderColor: '#fff' }] },
     options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend, tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed} orders` } } } } });
 }
 

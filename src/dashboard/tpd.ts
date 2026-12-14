@@ -117,7 +117,7 @@ export function ddFigs(T){
 // "vs LW" text of a card: the change from last week's figure (dollars, a count, a rate, or a ROAS)
 const okN = v => v != null && isFinite(v);
 const sgn = (d, f) => d < 0 ? '(' + f(-d) + ')' : f(d);
-const vsLW = (kind, c, p) => {
+export const vsLW = (kind, c, p) => {
   if (!okN(c) || !okN(p)) return kind === 'm' ? VLW : kind === 'n' ? VLW1 : kind === 'r' ? VLW2 : '<span>Var: -<br>Var%: - vs LW</span>';
   const vp = pill(varPct(c, p));   // the same colour pill as the tables' Var % columns
   if (kind === 'm') return `<span>Var $: ${sgn(c - p, v => money(v))}<br>Var%: ${vp} vs LW</span>`;
@@ -126,7 +126,7 @@ const vsLW = (kind, c, p) => {
   return `<span>Var: ${sgn(c - p, v => v.toFixed(2) + '×')}<br>Var%: ${vp} vs LW</span>`;
 };
 // "vs LY" text of the Total Sales card: the change from last year's sales
-const vsLY = (c, ly) => !okN(c) || !okN(ly) || !ly ? '<span>Var $: -<br>Var%: - vs LY</span>' : `<span>Var $: ${sgn(c - ly, v => money(v))}<br>Var%: ${pill(varPct(c, ly))} vs LY</span>`;
+export const vsLY = (c, ly) => !okN(c) || !okN(ly) || !ly ? '<span>Var $: -<br>Var%: - vs LY</span>' : `<span>Var $: ${sgn(c - ly, v => money(v))}<br>Var%: ${pill(varPct(c, ly))} vs LY</span>`;
 export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
