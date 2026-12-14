@@ -28,8 +28,8 @@ export const SC_METRICS = [
     why: 'The latest Opus audit of the location (the Audit tab).' },
   { key: 'acc',   p: 0, label: 'Order Accuracy', w: 10, best: 'high', target: 99, tlabel: '99% or more', fmt: v => T_p1(v), live: true, get: c => { const e = blend(c.ue.err, c.dd.err, c.ue.orders, c.dd.orders); return ok(e) ? 100 - e : null; },
     why: '100% minus the order error rate (Uber Eats and DoorDash, weighted by orders).' },
-  { key: 'speed', p: 0, label: 'Service Speed', w: 10, best: 'low', target: 144, zero: 204, tlabel: 'The median of the stores or less; 0 points at 3 min 24 sec or more', fmt: v => secs(v), live: true, get: c => { const w = blend(c.ue.avoid, c.dd.avoid, c.ue.orders, c.dd.orders); return ok(w) ? w * 60 : null; },
-    why: 'Average avoidable wait time: the courier wait caused by the kitchen being late (Uber Eats and DoorDash, weighted by orders). The median avoidable wait of the stores earns all the points, 3 min 24 sec or more earns none, and in between the points fall evenly.' },
+  { key: 'speed', p: 0, label: 'Service Speed', w: 10, best: 'low', target: 144, zero: 204, tlabel: 'The wait of the best 10% of stores or less; 0 points at 3 min 24 sec or more', fmt: v => secs(v), live: true, get: c => { const w = blend(c.ue.avoid, c.dd.avoid, c.ue.orders, c.dd.orders); return ok(w) ? w * 60 : null; },
+    why: 'Average avoidable wait time: the courier wait caused by the kitchen being late (Uber Eats and DoorDash, weighted by orders). The avoidable wait of the best 10% of stores earns all the points, 3 min 24 sec or more earns none, and in between the points fall evenly.' },
   { key: 'rev',   p: 1, label: 'Review Score', w: 15, best: 'high', target: 282, tlabel: '282 (60 reviews at a 4.7 average)', fmt: v => Math.round(v).toLocaleString('en-US'), live: true,
     get: c => { const r = rwStats(rwRows('30').cur, RW_ORDER, c.all ? null : c.loc); return r.n == null || r.rating == null ? null : Math.min(r.rating * r.n, 282); },
     why: 'Average stars times the number of reviews of the last 30 days (Google, Yelp, Uber Eats and DoorDash together), capped at 282. 282 is 60 reviews at a 4.7 average, which earns all the points.' },
@@ -46,7 +46,7 @@ export const SC_METRICS = [
 const LIVE = SC_METRICS.filter(m => m.live);
 
 // the share of the weight a value earns: at or past the target = all of it, otherwise in proportion
-let speedMed = null;   // the median avoidable wait of the stores this week: the Service Speed value that earns all the points
+let speedMed = null;   // the avoidable wait of the best 10% of stores this week (10th percentile): the Service Speed value that earns all the points
 const speedTarget = () => Math.min(speedMed ?? 144, 204);
 const share = (m, x) => m.zero != null ? (x <= speedTarget() ? 1 : x >= m.zero ? 0 : (m.zero - x) / (m.zero - speedTarget())) : m.best === 'high' ? Math.max(0, Math.min(1, x / m.target)) : (x <= m.target ? 1 : m.target / x);   // a negative value (say falling sales) earns nothing, never negative points
 function scoreOf(v) {
@@ -57,8 +57,8 @@ function scoreOf(v) {
 
 export function scoreLocations(locs, calc = locCalc) {
   const rows = locs.map(l => { const c = calc(l); return { loc: l, v: Object.fromEntries(LIVE.map(m => { const x = m.get(c); return [m.key, ok(x) ? x : null]; })) }; });
-  const xs = rows.map(r => r.v.speed).filter(ok).sort((a, b) => a - b);   // the median of the stores' avoidable wait
-  speedMed = xs.length ? (xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2) : null;
+  const xs = rows.map(r => r.v.speed).filter(ok).sort((a, b) => a - b);   // the stores' avoidable wait, fastest first
+  if (xs.length) { const p = 0.1 * (xs.length - 1), i = Math.floor(p); speedMed = xs[i] + (xs[Math.min(i + 1, xs.length - 1)] - xs[i]) * (p - i); } else speedMed = null;
   rows.forEach(r => Object.assign(r, scoreOf(r.v)));
   return rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 }
