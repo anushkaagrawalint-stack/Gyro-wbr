@@ -364,6 +364,8 @@ export function renderLocationViews() {
     const store = locSel !== 'All Locations';
     view.store = store ? locSel : null;   // Revenue Channels draws its Sales and Growth cards for one store, as for a location login
     const rl = document.getElementById('revLoc');   // the Revenue Channels tab follows the chosen store
+    const dl = document.getElementById('dscLoc');   // so does the Discounts tab
+    if (dl) { dl.style.display = store ? 'none' : ''; if (dl.value !== locSel) { dl.value = locSel; dl.dispatchEvent(new Event('change')); } }
     if (rl) { rl.style.display = store ? 'none' : ''; if (rl.value !== locSel) { rl.value = locSel; rl.dispatchEvent(new Event('change')); } }
     // one store: the tabs a location login has (no Marketing or Budget; Catering only where outreach is tracked at the store)
     document.querySelectorAll('#tabs .tab').forEach(t => { const n = t.textContent.trim(); t.style.display = store && (n === 'Marketing' || n === 'Budget' || (n === 'Catering' && !DATA.catering?.location?.locations?.[locSel])) ? 'none' : ''; });

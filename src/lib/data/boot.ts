@@ -1,6 +1,6 @@
 import { allowedLocations, tabsFor } from '../auth/access';
 import type { Storage } from '../storage';
-import { PLATFORMS, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
+import { PLATFORMS, UNMAPPED, mappingIndex, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
 import { loadBudget } from './budget';
 import { addBudget, buildLocData, channelsFor, fillUnmapped, type Channel, type LocData } from './revenue';
 import { addDays, getWeek, latestWeekStart, listWeeks, sectionFor } from './weeks';
@@ -29,6 +29,8 @@ export interface Boot {
     audit?: Record<string, number>;
     retention?: Record<string, { repeat: number; active: number }>;
     catering?: unknown;
+    /** Discounts per location (and "All Locations"), already put on the admin's mapping: [channel, line, discount name, amount, count]. */
+    discounts?: Record<string, [string, string, string, number, number][]>;
   };
   week: { weekOf: string; weekStart: string };
   /**
@@ -166,6 +168,7 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
       cutTpd.sheet = { uePerf: cut(t.sheet.uePerf), ueOps: cut(t.sheet.ueOps), ddRating: cut(t.sheet.ddRating) };
     }
   }
+  if (s.discounts) out.discounts = pick(s.discounts, role === 'location' ? allowed : [...allowed, 'All Locations']);
   if (s.audit) out.audit = pick(s.audit, allowed);
   if (s.retention) out.retention = pick(s.retention, allowed);
   if (s.ueAds) out.ueAds = role === 'location' ? s.ueAds.filter((a) => a.location.split(', ').some((l) => ok.has(l))) : s.ueAds;
@@ -222,12 +225,21 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const asOf: Record<string, string> = {};
   // 3rd Party Delivery and Catering are not read from the workbook yet: they come from the copy that was embedded in the reference dashboard
   const embedded = await s.get<{ weekStart: string; tpd?: unknown; catering?: unknown }>('config/embedded.json');
-  for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'catering'] as const) {
+  for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'discounts', 'catering'] as const) {
     let f: { data: unknown; from: string } | null = await sectionFor(s, week, k);
     if (!f && (k === 'tpd' || k === 'catering') && embedded?.[k] != null) f = { data: embedded[k], from: embedded.weekStart };
     if (!f) continue;
     (sections as Obj)[k] = f.data;
     if (f.from !== ws) asOf[k] = f.from;
+  }
+  if (week.discounts || sections.discounts) {
+    // each discount row's dining option goes to the channel and line the admin mapped it to (unmapped ones to "Unmapped")
+    const idx = mappingIndex(mapping);
+    const raw = (sections as Obj).discounts as Record<string, [string, string, number, number][]>;
+    sections.discounts = Object.fromEntries(Object.entries(raw ?? {}).map(([loc, rows]) => [loc, rows.map(([opt, name, amt, cnt]) => {
+      const m = idx.get(opt);
+      return [m?.category ?? UNMAPPED, m?.line ?? UNMAPPED, name, amt, cnt] as [string, string, string, number, number];
+    })]));
   }
   const filtered = filterSections(person.role, allowed, sections);
   if (prev && (prev.tpd != null || prev.ueAds != null)) {
@@ -245,7 +257,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
     // the Scorecard ranks every store, so it needs every store's figures (the same data an owner login gets)
     const all = await buildBoot(s, { ...person, role: 'client', locations: [] }, ws);
     if (all) {
-      const { marketing: _m, loyalty, ...sec } = all.boot.sections;   // the ranking never needs Marketing or the loyalty campaigns
+      const { marketing: _m, discounts: _d, loyalty, ...sec } = all.boot.sections;   // the ranking never needs Marketing or the loyalty campaigns
       league = { locations: all.boot.locations, integrations: all.boot.integrations, locData: all.boot.locData, sections: { ...sec, ...(loyalty ? { loyalty: { ...loyalty, campaigns: [], locCampaigns: undefined } } : {}) } };
     }
     company = companyTotals(visible, sections);

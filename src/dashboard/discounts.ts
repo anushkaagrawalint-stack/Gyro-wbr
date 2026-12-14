@@ -1,0 +1,77 @@
+// @ts-nocheck
+/* eslint-disable */
+import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, css, grid, money, usdTip } from './core';
+import { donutLabels } from './revenue';
+
+/* =========================================================================
+   DISCOUNTS
+   Weekly discount details per dining option. BOOT.sections.discounts[location] = [channel, line, discount name, amount, count][]
+   (the dining option of each discount row is already put on the admin's mapping: channel -> line, "Unmapped" when not mapped).
+   ========================================================================= */
+const DISC_LOCS = BOOT.user?.role === 'location' ? [...LOCATIONS] : ['All Locations', ...LOCATIONS];
+export let dscLoc = DISC_LOCS[0], dscFilter = 'All';
+const locEl = document.getElementById('dscLoc'), chEl = document.getElementById('dscFilter');
+if (locEl) {
+  locEl.innerHTML = DISC_LOCS.map(l => `<option>${l}</option>`).join('');
+  if (DISC_LOCS.length === 1) locEl.style.display = 'none';
+  locEl.addEventListener('change', e => { dscLoc = e.target.value; renderDiscounts(); });
+  chEl.addEventListener('change', e => { dscFilter = e.target.value; renderDiscounts(); });
+}
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const num = n => (n || 0).toLocaleString('en-US');
+const mk = (id, cfg) => new Chart(document.getElementById(id), cfg);
+const bar = locEl && mk('dscChart', { type: 'bar', data: { labels: [], datasets: [{ label: 'Discounts', data: [], backgroundColor: '#9f7cef', borderRadius: 4 }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: usdTip } } },
+    scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => v.toLocaleString('en-US') } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
+const mix = locEl && mk('dscMix', { type: 'doughnut', data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 2, borderColor: '#fff' }] },
+  options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'bottom', labels: { color: css('--muted'), boxWidth: 36, boxHeight: 12 } }, tooltip: { callbacks: { label: usdTip } } } }, plugins: [donutLabels] });
+
+function rowsFor(loc) {
+  const D = DATA.discounts || {};
+  if (loc !== 'All Locations') return D[loc] || [];
+  if (D['All Locations']) return D['All Locations'];
+  return LOCATIONS.flatMap(l => D[l] || []);   // no overall tab (or a location login): the sum of the stores
+}
+
+export function renderDiscounts() {
+  if (!locEl) return;
+  const all = rowsFor(dscLoc);
+  const chans = [...new Set(all.map(r => r[0]))];
+  const order = BOOT.channels.map(c => c.name).filter(n => chans.includes(n)).concat(chans.filter(n => !BOOT.channels.some(c => c.name === n)));
+  const sig = order.join('|');
+  if (chEl.dataset.sig !== sig) { chEl.innerHTML = '<option value="All">All Channels</option>' + order.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''); chEl.dataset.sig = sig; }
+  if (dscFilter !== 'All' && !order.includes(dscFilter)) dscFilter = 'All';
+  chEl.value = dscFilter;
+  const rows = dscFilter === 'All' ? all : all.filter(r => r[0] === dscFilter);
+  const sum = (rs) => [rs.reduce((s, r) => s + r[3], 0), rs.reduce((s, r) => s + r[4], 0)];
+  const [tAmt, tCnt] = sum(rows);
+  const share = a => tAmt ? (a / tAmt * 100).toFixed(1) + '%' : '-';
+  const color = c => (BOOT.channels.find(x => x.name === c) || {}).color;
+
+  let html = '';
+  order.filter(c => dscFilter === 'All' || c === dscFilter).forEach(c => {
+    const cr = rows.filter(r => r[0] === c), [ca, cc] = sum(cr);
+    html += `<tr class="ch"><td>${esc(c)}</td><td>${money(ca)}</td><td>${num(cc)}</td><td>${share(ca)}</td></tr>`;
+    [...new Set(cr.map(r => r[1]))].forEach(l => {
+      const lr = cr.filter(r => r[1] === l), [la, lc] = sum(lr);
+      html += `<tr class="sub"><td>${esc(l)}</td><td>${money(la)}</td><td>${num(lc)}</td><td>${share(la)}</td></tr>`;
+      const byName = new Map();
+      lr.forEach(r => { const t = byName.get(r[2]) || [0, 0]; byName.set(r[2], [t[0] + r[3], t[1] + r[4]]); });
+      [...byName].sort((a, b) => b[1][0] - a[1][0]).forEach(([n, [a, k]]) => {
+        html += `<tr class="sub"><td style="padding-left:34px;color:var(--muted)">${esc(n)}</td><td>${money(a)}</td><td>${num(k)}</td><td>${share(a)}</td></tr>`;
+      });
+    });
+  });
+  html += rows.length ? `<tr class="tot"><td>Total</td><td>${money(tAmt)}</td><td>${num(tCnt)}</td><td>${tAmt ? '100.0%' : '-'}</td></tr>` : '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No discount data for this week</td></tr>';
+  document.getElementById('dscBody').innerHTML = html;
+
+  const items = order.filter(c => dscFilter === 'All' || c === dscFilter).map(c => ({ n: c, a: sum(rows.filter(r => r[0] === c))[0] }));
+  const one = dscFilter !== 'All';
+  const parts = one ? [...new Set(rows.map(r => r[1]))].map(l => ({ n: l, a: sum(rows.filter(r => r[1] === l))[0] })) : items;
+  document.getElementById('dscBarTitle').textContent = one ? `Discounts by Line - ${dscFilter}` : 'Discounts by Channel';
+  document.getElementById('dscMixTitle').textContent = one ? `Discount Mix - ${dscFilter}` : 'Discount Mix by Channel';
+  bar.data.labels = parts.map(x => x.n); bar.data.datasets[0].data = parts.map(x => x.a);
+  mix.data.labels = parts.map(x => x.n); mix.data.datasets[0].data = parts.map(x => x.a);
+  mix.data.datasets[0].backgroundColor = parts.map((x, i) => DONUT_COLS[i % DONUT_COLS.length]);
+  bar.update(); mix.update();
+}

@@ -20,6 +20,8 @@ export interface ParsedWorkbook {
   audit?: Record<string, number>;
   /** 30-day guest retention per location: repeat buyers and active members (the "30 days guest retention" tab). */
   retention?: Record<string, { repeat: number; active: number }>;
+  /** Discounts per location from the "discount-<location>" tabs ("All Locations" = "discount-overall"): [dining option, discount name, amount, count]. */
+  discounts?: Record<string, [string, string, number, number][]>;
   /** Uber Eats and DoorDash weekly aggregates per location (3rd Party Delivery tab). */
   tpd?: TpdData;
   /** Names in the workbook that match no configured location or alias, with where they were seen. */
@@ -328,6 +330,26 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
       }
       if (Object.keys(found).length) out.retention = found;
     }
+  }
+
+  /* ---------- discounts: "discount-overall" and one "discount-<location>" tab (the tab is spelled "dicount" in the workbook too) ---------- */
+  for (const n of wb.SheetNames) {
+    const m = /^\s*(?:dicount|discount)s?\s*[-_ ]\s*(.+?)\s*$/i.exec(n);
+    if (!m) continue;
+    const all = rowsOf(wb.Sheets[n]);
+    const head = (all[0] ?? []).map(key);
+    const cOpt = head.indexOf(key('DINING_OPTION_NAME')), cName = head.indexOf(key('APPLIED_DISCOUNT_NAME')), cAmt = head.indexOf(key('DISCOUNT_AMOUNT')), cCnt = head.indexOf(key('DISCOUNT_COUNT'));
+    if (cOpt < 0 || cName < 0 || cAmt < 0) { warnings.push(`Tab "${n.trim()}" needs the columns DINING_OPTION_NAME, APPLIED_DISCOUNT_NAME and DISCOUNT_AMOUNT: discounts not read.`); continue; }
+    const overallTab = /^(overall|all|all locations)$/i.test(m[1]);
+    const loc = overallTab ? ALL_LOCATIONS : resolveToastLoc(m[1]);
+    if (!loc) { noteUnknown(m[1], `"${n.trim()}"`); continue; }
+    const rows: [string, string, number, number][] = [];
+    for (const r of all.slice(1)) {
+      const opt = txt(r[cOpt]), name = noEm(txt(r[cName]));
+      if (!opt || !name) continue;
+      rows.push([opt, name, Math.round(num(r[cAmt]) * 100) / 100, cCnt >= 0 ? num(r[cCnt]) : 0]);
+    }
+    (out.discounts ??= {})[loc] = rows;
   }
 
   /* ---------- Uber Eats and DoorDash (3rd Party Delivery) ---------- */

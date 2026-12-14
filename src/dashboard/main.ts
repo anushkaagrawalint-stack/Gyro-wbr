@@ -5,6 +5,7 @@
 import { DATA, LIVE_TABS, PERIODS, TABS, periodRanges, view } from './core';
 import { render } from './overview';
 import { renderRevenue } from './revenue';
+import { renderDiscounts } from './discounts';
 import { renderReviews } from './reviews';
 import { renderTpd } from './tpd';
 import { renderLoyalty } from './loyalty';
@@ -44,7 +45,7 @@ document.getElementById('tabs').addEventListener('click', e => {
 
 
 // first paint
-render(); renderRevenue(); renderReviews(); renderTpd(); renderLoyalty(); renderMarketing(); renderCatering(); renderLocation(); renderLocationViews(); renderScorecard(); renderFiscal();
+render(); renderRevenue(); renderDiscounts(); renderReviews(); renderTpd(); renderLoyalty(); renderMarketing(); renderCatering(); renderLocation(); renderLocationViews(); renderScorecard(); renderFiscal();
 if (TABS[0] !== 'Overview') document.querySelectorAll('main > div[id^="view-"]').forEach(v => v.hidden = v.id !== 'view-' + LIVE_TABS[TABS[0]]);
 applyFormats();
 initCardInfo();   // the "i" button on every KPI card

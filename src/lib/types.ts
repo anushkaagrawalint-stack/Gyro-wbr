@@ -158,6 +158,8 @@ export interface WeekData {
   audit?: Record<string, number>;
   /** 30-day guest retention per location (the "30 days guest retention" tab): repeat buyers and active members of the 30 days. */
   retention?: Record<string, { repeat: number; active: number }>;
+  /** Discounts per location ("discount-<location>" tabs; "All Locations" = the "discount-overall" tab): [dining option, discount name, amount, count]. */
+  discounts?: Record<string, [string, string, number, number][]>;
   /** Not built from the workbook yet: carried from the reference HTML. */
   tpd?: unknown;
   catering?: unknown;
