@@ -173,13 +173,27 @@ function doorDash(wb: XLSX.WorkBook, cx: TpdContext): Acc | null {
     if (!(n > 0 && cancelled >= n)) add(o, 'sales', num(r[sal.c[3]]));
   }
 
-  // last year's sales, from the optional "DD Sales LY" tab (same columns as DD Sales)
-  const ly = findSheet(wb, 'DD Sales LY') ? need(wb, 'DD Sales LY', 'Store name', [['store name'], ['total orders/deliveries (including cancelled)'], ['total cancelled orders/deliveries'], ['gross sales']], cx) : null;
-  if (ly) for (const r of ly.t.rows) {
-    const loc = locOf(txt(r[ly.c[0]]), 'DD Sales LY', cx);
-    if (!loc) continue;
-    const o = slot(acc, loc), n = num(r[ly.c[1]]), cancelled = num(r[ly.c[2]]);
-    if (!(n > 0 && cancelled >= n)) add(o, 'salesLY', num(r[ly.c[3]]));
+  // last year's sales, from the optional "DD Sales LY" tab: either the DD Sales layout (gross sales per store) or DoorDash's order export (one row per order: Store name, Is cancelled, Subtotal)
+  const lyWs = findSheet(wb, 'DD Sales LY');
+  const lyT = lyWs ? table(lyWs, 'Store name') : null;
+  if (lyWs && !lyT) cx.warnings.push('Tab "DD Sales LY" has no "Store name" column: its last year sales are not updated.');
+  if (lyT) {
+    const cStore = lyT.col('store name'), cGross = lyT.col('gross sales'), cOrd = lyT.col('total orders/deliveries (including cancelled)'), cCan = lyT.col('total cancelled orders/deliveries'), cSub = lyT.col('subtotal'), cIsCan = lyT.col('is cancelled');
+    if (cGross >= 0 && cOrd >= 0 && cCan >= 0) {
+      for (const r of lyT.rows) {
+        const loc = locOf(txt(r[cStore]), 'DD Sales LY', cx);
+        if (!loc) continue;
+        const o = slot(acc, loc), n = num(r[cOrd]), cancelled = num(r[cCan]);
+        if (!(n > 0 && cancelled >= n)) add(o, 'salesLY', num(r[cGross]));
+      }
+    } else if (cSub >= 0) {
+      for (const r of lyT.rows) {
+        const loc = locOf(txt(r[cStore]), 'DD Sales LY', cx);
+        if (!loc) continue;
+        if (cIsCan >= 0 && ['true', 'yes', 'y', '1'].includes(txt(r[cIsCan]).toLowerCase())) continue;   // cancelled orders are not sales
+        add(slot(acc, loc), 'salesLY', num(r[cSub]));
+      }
+    } else cx.warnings.push('Tab "DD Sales LY" has neither "Gross sales" nor "Subtotal": its last year sales are not updated.');
   }
 
   const ops = need(wb, 'DD Operations', 'Store Name', [['store name'], ['total orders including cancelled orders'], ['total delivered or picked up orders'], ['total missing or incorrect orders'], ['total error charges'],
