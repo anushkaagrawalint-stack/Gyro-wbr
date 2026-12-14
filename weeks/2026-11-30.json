@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-30",
- "uploadedAt": "2026-12-14T11:27:09.041Z",
+ "uploadedAt": "2026-12-14T14:09:19.168Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -8788,7 +8788,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(30-6) (5).xlsx",
+ "workbook": "Input-Gyro Republic WBR(30-6) (8).xlsx",
  "reviews": {
   "so7_90": [
    [
@@ -13281,6 +13281,1236 @@
    "repeat": 25,
    "active": 557
   }
+ },
+ "discounts": {
+  "All Locations": [
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    111.81,
+    63
+   ],
+   [
+    "Dine In",
+    "First Responder - 10%",
+    57.77,
+    36
+   ],
+   [
+    "Dine In",
+    "Military - 10%",
+    26.09,
+    14
+   ],
+   [
+    "Dine In",
+    "$5 OFF $15 ? Unlock at 1,000 Points",
+    20,
+    4
+   ],
+   [
+    "Dine In",
+    "Employee Discount",
+    7.91,
+    4
+   ],
+   [
+    "Dine In",
+    "Open % Check",
+    22.43,
+    4
+   ],
+   [
+    "Dine In",
+    "20LGND - 20% Off Discount Card",
+    18.27,
+    3
+   ],
+   [
+    "Dine In",
+    "20% Off Order",
+    5.3,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    140.03,
+    49
+   ],
+   [
+    "Dine In",
+    "? Welcome Bonus: $5 OFF Your Meal",
+    6.97,
+    2
+   ],
+   [
+    "Dine In",
+    "25% Off",
+    20,
+    1
+   ],
+   [
+    "Dine In",
+    "25% Off $25+",
+    6.5,
+    1
+   ],
+   [
+    "Dine In",
+    "50% off Entree",
+    6.5,
+    1
+   ],
+   [
+    "Dine In",
+    "LGND10 - 10% Off Discount Card",
+    1.73,
+    1
+   ],
+   [
+    "Dine In",
+    "Military Discount - 10%",
+    1.93,
+    1
+   ],
+   [
+    "Dine In",
+    "Rewards Credit: 0.00",
+    0,
+    1
+   ],
+   [
+    "Dine In",
+    "Rewards Credit: 35.01",
+    10.99,
+    1
+   ],
+   [
+    "Dine In",
+    "Rewards Credit: 56.07",
+    27.46,
+    1
+   ],
+   [
+    "Dine In",
+    "Team Discount",
+    2,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "30% off $25+, up to $11",
+    139.96,
+    15
+   ],
+   [
+    "DoorDash - Delivery",
+    "Spend $35, save $5",
+    50,
+    10
+   ],
+   [
+    "DoorDash - Delivery",
+    "20% off $30+, up to $8",
+    52.82,
+    7
+   ],
+   [
+    "DoorDash - Delivery",
+    "$11 Reward",
+    66,
+    6
+   ],
+   [
+    "DoorDash - Delivery",
+    "25% off $25+, up to $9",
+    32.95,
+    4
+   ],
+   [
+    "DoorDash - Delivery",
+    "25% off $12+, up to $9",
+    11.72,
+    3
+   ],
+   [
+    "DoorDash - Delivery",
+    "35% off $12+, up to $13",
+    9,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Loyalty Rewards Discount",
+    493.83,
+    98
+   ],
+   [
+    "App Pickup",
+    "App Rewards Discount",
+    68.46,
+    14
+   ],
+   [
+    "App Pickup",
+    "Appfront Loyalty rewards Discount",
+    51.34,
+    12
+   ],
+   [
+    "App Pickup",
+    "Sales Tax Adjustment (App Rounding)",
+    0.03,
+    3
+   ],
+   [
+    "App Pickup",
+    "Sales Tax Adjustment",
+    0.01,
+    1
+   ],
+   [
+    "App Pickup",
+    "Sales Tax Rounding",
+    0.01,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Rounding",
+    0.04,
+    4
+   ],
+   [
+    "DoorDash - Takeout",
+    "Spend $35, save $5",
+    20,
+    4
+   ],
+   [
+    "DoorDash - Takeout",
+    "20% off $30+, up to $8",
+    14.71,
+    2
+   ],
+   [
+    "App Curbside",
+    "App Loyalty Rewards Discount",
+    10.96,
+    3
+   ],
+   [
+    "Grubhub - Delivery",
+    "Grubhub Discount",
+    15,
+    3
+   ],
+   [
+    "App Catering",
+    "App Loyalty Rewards Discount",
+    20,
+    1
+   ],
+   [
+    "Dine In",
+    "Free Bottle Drink, Brownie or a Baklava",
+    87.29,
+    21
+   ],
+   [
+    "Dine In",
+    "Birthday Treat: Free Dessert or Drink",
+    55.96,
+    14
+   ],
+   [
+    "Dine In",
+    "BOGO 50% OFF Reward",
+    71.5,
+    11
+   ],
+   [
+    "Dine In",
+    "20% OFF Comp",
+    20.86,
+    9
+   ],
+   [
+    "Dine In",
+    "Employee Discount - Item",
+    63.43,
+    7
+   ],
+   [
+    "Dine In",
+    "Exclusive Reward: FREE Drink",
+    15.65,
+    5
+   ],
+   [
+    "Dine In",
+    "10% OFF Comp",
+    4.25,
+    4
+   ],
+   [
+    "Dine In",
+    "Free Entr?e of Choice - 2,500 Points",
+    25.98,
+    2
+   ],
+   [
+    "Dine In",
+    "Side Cup Protein $1 Off",
+    2,
+    2
+   ],
+   [
+    "Dine In",
+    "BOGO - FREE Rice or Salad Bowl",
+    12.99,
+    1
+   ],
+   [
+    "Dine In",
+    "Free Hummus & Pita Chips",
+    5.99,
+    1
+   ],
+   [
+    "Dine In",
+    "No Protein Discount",
+    2,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    3902.13,
+    185
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, save 30%",
+    195.89,
+    46
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats BOGO",
+    2239.46,
+    117
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats DISCOUNTED_ITEM",
+    263.28,
+    68
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    917.02,
+    47
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats DISCOUNTED_ITEM",
+    7.98,
+    2
+   ],
+   [
+    "UberEats Delivery",
+    "UberEats BOGO",
+    516.55,
+    25
+   ],
+   [
+    "Uber Eats - Delivery",
+    "UberEats BOGO",
+    413.75,
+    20
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    316.85,
+    15
+   ]
+  ],
+  "Fondren": [
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    63.19,
+    36
+   ],
+   [
+    "Dine In",
+    "First Responder - 10%",
+    53.77,
+    33
+   ],
+   [
+    "Dine In",
+    "Military - 10%",
+    3.05,
+    2
+   ],
+   [
+    "Dine In",
+    "$5 OFF $15 - Unlock at 1,000 Points",
+    5,
+    1
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    59.31,
+    20
+   ],
+   [
+    "Dine In",
+    "Rewards Credit: 56.07",
+    27.46,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "30% off $25+, up to $11",
+    64.75,
+    7
+   ],
+   [
+    "DoorDash - Delivery",
+    "Spend $35, save $5",
+    5,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Loyalty Rewards Discount",
+    130.08,
+    23
+   ],
+   [
+    "App Pickup",
+    "App Rounding",
+    0.01,
+    1
+   ],
+   [
+    "Dine In",
+    "Birthday Treat: Free Dessert or Drink",
+    25.74,
+    6
+   ],
+   [
+    "Dine In",
+    "10% OFF Comp",
+    2.6,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Bottle Drink, Brownie or a Baklava",
+    8.98,
+    2
+   ],
+   [
+    "Dine In",
+    "BOGO 50% OFF Reward",
+    6.5,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    833.66,
+    34
+   ],
+   [
+    "UberEats Delivery",
+    "UberEats BOGO",
+    516.55,
+    25
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    24.99,
+    1
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    21.24,
+    1
+   ]
+  ],
+  "Missouri City": [
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    19.25,
+    12
+   ],
+   [
+    "Dine In",
+    "Open % Check",
+    14.19,
+    2
+   ],
+   [
+    "Dine In",
+    "25% Off",
+    20,
+    1
+   ],
+   [
+    "Dine In",
+    "First Responder - 10%",
+    1.4,
+    1
+   ],
+   [
+    "Dine In",
+    "Military - 10%",
+    1.1,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Loyalty Rewards Discount",
+    121.33,
+    26
+   ],
+   [
+    "App Pickup",
+    "Sales Tax Adjustment (App Rounding)",
+    0.03,
+    3
+   ],
+   [
+    "DoorDash - Delivery",
+    "20% off $30+, up to $8",
+    52.82,
+    7
+   ],
+   [
+    "DoorDash - Delivery",
+    "$11 Reward",
+    11,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Spend $35, save $5",
+    5,
+    1
+   ],
+   [
+    "App Curbside",
+    "App Loyalty Rewards Discount",
+    10.96,
+    3
+   ],
+   [
+    "DoorDash - Takeout",
+    "20% off $30+, up to $8",
+    14.71,
+    2
+   ],
+   [
+    "DoorDash - Takeout",
+    "Spend $35, save $5",
+    10,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    24.31,
+    9
+   ],
+   [
+    "Dine In",
+    "Free Bottle Drink, Brownie or a Baklava",
+    19.45,
+    5
+   ],
+   [
+    "Dine In",
+    "Birthday Treat: Free Dessert or Drink",
+    11.47,
+    3
+   ],
+   [
+    "Dine In",
+    "BOGO 50% OFF Reward",
+    13,
+    2
+   ],
+   [
+    "Dine In",
+    "Exclusive Reward: FREE Drink",
+    6.58,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Entrée of Choice - 2,500 Points",
+    12.99,
+    1
+   ],
+   [
+    "Dine In",
+    "No Protein Discount",
+    2,
+    1
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats BOGO",
+    504.66,
+    24
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    229.39,
+    11
+   ]
+  ],
+  "Pearland": [
+   [
+    "Dine In",
+    "20LGND - 20% Off Discount Card",
+    13.07,
+    2
+   ],
+   [
+    "Dine In",
+    "LGND10 - 10% Off Discount Card",
+    1.73,
+    1
+   ],
+   [
+    "Dine In",
+    "Military - 10%",
+    1.3,
+    1
+   ],
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    1.3,
+    1
+   ],
+   [
+    "Dine In",
+    "Rewards Credit: 35.01",
+    10.99,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Loyalty Rewards Discount",
+    33.88,
+    9
+   ],
+   [
+    "Grubhub - Delivery",
+    "Grubhub Discount",
+    11,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    6.58,
+    2
+   ],
+   [
+    "Dine In",
+    "20% OFF Comp",
+    1,
+    1
+   ],
+   [
+    "Dine In",
+    "BOGO - FREE Rice or Salad Bowl",
+    12.99,
+    1
+   ],
+   [
+    "Dine In",
+    "Exclusive Reward: FREE Drink",
+    2.49,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, save 30%",
+    76.19,
+    17
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    334.86,
+    14
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats DISCOUNTED_ITEM",
+    71.88,
+    12
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats BOGO",
+    144.43,
+    7
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    84.11,
+    4
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats DISCOUNTED_ITEM",
+    5.99,
+    1
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    24.99,
+    1
+   ]
+  ],
+  "Richmond": [
+   [
+    "Dine In",
+    "$5 OFF $15 - Unlock at 1,000 Points",
+    10,
+    2
+   ],
+   [
+    "Dine In",
+    "Military - 10%",
+    2.6,
+    2
+   ],
+   [
+    "Dine In",
+    "20LGND - 20% Off Discount Card",
+    5.2,
+    1
+   ],
+   [
+    "Dine In",
+    "25% Off $25+",
+    6.5,
+    1
+   ],
+   [
+    "Dine In",
+    "🎉 Welcome Bonus: $5 OFF Your Meal",
+    5,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Loyalty Rewards Discount",
+    129.46,
+    25
+   ],
+   [
+    "App Pickup",
+    "App Rounding",
+    0.02,
+    2
+   ],
+   [
+    "DoorDash - Delivery",
+    "30% off $25+, up to $11",
+    75.21,
+    8
+   ],
+   [
+    "DoorDash - Delivery",
+    "$11 Reward",
+    11,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Spend $35, save $5",
+    5,
+    1
+   ],
+   [
+    "DoorDash - Takeout",
+    "Spend $35, save $5",
+    5,
+    1
+   ],
+   [
+    "App Catering",
+    "App Loyalty Rewards Discount",
+    20,
+    1
+   ],
+   [
+    "Dine In",
+    "Employee Discount - Item",
+    63.43,
+    7
+   ],
+   [
+    "Dine In",
+    "Free Bottle Drink, Brownie or a Baklava",
+    30.43,
+    7
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    18.94,
+    6
+   ],
+   [
+    "Dine In",
+    "BOGO 50% OFF Reward",
+    32.5,
+    5
+   ],
+   [
+    "Dine In",
+    "Birthday Treat: Free Dessert or Drink",
+    12.27,
+    3
+   ],
+   [
+    "Dine In",
+    "20% OFF Comp",
+    12.6,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    471.81,
+    19
+   ],
+   [
+    "Uber Eats - Delivery",
+    "UberEats BOGO",
+    413.75,
+    20
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    106.2,
+    5
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    73.97,
+    3
+   ]
+  ],
+  "Spring": [
+   [
+    "Dine In",
+    "Military - 10%",
+    14.64,
+    6
+   ],
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    13.68,
+    6
+   ],
+   [
+    "Dine In",
+    "20% Off Order",
+    5.3,
+    2
+   ],
+   [
+    "Dine In",
+    "First Responder - 10%",
+    2.6,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    4.48,
+    3
+   ],
+   [
+    "DoorDash - Delivery",
+    "25% off $25+, up to $9",
+    32.95,
+    4
+   ],
+   [
+    "DoorDash - Delivery",
+    "25% off $12+, up to $9",
+    11.72,
+    3
+   ],
+   [
+    "DoorDash - Delivery",
+    "$11 Reward",
+    11,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "35% off $12+, up to $13",
+    9,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Rewards Discount",
+    68.46,
+    14
+   ],
+   [
+    "App Pickup",
+    "Sales Tax Adjustment",
+    0.01,
+    1
+   ],
+   [
+    "Dine In",
+    "20% OFF Comp",
+    7.26,
+    7
+   ],
+   [
+    "Dine In",
+    "Side Cup Protein $1 Off",
+    2,
+    2
+   ],
+   [
+    "Dine In",
+    "10% OFF Comp",
+    0.35,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    1279.2,
+    78
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, save 30%",
+    119.7,
+    29
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats BOGO",
+    961.67,
+    56
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    328.25,
+    19
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    92.94,
+    6
+   ]
+  ],
+  "Sugar Land": [
+   [
+    "Dine In",
+    "Open % Check",
+    8.24,
+    2
+   ],
+   [
+    "Dine In",
+    "$5 OFF $15 - Unlock at 1,000 Points",
+    5,
+    1
+   ],
+   [
+    "Dine In",
+    "Military Discount - 10%",
+    1.93,
+    1
+   ],
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    4.19,
+    1
+   ],
+   [
+    "Dine In",
+    "Rewards Credit: 0.00",
+    0,
+    1
+   ],
+   [
+    "Dine In",
+    "Team Discount",
+    2,
+    1
+   ],
+   [
+    "App Pickup",
+    "App Loyalty Rewards Discount",
+    79.08,
+    15
+   ],
+   [
+    "App Pickup",
+    "App Rounding",
+    0.01,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "$11 Reward",
+    22,
+    2
+   ],
+   [
+    "DoorDash - Delivery",
+    "Spend $35, save $5",
+    10,
+    2
+   ],
+   [
+    "Dine In",
+    "Free Bottle Drink, Brownie or a Baklava",
+    16.96,
+    4
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    11.56,
+    4
+   ],
+   [
+    "Dine In",
+    "Birthday Treat: Free Dessert or Drink",
+    6.48,
+    2
+   ],
+   [
+    "Dine In",
+    "10% OFF Comp",
+    1.3,
+    1
+   ],
+   [
+    "Dine In",
+    "BOGO 50% OFF Reward",
+    6.5,
+    1
+   ],
+   [
+    "Dine In",
+    "Exclusive Reward: FREE Drink",
+    3.29,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    365.85,
+    15
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats DISCOUNTED_ITEM",
+    137.67,
+    31
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats BOGO",
+    270.17,
+    13
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    42.48,
+    2
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats DISCOUNTED_ITEM",
+    1.99,
+    1
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    24.99,
+    1
+   ]
+  ],
+  "Katy": [
+   [
+    "Dine In",
+    "Neighbors - 10%",
+    10.2,
+    7
+   ],
+   [
+    "Dine In",
+    "Employee Discount",
+    7.91,
+    4
+   ],
+   [
+    "Dine In",
+    "Military - 10%",
+    3.4,
+    2
+   ],
+   [
+    "Dine In",
+    "50% off Entree",
+    6.5,
+    1
+   ],
+   [
+    "Dine In",
+    "🎉 Welcome Bonus: $5 OFF Your Meal",
+    1.97,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Spend $35, save $5",
+    25,
+    5
+   ],
+   [
+    "DoorDash - Delivery",
+    "$11 Reward",
+    11,
+    1
+   ],
+   [
+    "App Pickup",
+    "Appfront Loyalty rewards Discount",
+    51.34,
+    12
+   ],
+   [
+    "App Pickup",
+    "Sales Tax Rounding",
+    0.01,
+    1
+   ],
+   [
+    "DoorDash - Takeout",
+    "Spend $35, save $5",
+    5,
+    1
+   ],
+   [
+    "Grubhub - Delivery",
+    "Grubhub Discount",
+    4,
+    1
+   ],
+   [
+    "Dine In",
+    "Free Drink or a Cookie",
+    14.85,
+    5
+   ],
+   [
+    "Dine In",
+    "Free Bottle Drink, Brownie or a Baklava",
+    11.47,
+    3
+   ],
+   [
+    "Dine In",
+    "BOGO 50% OFF Reward",
+    13,
+    2
+   ],
+   [
+    "Dine In",
+    "Exclusive Reward: FREE Drink",
+    3.29,
+    1
+   ],
+   [
+    "Dine In",
+    "Free Entrée of Choice - 2,500 Points",
+    12.99,
+    1
+   ],
+   [
+    "Dine In",
+    "Free Hummus & Pita Chips",
+    5.99,
+    1
+   ],
+   [
+    "DoorDash - Delivery",
+    "Buy 1, get 1 free",
+    616.75,
+    25
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats DISCOUNTED_ITEM",
+    53.73,
+    25
+   ],
+   [
+    "UberEats - Delivery",
+    "UberEats BOGO",
+    358.53,
+    17
+   ],
+   [
+    "UberEats - Takeout",
+    "UberEats BOGO",
+    105.35,
+    5
+   ],
+   [
+    "DoorDash - Takeout",
+    "Buy 1, get 1 free",
+    74.97,
+    3
+   ]
+  ]
  },
  "tpd": {
   "ue": {
