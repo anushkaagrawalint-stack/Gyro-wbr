@@ -58,11 +58,11 @@ export function renderDiscounts() {
     if (chOpen) [...new Set(cr.map(r => r[1]))].forEach(l => {
       const lr = cr.filter(r => r[1] === l), [la, lc] = sum(lr);
       const k = c + '|' + l, isOpen = open.has(k);
-      html += `<tr class="sub" data-k="${esc(k)}" style="cursor:pointer"><td><span style="display:inline-block;width:14px;color:var(--muted)">${isOpen ? '▾' : '▸'}</span>${esc(l)}</td><td>${money(la)}</td><td>${num(lc)}</td><td>${share(la)}</td></tr>`;
+      html += `<tr class="sub" data-k="${esc(k)}" style="cursor:pointer"><td style="padding-left:${dscFilter === 'All' ? 34 : 16}px"><span style="display:inline-block;width:14px;color:var(--muted)">${isOpen ? '▾' : '▸'}</span>${esc(l)}</td><td>${money(la)}</td><td>${num(lc)}</td><td>${share(la)}</td></tr>`;
       const byName = new Map();
       lr.forEach(r => { const t = byName.get(r[2]) || [0, 0]; byName.set(r[2], [t[0] + r[3], t[1] + r[4]]); });
       if (isOpen) [...byName].sort((a, b) => b[1][0] - a[1][0]).forEach(([n, [a, k]]) => {
-        html += `<tr class="sub"><td style="padding-left:34px;color:var(--muted)">${esc(n)}</td><td>${money(a)}</td><td>${num(k)}</td><td>${share(a)}</td></tr>`;
+        html += `<tr class="sub"><td style="padding-left:${dscFilter === 'All' ? 66 : 34}px;color:var(--muted)">${esc(n)}</td><td>${money(a)}</td><td>${num(k)}</td><td>${share(a)}</td></tr>`;
       });
     });
   });
