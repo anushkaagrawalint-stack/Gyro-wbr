@@ -57,10 +57,20 @@ export function render(){
   salesChart.data.datasets[0].data = LOCATIONS.map(l => A?.[l] ?? null);
   salesChart.data.datasets[1].data = LOCATIONS.map(l => L?.[l] ?? null);
   salesChart.data.datasets[2].data = LOCATIONS.map(l => B?.[l] ?? null);
-  salesChart.data.datasets[3].data = LOCATIONS.map(l => W?.[l] ?? null);
-  varChart.data.datasets[0].data   = LOCATIONS.map(l => varPct(A?.[l], L?.[l]));
+  salesChart._lw = salesChart._lw || salesChart.data.datasets[3];   // the Last Week bars: only in the weekly view
+  salesChart._lw.data = LOCATIONS.map(l => W?.[l] ?? null);
+  salesChart.data.datasets = view.period === 'weekly' ? [...salesChart.data.datasets.slice(0, 3), salesChart._lw] : salesChart.data.datasets.slice(0, 3);
+  const hasLw = LOCATIONS.some(l => W?.[l] != null), vs = document.getElementById('varSel');   // Variance chart: vs LY, vs LW (where last week is there) or vs Budget
+  const vopts = [['ly','Var % vs LY'], ...(hasLw ? [['lw','Var % vs LW']] : []), ['bud','Var % vs Budget']];
+  if (vs.options.length !== vopts.length || vopts.some((o,i) => vs.options[i].value !== o[0])) { const keep = vs.value; vs.innerHTML = vopts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join(''); vs.value = vopts.some(o => o[0] === keep) ? keep : 'ly'; }
+  const base = { ly:L, lw:W, bud:B }[vs.value] || L, vlab = vopts.find(o => o[0] === vs.value)?.[1] || 'Var % vs LY';
+  document.getElementById('varTitle').textContent = vlab.replace('Var %', 'Variance %');
+  varChart.data.datasets[0].label = vlab;
+  varChart.data.datasets[0].data   = LOCATIONS.map(l => varPct(A?.[l], base?.[l]));
   salesChart.update(); varChart.update();
 }
+
+document.getElementById('varSel').addEventListener('change', render);
 
 /* chart PNG download */
 document.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => {

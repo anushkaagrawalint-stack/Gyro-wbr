@@ -7,15 +7,32 @@
    Same figures as the shared tabs (same data, same sums); company totals come from BOOT.company (totals only).
    Admin and Client logins never reach this file's output.
    ========================================================================= */
-import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, MONTHS, PERIODS, css, grid, money, pct, pill, varPct, view, weekLabels } from './core';
+import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, MONTHS, PERIODS, css, grid, money, pct, pill, sum, varPct, view, weekLabels } from './core';
 import { RW_COL, RW_INTEG, RW_ORDER, fr, rwRows, rwStats } from './reviews';
-import { T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noOther, tpTable, vp } from './tpd';
-import { LY_C, nfmt, pf1, usd0 } from './loyalty';
+import { DASH, T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noEm, noOther, note, tpTable, vp } from './tpd';
+import { LY_C, nfmt, pf1, rtnPill, usd0, usd2 } from './loyalty';
 import { CHANNELS, donutLabels, renderRevenue } from './revenue';
 import { render as renderShared } from './overview';
 import { locCalc, locSel } from './location';
 
-const CO = BOOT.company || null;
+// the company totals the one-store pages compare against: sent by the server to location logins; an owner (client) login already has every store's data, so they are added up here
+function clientCompany() {
+  const c = {}, R = DATA.reviews;
+  if (R) {
+    const sumRows = rows => { const m = new Map(); for (const r of rows || []) { const key = r[0] + '|' + r[2], t = m.get(key) ?? [r[0], 'All Locations', r[2], 0, 0, 0, 0, 0]; for (let i = 3; i < 8; i++) t[i] += r[i] || 0; m.set(key, t); } return [...m.values()]; };
+    c.reviews = { so7_90: sumRows(R.so7_90), so30: sumRows(R.so30) };
+  }
+  const rows = Object.values(DATA.loyalty?.locations || {});
+  if (rows.length) {
+    const t = {}; rows.forEach(r => Object.entries(r).forEach(([k, v]) => { if (typeof v === 'number') t[k] = (t[k] || 0) + v; }));
+    const prior = rows.reduce((s, d) => s + (d.salesVar == null ? 0 : d.sales / (1 + d.salesVar / 100)), 0);
+    c.loyalty = { ...t, salesVar: prior ? ((t.sales || 0) / prior - 1) * 100 : null };
+  }
+  if (DATA.catering) c.catering = { total: DATA.catering.location?.total ?? null };
+  return c;
+}
+const IS_CLIENT = BOOT.user?.role === 'client';
+const CO = BOOT.company || (IS_CLIENT ? clientCompany() : null);
 const PUR = '#9f7cef', GREY = '#9ca3af';
 const STAR_COL = ['#86efac', '#bbf7d0', '#fde68a', '#fdba74', '#fca5a5'];        // 5 stars (green) ... 1 star (red)
 const f2n = v => v == null ? 'NA' : v.toFixed(2);
@@ -151,9 +168,8 @@ function renderReviews() {
 const UE_COL = '#9f7cef', DD_COL = '#93c5fd';
 function renderTpdLoc() {
   const loc = locSel, h = host('tpd'), c = locCalc(loc), co = locCalc('All Locations'), ue = c.ue, dd = c.dd;
-  const sales = (ue.sales || 0) + (dd.sales || 0), orders = (ue.orders || 0) + (dd.orders || 0), payout = (ue.payout || 0) + (dd.payout || 0);
-  const coSales = (co.ue.sales || 0) + (co.dd.sales || 0), coPay = (co.ue.payout || 0) + (co.dd.payout || 0);
-  const keep = sales ? payout / sales * 100 : null, coKeep = coSales ? coPay / coSales * 100 : null, aov = orders ? sales / orders : null;
+  const sales = (ue.sales || 0) + (dd.sales || 0), orders = (ue.orders || 0) + (dd.orders || 0);
+  const coSales = (co.ue.sales || 0) + (co.dd.sales || 0), aov = orders ? sales / orders : null;
   const coOrders = (co.ue.orders || 0) + (co.dd.orders || 0), coAov = coOrders ? coSales / coOrders : null;
   const dot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
   const tot = sales || 1;
@@ -163,7 +179,6 @@ function renderTpdLoc() {
     ${kcard('Delivery App Sales', money(sales), split(ue.sales, dd.sales, money))}
     ${kcard('Orders', nfmt(orders), split(ue.orders, dd.orders, nfmt))}
     ${kcard('Average Order', money(aov), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>All Locations ${money(coAov)}`)}
-    ${kcard(`${loc} Keeps`, `${money(payout)}${keep == null ? '' : ` <span style="font-size:.55em;font-weight:600">(${keep.toFixed(1)}%)</span>`}`, `${split(ue.payout, dd.payout, money)}<br>All Locations ${coKeep == null ? '-' : coKeep.toFixed(1) + '%'}`)}
   </section>`;
 
   // table: this restaurant against all locations, side by side for each app; the restaurant's figure is green when better, red when worse
@@ -174,7 +189,7 @@ function renderTpdLoc() {
   // one small table per app (3 columns each) instead of one wide 5-column table
   const rowsFor = (a, A, withRoas) => {
     const r = (label, key, fmt, best) => [label, cell(a[key], A[key], fmt, best), fmt(A[key])];
-    return [r('Sales', 'sales', mon), r('Orders', 'orders', cnt), r('Average Order', 'aov', mon, 'high'), r('Net Payout', 'payout', mon),
+    return [r('Sales', 'sales', mon), r('Orders', 'orders', cnt), r('Average Order', 'aov', mon, 'high'),
       r('Avoidable Wait', 'avoid', wait, 'low'), r('Courier Wait', 'wait', wait, 'low'), r('Order Errors', 'err', pc, 'low'), r('Store Uptime', 'up', pc, 'high'),
       ...(withRoas ? [r('Promo ROAS', 'promo', x2, 'high'), r('Sponsor ROAS', 'spons', x2, 'high')] : (ok(a.ads) ? [r('Ads ROAS', 'ads', x2, 'high')] : []))];
   };
@@ -185,12 +200,12 @@ function renderTpdLoc() {
     <div><div class="lv-h4" style="margin-top:0">${dot(UE_COL)}Uber Eats</div>${tags(ue)}</div><div><div class="lv-h4" style="margin-top:0">${dot(DD_COL)}DoorDash</div>${tags(dd)}</div></div></section>`;
 
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">3rd Party Delivery · ${loc}</span></div>` + kpis +
-    `<div class="ov-two">${chartCard('Sales and Payout by App', 'lvTpSales')}${chartCard('Orders by App', 'lvTpOrders')}</div>` + table + complaints;
+    `<div class="ov-two">${chartCard('Sales by App', 'lvTpSales')}${chartCard('Orders by App', 'lvTpOrders')}</div>` + table + complaints;
   wireDownloads(h);
 
   const legend = { position: 'bottom', labels: { boxWidth: 36, boxHeight: 12, color: css('--muted') } };
-  chart('lvTpSales', { type: 'bar', data: { labels: ['Sales', 'Net payout'], datasets: [
-    { label: 'Uber Eats', data: [ue.sales || 0, ue.payout || 0], backgroundColor: UE_COL, borderRadius: 4 }, { label: 'DoorDash', data: [dd.sales || 0, dd.payout || 0], backgroundColor: DD_COL, borderRadius: 4 }] },
+  chart('lvTpSales', { type: 'bar', data: { labels: ['Sales'], datasets: [
+    { label: 'Uber Eats', data: [ue.sales || 0], backgroundColor: UE_COL, borderRadius: 4 }, { label: 'DoorDash', data: [dd.sales || 0], backgroundColor: DD_COL, borderRadius: 4 }] },
     options: { maintainAspectRatio: false, plugins: { legend, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${money(c.parsed.y)}` } } },
       scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => '$' + v.toLocaleString('en-US') } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
   chart('lvTpOrders', { type: 'doughnut', plugins: [donutLabels], data: { labels: ['Uber Eats', 'DoorDash'], datasets: [{ data: [ue.orders || 0, dd.orders || 0], backgroundColor: DONUT_COLS.slice(0, 2), borderWidth: 2, borderColor: '#fff' }] },
@@ -232,9 +247,15 @@ function renderLoyaltyLoc() {
     ['New via Web', `${nfmt(web)} (${pf1(pw)})`, `${nfmt(craw.newWeb)} (${pf1(cWeb)})`],
     ['New Members per 1,000 Members', good(per1k, cPer1k, one), one(cPer1k)]];
   const table = tpTable(`${loc} vs All Locations`, ['Metric', loc, 'All Locations'], rows, null);
+  // the store's own loyalty campaigns (the "<Location>-AppFront Campagin" tab)
+  const camps = (DATA.loyalty?.locCampaigns?.[loc] || []).map(c => ({ ...c, name: noEm(c.name) })).sort((a, b) => b.sales - a.sales);
+  const ct = camps.reduce((a, c) => { ['generated', 'redeemed', 'discount', 'sales'].forEach(k => a[k] = (a[k] || 0) + c[k]); return a; }, {});
+  const cr = c => [nfmt(c.generated), nfmt(c.redeemed), usd2(c.discount), c.redeemed ? usd2(c.discount / c.redeemed) : DASH, usd2(c.sales), rtnPill(c.discount ? c.sales / c.discount : null)];
+  const campTable = camps.length ? tpTable(`Loyalty Campaigns - ${loc}`, ['Campaign', 'Generated', 'Redeemed', 'Discount Amount', 'Discount per Redemption', 'Total Sales Generated', 'Sales per $1 Discount'], camps.map(c => [note(c.name), ...cr(c)]), ['Total', ...cr(ct)])
+    : `<section class="card panel"><div class="panel-h"><span class="t-title">Loyalty Campaigns - ${loc}</span></div><div class="lc-empty big">No loyalty campaigns for ${loc} this week.</div></section>`;
 
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Loyalty · ${loc}</span></div>` + kpis +
-    `<div class="ov-two">${chartCard('How New Members Joined', 'lvLyMix')}${chartCard('Rates vs All Locations', 'lvLyBase')}</div>` + table;
+    `<div class="ov-two">${chartCard('How New Members Joined', 'lvLyMix')}${chartCard('Rates vs All Locations', 'lvLyBase')}</div>` + table + campTable;
   wireDownloads(h);
 
   const legend = { position: 'bottom', labels: { boxWidth: 36, boxHeight: 12, color: css('--muted') } };
@@ -286,7 +307,7 @@ function renderCateringLoc() {
 // Overview for a location login: the restaurant's own scorecard. Sales follow the period filter; the other figures are this week's.
 function renderOverviewLoc() {
   const loc = locSel, h = host('overview'), P = PERIODS.weekly, d = DATA.weekly || {}, c = locCalc(loc), co = locCalc('All Locations');
-  const a = d.actual?.[loc], l = d.ly?.[loc], w = d.lw?.[loc], ca = d.actual?.['__company'], cl = d.ly?.['__company'];
+  const a = d.actual?.[loc], l = d.ly?.[loc], w = d.lw?.[loc], ca = d.actual?.['__company'] ?? (d.totals?.actual ?? sum(d.actual)), cl = d.ly?.['__company'] ?? (d.totals?.ly ?? sum(d.ly));
   const vLY = varPct(a, l), vLW = varPct(a, w), cV = varPct(ca, cl);
   const wl = weekLabels(DATA.weekly?.meta?.weekStart);
   const dot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
@@ -332,8 +353,40 @@ function renderOverviewLoc() {
     options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend, tooltip: { callbacks: { label: c => `${c.label}: ${money(c.parsed)}` } } } } });
 }
 
+const STORE_VIEWS = [['overview', renderOverviewLoc], ['reviews', renderReviews], ['tpd', renderTpdLoc], ['loyalty', renderLoyaltyLoc], ['catering', renderCateringLoc]];
 export function renderLocationViews() {
+  if (IS_CLIENT) {   // an owner: "All Locations" shows the shared tabs; one store shows that store's pages, like a location login
+    STORE_VIEWS.forEach(([id, fn]) => {
+      const v = document.getElementById('view-' + id);
+      if (!v) return;
+      if (locSel === 'All Locations') { v.classList.remove('locmode'); v.querySelector(':scope > .lv')?.remove(); } else fn();
+    });
+    const store = locSel !== 'All Locations';
+    view.store = store ? locSel : null;   // Revenue Channels draws its Sales and Growth cards for one store, as for a location login
+    const rl = document.getElementById('revLoc');   // the Revenue Channels tab follows the chosen store
+    if (rl) { rl.style.display = store ? 'none' : ''; if (rl.value !== locSel) { rl.value = locSel; rl.dispatchEvent(new Event('change')); } }
+    // one store: the tabs a location login has (no Marketing or Budget; Catering only where outreach is tracked at the store)
+    document.querySelectorAll('#tabs .tab').forEach(t => { const n = t.textContent.trim(); t.style.display = store && (n === 'Marketing' || n === 'Budget' || (n === 'Catering' && !DATA.catering?.location?.locations?.[locSel])) ? 'none' : ''; });
+    const on = document.querySelector('#tabs .tab.on');
+    if (on && on.style.display === 'none') document.querySelector('#tabs .tab[data-view="scorecard"]')?.click();
+    return;
+  }
   if (BOOT.user?.role !== 'location') return;
   renderOverviewLoc(); renderReviews(); renderTpdLoc(); renderLoyaltyLoc(); renderCateringLoc();
 }
 if (BOOT.user?.role === 'location') document.getElementById('locSel')?.addEventListener('change', () => setTimeout(renderLocationViews, 0));
+// owner login: a store toggle in the top bar
+if (IS_CLIENT && LOCATIONS.length > 1) {
+  const pills = document.querySelector('.hdr .pills');
+  if (pills) {
+    const w = document.createElement('span'); w.className = 'pillsel';
+    w.innerHTML = `<span class="pill" id="pillOwnerLoc">All Locations</span><select class="sel" id="ownerLoc" title="Show one store's dashboard">${['All Locations', ...LOCATIONS].map(l => `<option>${l}</option>`).join('')}</select>`;   // looks like the month and week pills: the pill shows the choice, the select sits invisibly on top
+    pills.appendChild(w);
+    w.querySelector('select').addEventListener('change', e => {
+      document.getElementById('pillOwnerLoc').textContent = e.target.value;
+      const el = document.getElementById('locSel'); el.value = e.target.value; el.dispatchEvent(new Event('change'));   // the shared store choice (location.ts) follows
+      renderLocationViews();
+      document.dispatchEvent(new Event('storechange'));
+    });
+  }
+}

@@ -79,8 +79,13 @@ describe.skipIf(!hasReference)('what each access level receives (built on the se
     const cat = k.sections.catering as { weeks?: unknown; location: { locations: object; total: object } };
     expect(cat.weeks).toBeUndefined(); // no team-wide trend
     expect(Object.keys(cat.location.locations)).toEqual([]); // Katy has no catering outreach, and nobody else's leaks
-    // nothing about other locations appears anywhere in what is sent
-    const json = JSON.stringify(k);
+    // the one exception is `league`, which only feeds the Scorecard ranking (chosen by the owner): every store's figures, never Marketing
+    expect(k.tabs).toContain('Scorecard');
+    expect(k.league?.locations.length).toBeGreaterThan(1);
+    expect(k.league?.sections.marketing).toBeUndefined();
+    // nothing else about other locations appears in what is sent
+    const { league: _league, ...own } = k;
+    const json = JSON.stringify(own);
     for (const other of ['Fondren', 'Sugar Land', 'Richmond', 'Missouri City', 'Spring', 'Pearland']) expect(json, other).not.toContain(other);
     expect(json).not.toContain('Halloween');
   });

@@ -84,13 +84,14 @@ export function renderRevenue(){
   const tot = k => r[k] ? CHANNELS.reduce((s,c)=>s+net(k,c),0) : null;
   const sumCh = f => k => r[k] ? CHANNELS.reduce((s,c)=>s+(f(k,c)||0),0) : null;
   const dscAll = sumCh(dsc), rfdAll = sumCh(rfd);
-  const extraRows = (dd, rr, tt) => `<tr class="sub"><td>Discounts</td>${cells({ a:dd('actual'), l:dd('ly'), b:null, w:dd('lw') })}</tr><tr class="sub"><td>Refunds</td>${cells({ a:rr('actual'), l:rr('ly'), b:null, w:rr('lw') })}</tr><tr class="tot"><td>Total</td>${cells(tt)}</tr>`;
+  const extraRows = (dd, rr, tt) => `<tr class="sub" data-inv="1"><td>Discounts</td>${cells({ a:dd('actual'), l:dd('ly'), b:null, w:dd('lw') }, true)}</tr><tr class="sub"><td>Refunds</td>${cells({ a:rr('actual'), l:rr('ly'), b:null, w:rr('lw') })}</tr><tr class="tot"><td>Total</td>${cells(tt)}</tr>`;
   const lineVals = (c, line) => ({ a:get('actual',line), l:get('ly',line), b:get('bud',line), w:get('lw',line) });
   const chVals = c => ({ a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) });
   const dlr = (a,b) => (a==null||b==null) ? '-' : money(a-b);
-  const cells = v => `<td>${money(v.a)}</td><td>${money(v.w)}</td><td>${pill(varPct(v.a,v.w))}</td><td>${money(v.l)}</td><td>${dlr(v.a,v.l)}</td><td>${pill(varPct(v.a,v.l))}</td><td>${money(v.b)}</td><td>${dlr(v.a,v.b)}</td><td>${pill(varPct(v.a,v.b))}</td>`;
+  const ipill = v => v == null ? '<span class="empty">-</span>' : `<span class="vp ${v > 0 ? 'neg' : 'pos'}">${pct(v)}</span>`;   // Discounts: more than last week / last year is bad (red), less is good (green)
+  const cells = (v, inv) => { const pl = inv ? ipill : pill; return `<td>${money(v.a)}</td><td>${money(v.w)}</td><td>${pl(varPct(v.a,v.w))}</td><td>${money(v.l)}</td><td>${dlr(v.a,v.l)}</td><td>${pl(varPct(v.a,v.l))}</td><td>${money(v.b)}</td><td>${dlr(v.a,v.b)}</td><td>${pill(varPct(v.a,v.b))}</td>`; };
 
-  if (BOOT.user?.role === 'location') {                                              // a restaurant login: Sales and Growth cards above the charts
+  if (BOOT.user?.role === 'location' || view.store) {                                // a restaurant login (or an owner looking at one store): Sales and Growth cards above the charts
     const ta = tot('actual'), tl = tot('ly'), tw = tot('lw');
     let k = document.getElementById('revKpis');
     if (!k) { k = document.createElement('section'); k.id = 'revKpis'; k.className = 'kpis'; k.style.gridTemplateColumns = 'repeat(auto-fit,minmax(240px,1fr))';
@@ -98,7 +99,7 @@ export function renderRevenue(){
     const card = (t, v, d) => `<div class="card kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
     k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW`) +
       card('Growth vs Last Year', money(tl), `Var%: ${pill(varPct(ta, tl))}<br>Var $:${ta == null || tl == null ? '-' : money(ta - tl)}`);
-  }
+  } else document.getElementById('revKpis')?.remove();   // back to All Locations: no store cards
   document.getElementById('revBarTitle').textContent = `Revenue by Channel - ${P.label} vs LY & Budget`;
   document.getElementById('revMixTitle').textContent = `Actual Revenue Mix - ${P.label}`;
 

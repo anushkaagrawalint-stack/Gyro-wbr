@@ -96,12 +96,12 @@ export function locTables(loc, c, co, comp){
 
   /* ---------- delivery apps ---------- */
   const dv = (d, key) => ({ sales:T_m0(d.sales), orders:T_n(d.orders), aov:T_m0(d.aov), payout:T_m0(d.payout), err:errPill(d.err), avoid:waitPill(d.avoid), wait:T_ms(d.wait), up:T_p1(d.up), promo:key === 'dd' ? roasPill(d.promo) : DASH, spons:key === 'dd' ? roasPill(d.spons) : DASH, top:d.top ? note(d.top) : DASH });
-  const mrows = (a, b) => [['Sales', a.sales, b.sales], ['Orders', a.orders, b.orders], ['Average Order Value', a.aov, b.aov], ['Net Payout', a.payout, b.payout], ['Order Error Rate', a.err, b.err],
+  const mrows = (a, b) => [['Sales', a.sales, b.sales], ['Orders', a.orders, b.orders], ['Average Order Value', a.aov, b.aov], ['Order Error Rate', a.err, b.err],
     ['Avoidable Wait Time', a.avoid, b.avoid], ['Average Courier Wait', a.wait, b.wait], ['Uptime', a.up, b.up], ['Promo ROAS', a.promo, b.promo], ['Sponsor ROAS', a.spons, b.spons], ['Top Complaint', a.top, b.top]];
   let dTbl;
   if (all) dTbl = tpTable('Delivery Apps (All Stores)', ['Metric','Uber Eats','DoorDash'], mrows(dv(c.ue,'ue'), dv(c.dd,'dd')).map(r => [r[0], r[1], r[2]]), null);
   else { const u1 = dv(c.ue,'ue'), d1 = dv(c.dd,'dd'), u2 = dv(co.ue,'ue'), d2 = dv(co.dd,'dd'), m1 = mrows(u1, d1), m2 = mrows(u2, d2);
-    dTbl = tpTable(`Delivery Apps - ${loc} vs All Stores`, ['Metric', loc, 'All Stores', loc, 'All Stores'], m1.map((r, i) => [r[0], r[1], i === 10 ? DASH : m2[i][1], r[2], i === 10 ? DASH : m2[i][2]]), null, [['',1],['Uber Eats',2],['DoorDash',2]]); }
+    dTbl = tpTable(`Delivery Apps - ${loc} vs All Stores`, ['Metric', loc, 'All Stores', loc, 'All Stores'], m1.map((r, i) => [r[0], r[1], i === 9 ? DASH : m2[i][1], r[2], i === 9 ? DASH : m2[i][2]]), null, [['',1],['Uber Eats',2],['DoorDash',2]]); }
 
   /* ---------- loyalty and catering ---------- */
   const L1 = c.ly, L2 = co.ly;
@@ -241,7 +241,7 @@ export function renderLocation(){
   const dpanel = (name, d, dco, key) => { const roas = v => (v == null || !isFinite(v)) ? chip('-', 'info') : chip(v.toFixed(2) + '×', key === 'dd' && v >= 4 ? 'pos' : 'flat');
     const tags = d.top ? `<div class="lc-tags">${d.top.split(',').map(t => `<span class="lc-tag">${t.trim()}</span>`).join('')}</div>` : '';
     return `<section class="card panel"><div class="panel-h"><span class="t-title">${name}</span></div>
-      <div class="lc-stats"><div><small>Sales</small><b>${T_m0(d.sales)}</b></div><div><small>Orders</small><b>${T_n(d.orders)}</b></div><div><small>Avg order</small><b>${T_m0(d.aov)}</b></div><div><small>Net payout</small><b>${T_m0(d.payout)}</b></div></div>
+      <div class="lc-stats"><div><small>Sales</small><b>${T_m0(d.sales)}</b></div><div><small>Orders</small><b>${T_n(d.orders)}</b></div><div><small>Avg order</small><b>${T_m0(d.aov)}</b></div></div>
       ${meter('Avoidable wait', d.avoid, dco.avoid, [0, 2], [[0, .5, G], [.5, 1, A], [1, 2, R]], waitTxt, waitTone)}
       ${meter('Order error rate', d.err, dco.err, [0, 4], [[0, .5, G], [.5, 2, A], [2, 4, R]], T_p1, errTone)}
       ${meter('Store uptime', d.up, dco.up, [95, 100], [[95, 98, R], [98, 99.5, A], [99.5, 100, G]], T_p1, v => v == null || isNaN(v) ? 'info' : v >= 99.5 ? 'pos' : v >= 98 ? 'flat' : 'neg')}

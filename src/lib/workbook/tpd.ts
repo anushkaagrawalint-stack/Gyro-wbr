@@ -173,6 +173,15 @@ function doorDash(wb: XLSX.WorkBook, cx: TpdContext): Acc | null {
     if (!(n > 0 && cancelled >= n)) add(o, 'sales', num(r[sal.c[3]]));
   }
 
+  // last year's sales, from the optional "DD Sales LY" tab (same columns as DD Sales)
+  const ly = findSheet(wb, 'DD Sales LY') ? need(wb, 'DD Sales LY', 'Store name', [['store name'], ['total orders/deliveries (including cancelled)'], ['total cancelled orders/deliveries'], ['gross sales']], cx) : null;
+  if (ly) for (const r of ly.t.rows) {
+    const loc = locOf(txt(r[ly.c[0]]), 'DD Sales LY', cx);
+    if (!loc) continue;
+    const o = slot(acc, loc), n = num(r[ly.c[1]]), cancelled = num(r[ly.c[2]]);
+    if (!(n > 0 && cancelled >= n)) add(o, 'salesLY', num(r[ly.c[3]]));
+  }
+
   const ops = need(wb, 'DD Operations', 'Store Name', [['store name'], ['total orders including cancelled orders'], ['total delivered or picked up orders'], ['total missing or incorrect orders'], ['total error charges'],
     ['total cancelled orders'], ['total avoidable cancellations'], ['average avoidable dasher wait'], ['average dasher wait'], ['uptime %'], ['total downtime in minutes'],
     ['total number of ratings received in period of time'], ['number of dislikes'], ['number of loved']], cx);

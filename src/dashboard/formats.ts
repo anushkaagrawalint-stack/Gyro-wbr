@@ -46,9 +46,10 @@ function applyFormatsNow(){
     const sec = t.closest('.panel'), ti = sec && sec.querySelector('.t-title, .panel-h h3'), key = fmtNorm(ti ? ti.textContent : ''), rules = by[key] || by[key.split(' - ')[0]]; if (!rules || !t.tHead) return;
     const labels = fmtColumns(t).map(fmtNorm), rows = [...t.tBodies].flatMap(b => [...b.rows]);
     rules.forEach(f => {
-      const mode = f.mode || 'pill', want = fmtNorm(f.column), apply = cell => { const v = fmtValue(cell.textContent); if (v == null) return; const hit = (f.rules || []).find(r => fmtMatch(r, v)); if (hit) fmtPaint(cell, hit, mode); };
+      const mode = f.mode || 'pill', want = fmtNorm(f.column), apply = (cell, inv) => { let v = fmtValue(cell.textContent); if (v == null) return; if (inv) v = -v;   // the Discounts row: a rise is bad, so its Var % vs LW / LY is read upside down
+         const hit = (f.rules || []).find(r => fmtMatch(r, v)); if (hit) fmtPaint(cell, hit, mode); };
       if (f.axis === 'row') rows.forEach(r => { if (r.cells.length && fmtNorm(r.cells[0].textContent) === want) [...r.cells].slice(1).forEach(apply); });
-      else { const ci = labels.indexOf(want); if (ci >= 0) rows.forEach(r => { if (r.cells[ci] && r.cells[ci].colSpan === 1) apply(r.cells[ci]); }); }
+      else { const ci = labels.indexOf(want); if (ci >= 0) rows.forEach(r => { if (r.cells[ci] && r.cells[ci].colSpan === 1) apply(r.cells[ci], r.dataset.inv && /^VAR % VS (LW|LY)$/.test(want)); }); }
     });
   });
 }

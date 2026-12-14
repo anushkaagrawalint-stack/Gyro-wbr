@@ -23,6 +23,7 @@ export const RW_COL   = { 'Google':'#9f7cef', 'Yelp':'#f9a8d4', 'Uber Eats':'#86
 // Platform integrations per location (from the platform-integrations screen):
 // Google, Uber Eats and DoorDash are connected at all 7 locations; Yelp only at Fondren and Richmond (Grubhub is disconnected at Fondren and not used).
 export const RW_INTEG = BOOT.integrations;
+const rwTrophy = (p, l) => (l && BOOT.deliveryStatus?.[p === 'Uber Eats' ? 'ue' : 'dd']?.[l] === (p === 'Uber Eats' ? 'Top Eats' : 'Most Loved')) ? '🏆 ' : '';   // admin-chosen Top Eats (Uber Eats) / Most Loved (DoorDash) restaurants get a trophy
 export const rwLocs = () => LOCATIONS.filter(l => RW_PLATS[rwMode].some(p => RW_INTEG[p].includes(l)));
 export const RW_DAYS  = { '7':'7 Days', '30':'30 Days', '90':'90 Days' };
 export let rwMode = 'overall', rwDays = '7', rwStarLoc = 'All Locations';
@@ -95,12 +96,12 @@ export function renderReviews(){
     head.innerHTML = `<tr><th rowspan="2">Location</th>${[...RW_ORDER, 'All Platforms'].map(p => `<th colspan="2" class="grp gstart">${p}</th>`).join('')}</tr>` +
                      `<tr>${[...RW_ORDER, 'All'].map(() => '<th class="gstart">Rating</th><th># Reviews</th>').join('')}</tr>`;
     const prow = (name, loc, cls) => `<tr class="${cls||''}"><td>${name}</td>${RW_ORDER.map(p => { const t = rwStats(cur,[p],loc);
-        return (!loc || RW_INTEG[p].includes(loc)) ? `<td class="gstart">${fr(t.rating)}</td><td>${t.n}</td>` : '<td class="gstart">NA</td><td>NA</td>'; }).join('')}${(t => `<td class="gstart">${fr(t.rating)}</td><td>${t.n}</td>`)(rwStats(cur, plats, loc))}</tr>`;
+        return (!loc || RW_INTEG[p].includes(loc)) ? `<td class="gstart">${p === 'Uber Eats' || p === 'DoorDash' ? rwTrophy(p, loc) : ''}${fr(t.rating)}</td><td>${t.n}</td>` : '<td class="gstart">NA</td><td>NA</td>'; }).join('')}${(t => `<td class="gstart">${fr(t.rating)}</td><td>${t.n}</td>`)(rwStats(cur, plats, loc))}</tr>`;
     body.innerHTML = LOCATIONS.map(l => prow(l,l)).join('') + prow('Total',null,'tot');
   } else {
     head.innerHTML = '<tr><th>Location</th><th># Reviews</th><th>Rating</th><th>5★</th><th>4★</th><th>3★</th><th>2★</th><th>1★</th></tr>';
     const row = (name, loc, cls) => { const t = rwStats(cur, plats, loc), s = t.s;
-      return `<tr class="${cls||''}"><td>${name}</td><td>${t.n}</td><td>${fr(t.rating)}</td>${s.map(v=>`<td>${v}</td>`).join('')}</tr>`; };
+      return `<tr class="${cls||''}"><td>${rwMode === 'ue' ? rwTrophy('Uber Eats', loc) : rwMode === 'dd' ? rwTrophy('DoorDash', loc) : ''}${name}</td><td>${t.n}</td><td>${fr(t.rating)}</td>${s.map(v=>`<td>${v}</td>`).join('')}</tr>`; };
     body.innerHTML = locs.map(l => row(l,l)).join('') + row('Total',null,'tot');
   }
 

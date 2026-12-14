@@ -36,6 +36,8 @@ export interface Boot {
    * Totals only: no other location's own figures are sent.
    */
   company?: Company;
+  /** Location logins only: every store's figures, used only to rank the stores on the Scorecard tab. */
+  league?: { locations: string[]; integrations: Record<string, string[]>; locData: LocData; sections: Boot['sections'] };
   /** section -> week it actually came from, when this week's upload did not include it. */
   asOf: Record<string, string>;
   formats: FormatConfig[];
@@ -167,7 +169,7 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
   if (s.audit) out.audit = pick(s.audit, allowed);
   if (s.retention) out.retention = pick(s.retention, allowed);
   if (s.ueAds) out.ueAds = role === 'location' ? s.ueAds.filter((a) => a.location.split(', ').some((l) => ok.has(l))) : s.ueAds;
-  if (s.loyalty) out.loyalty = { locations: pick(s.loyalty.locations, allowed), campaigns: role === 'location' ? [] : s.loyalty.campaigns, ...(role !== 'location' && s.loyalty.locCampaigns ? { locCampaigns: pick(s.loyalty.locCampaigns, allowed) } : {}) };
+  if (s.loyalty) out.loyalty = { locations: pick(s.loyalty.locations, allowed), campaigns: role === 'location' ? [] : s.loyalty.campaigns, ...(s.loyalty.locCampaigns ? { locCampaigns: pick(s.loyalty.locCampaigns, allowed) } : {}) };
   if (role !== 'location') {
     if (s.marketing) out.marketing = s.marketing;
     if (s.catering) out.catering = s.catering;
@@ -238,8 +240,14 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const shown = (k: string) => (k === 'marketing' ? tabs.includes('Marketing') : k === 'catering' ? tabs.includes('Catering') : true);
   for (const k of Object.keys(asOf)) if (!shown(k)) delete asOf[k];
 
-  let company: Company | undefined;
+  let company: Company | undefined, league: Boot['league'];
   if (person.role === 'location') {
+    // the Scorecard ranks every store, so it needs every store's figures (the same data an owner login gets)
+    const all = await buildBoot(s, { ...person, role: 'client', locations: [] }, ws);
+    if (all) {
+      const { marketing: _m, loyalty, ...sec } = all.boot.sections;   // the ranking never needs Marketing or the loyalty campaigns
+      league = { locations: all.boot.locations, integrations: all.boot.integrations, locData: all.boot.locData, sections: { ...sec, ...(loyalty ? { loyalty: { ...loyalty, campaigns: [], locCampaigns: undefined } } : {}) } };
+    }
     company = companyTotals(visible, sections);
     // the Location tab's company comparison: the overall Toast sheet, kept apart from "All Locations" (the person's own total) used by the other tabs
     const whole = buildLocData(week, { allowed: visible, mapping }).locData;
@@ -250,7 +258,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   }
   const boot: Boot = {
     user, tabs, locations: allowed, channels: channelsFor(mapping, hasUnmapped), locData, integrations,
-    sections: filtered, company, week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(person.role === 'location' ? {} : { mapping }),
+    sections: filtered, company, ...(league ? { league } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(person.role === 'location' ? {} : { mapping }),
   };
   return { boot, ...base, unmapped: unmappedOptions };
 }

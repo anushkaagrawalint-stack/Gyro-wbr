@@ -3,7 +3,7 @@
 // Ported verbatim from reference/index.html (the source of truth for every number and layout).
 // DOM-string rendering, so the types are loose; the public entry is mount() in ./main.ts and the data contract is Boot in src/lib/data/boot.ts.
 import { DASH, div, noEm, note, tpTable, vp } from './tpd';
-import { Chart, DATA, DONUT_COLS, LOCATIONS, css, grid, pill, usdTip } from './core';
+import { Chart, DATA, DONUT_COLS, LOCATIONS, css, grid, pill, usdTip, varPct } from './core';
 import { donutLabels } from './revenue';
 
 /* =========================================================================
@@ -88,11 +88,11 @@ export function renderLoyalty(){
   lySales.data.datasets[0].data = LOCATIONS.map(l => LC[l]?.sales ?? null); lySales.update();
   const wkSales = DATA.weekly?.actual || {}, wkTotal = LOCATIONS.reduce((t, l) => t + (wkSales[l] || 0), 0);   // the week's total (Toast) sales: the loyalty share is out of this
   const t1 = (d,isTot,loc) => { const v = isTot ? salesVarTot : d.salesVar;
-    return [usd2(d.sales), pf1(div(d.sales, isTot ? wkTotal : wkSales[loc])*100), pill(v), nfmt(d.activeUsers), nfmt(d.activeMembers), pf1(div(d.activeMembers,d.activeUsers)*100), pf1(div(d.activeMembers,d.totalMembers)*100)]; };
+    return [usd2(d.sales), d.salesLY ? usd2(d.salesLY) : DASH, d.salesLY ? pill(varPct(d.sales, d.salesLY)) : DASH, usd2(isTot ? wkTotal : wkSales[loc]), pf1(div(d.sales, isTot ? wkTotal : wkSales[loc])*100), pill(v), nfmt(d.activeUsers), nfmt(d.activeMembers), pf1(div(d.activeMembers,d.activeUsers)*100), pf1(div(d.activeMembers,d.totalMembers)*100), nfmt(d.newMembers)]; };
   const t2 = (d) => [nfmt(d.totalUsers), nfmt(d.totalMembers), vp(pf1(div(d.totalMembers,d.totalUsers)*100), div(d.totalMembers,d.totalUsers)>=.8?'pos':div(d.totalMembers,d.totalUsers)>=.7?'flat':'neg'),
                      nfmt((d.totalUsers||0)-(d.totalMembers||0)), pf1(div(d.totalMembers,tot.totalMembers)*100)];
   document.getElementById('lyTables1').innerHTML =
-    tpTable('Sales & Activity by Location', ['Location','Sales','% of Total Sales','Var % (vs prior week)','Active Users','Active Members','Members % of Active Users','Active Members % of Total Members'],
+    tpTable('Sales & Activity by Location', ['Location','Sales','Sales LY','Var % vs LY','Total Sales','Loyalty Penetration (Sales)','Var % (vs prior week)','Active Users','Active Members','Members % of Active Users','Active Members % of Total Members','New Signups'],
       rows.map(([l,d]) => [l, ...t1(d,false,l)]), ['All Locations', ...t1(tot,true)]) +
     tpTable('Membership by Location', ['Location','Total Users','Total Members','Loyalty % (Members / Users)','Non-Members','Share of All Members'],
       rows.map(([l,d]) => [l, ...t2(d)]), ['All Locations', ...t2(tot)]);

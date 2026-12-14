@@ -194,6 +194,16 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
       };
       loyalty.locations[loc] = d;
     } else warnings.push('Tab "AppFront Location" not found.');
+    // last year's sales: the optional "AppFront Location-LY" tab, same format as "AppFront Location"
+    const lyName = wb.SheetNames.find((n) => /^appfront\s*loc\w*\s*-\s*ly$/i.test(n.trim()));
+    if (lyName) for (const lr of rowsOf(wb.Sheets[lyName]).slice(1)) {
+      const lraw = txt(lr[0]);
+      if (!lraw) continue;
+      const lloc = resolveLocationName(lraw, locations);
+      if (!lloc) { noteUnknown(lraw, `"${lyName.trim()}"`); continue; }
+      const lm = /^\s*\$?([\d,]+(?:\.\d+)?)/.exec(txt(lr[1]));
+      if (lm && loyalty.locations[lloc]) loyalty.locations[lloc].salesLY = +lm[1].replace(/,/g, '');
+    }
     const campRows = (ws: XLSX.WorkSheet) => {
       const list: LoyaltyData['campaigns'] = [];
       for (const r of rowsOf(ws).slice(1)) {

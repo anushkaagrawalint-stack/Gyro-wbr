@@ -96,6 +96,8 @@ export interface ReviewsData {
 export interface LoyaltyLocation {
   sales: number | null;
   salesVar: number | null;
+  /** last year's sales, from the optional "AppFront Location-LY" tab */
+  salesLY?: number | null;
   activeUsers: number;
   activeMembers: number;
   totalUsers: number;

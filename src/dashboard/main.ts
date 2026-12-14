@@ -14,6 +14,7 @@ import { renderScorecard } from './scorecard';
 import { renderFiscal } from './fiscal';
 import { renderLocation } from './location';
 import { applyFormats } from './formats';
+import { initCardInfo } from './cardinfo';
 import { renderLocationViews } from './locviews';
 
 /* ---------- static chrome ---------- */
@@ -46,6 +47,7 @@ document.getElementById('tabs').addEventListener('click', e => {
 render(); renderRevenue(); renderReviews(); renderTpd(); renderLoyalty(); renderMarketing(); renderCatering(); renderLocation(); renderLocationViews(); renderScorecard(); renderFiscal();
 if (TABS[0] !== 'Overview') document.querySelectorAll('main > div[id^="view-"]').forEach(v => v.hidden = v.id !== 'view-' + LIVE_TABS[TABS[0]]);
 applyFormats();
+initCardInfo();   // the "i" button on every KPI card
 
 /* table download: every table's button (class "dl", no data-dl) saves that table as a CSV named after its title */
 document.addEventListener('click', e => {

@@ -10,9 +10,11 @@
    The company row uses the average of the locations' values for each metric, scored the same way.
    Metrics marked live: false have no data source yet; they are listed in "How the Score Works" and are added as their sources are set.
    ========================================================================= */
-import { Chart, DATA, LOCATIONS, css, grid, pct, weekLabels } from './core';
+import { BOOT, Chart, DATA, LOCATIONS, css, grid, pct, weekLabels } from './core';
 import { T_ms, T_p1, kcard, tpTable } from './tpd';
-import { locCalc } from './location';
+import { locCalc, locSel } from './location';
+import { withLeague } from './league';
+import { RW_ORDER, rwRows, rwStats } from './reviews';
 
 const ok = v => v != null && !isNaN(v) && isFinite(v);
 const blend = (a, b, wa, wb) => { const x = ok(a) && wa ? [a, wa] : null, y = ok(b) && wb ? [b, wb] : null; if (x && y) return (x[0] * x[1] + y[0] * y[1]) / (x[1] + y[1]); return x ? x[0] : y ? y[0] : null; };   // two delivery apps, weighted by their orders
@@ -28,18 +30,17 @@ export const SC_METRICS = [
     why: '100% minus the order error rate (Uber Eats and DoorDash, weighted by orders).' },
   { key: 'speed', p: 0, label: 'Service Speed', w: 8, best: 'low', target: 60, tlabel: '60 seconds or less', fmt: v => secs(v), live: true, get: c => { const w = blend(c.ue.wait, c.dd.wait, c.ue.orders, c.dd.orders); return ok(w) ? w * 60 : null; },
     why: 'Average courier wait time (Uber Eats and DoorDash, weighted by orders).' },
-  { key: 'five',  p: 1, label: '5-Star Review %', w: 20, best: 'high', target: 90, tlabel: '90% or more', fmt: v => T_p1(v), live: true, get: c => c.rAll?.n ? c.rAll.s[0] / c.rAll.n * 100 : null,
-    why: '5-star reviews as a share of all reviews of the last 7 days (Google, Yelp, Uber Eats and DoorDash together, so each platform counts by its number of reviews).' },
-  { key: 'vol',   p: 1, label: 'Review Volume', w: 5, best: 'high', target: 5, tlabel: '5 reviews per 100 transactions', fmt: v => v.toFixed(1) + ' per 100', live: true, get: c => { const o = DATA.weekly?.ord?.[c.loc]?.actual; return c.rAll?.n != null && o ? c.rAll.n / o * 100 : null; },
-    why: 'Reviews of the last 7 days per 100 orders of the week (the order count in the Toast weekly tab).' },
+  { key: 'rev',   p: 1, label: 'Review Score', w: 25, best: 'high', target: 282, tlabel: '282 (60 reviews at a 4.7 average)', fmt: v => Math.round(v).toLocaleString('en-US'), live: true,
+    get: c => { const r = rwStats(rwRows('30').cur, RW_ORDER, c.all ? null : c.loc); return r.n == null || r.rating == null ? null : Math.min(r.rating * r.n, 282); },
+    why: 'Average stars times the number of reviews of the last 30 days (Google, Yelp, Uber Eats and DoorDash together), capped at 282. 282 is 60 reviews at a 4.7 average, which earns all the points.' },
   { key: 'ret',   p: 2, label: '30-Day Guest Retention', w: 10, best: 'high', target: 30, tlabel: '30% or more', fmt: v => T_p1(v), live: true, get: c => { const r = c.all ? null : DATA.retention?.[c.loc]; return r && r.active ? r.repeat / r.active * 100 : null; },
     why: 'Repeat buyers as a share of the active members of the same 30 days (the 30 days guest retention tab).' },
   { key: 'pen',   p: 2, label: 'Loyalty Penetration', w: 10, best: 'high', target: 50, tlabel: '50% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : c.ly.loyaltyPct,
     why: 'Loyalty % of the location: loyalty members as a share of its app users (AppFront Location tab).' },
-  { key: 'tx',    p: 3, label: 'Transaction Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const o = DATA.ytd?.ord?.[c.loc]; return o?.actual != null && o?.ly ? (o.actual / o.ly - 1) * 100 : null; },
-    why: 'Year to date orders against the same period last year (the order count in the Toast ytd tab).' },
-  { key: 'sg',    p: 3, label: 'Sales Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const a = DATA.ytd?.actual?.[c.loc], l = DATA.ytd?.ly?.[c.loc]; return a != null && l ? (a / l - 1) * 100 : null; },
-    why: 'Year to date net sales against the same period last year (the Toast ytd tab).' },
+  { key: 'tx',    p: 3, label: 'Transaction Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const o = DATA.weekly?.ord?.[c.loc]; return o?.actual != null && o?.ly ? (o.actual / o.ly - 1) * 100 : null; },
+    why: 'This week\'s orders against the same week last year (the order count in the Toast weekly tabs).' },
+  { key: 'sg',    p: 3, label: 'Sales Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const a = DATA.weekly?.actual?.[c.loc], l = DATA.weekly?.ly?.[c.loc]; return a != null && l ? (a / l - 1) * 100 : null; },
+    why: 'This week\'s net sales against the same week last year (the Toast weekly tabs).' },
   { key: 'prime', p: 4, label: 'Prime Cost', w: 10, best: 'low', target: 52, tlabel: '52% or less', fmt: v => T_p1(v), live: false, get: () => null },
 ];
 const LIVE = SC_METRICS.filter(m => m.live);
@@ -47,8 +48,8 @@ const LIVE = SC_METRICS.filter(m => m.live);
 // the share of the weight a value earns: at or past the target = all of it, otherwise in proportion
 const share = (m, x) => m.best === 'high' ? Math.max(0, Math.min(1, x / m.target)) : (x <= m.target ? 1 : m.target / x);   // a negative value (say falling sales) earns nothing, never negative points
 function scoreOf(v) {
-  const have = LIVE.filter(m => ok(v[m.key])), avail = have.reduce((t, m) => t + m.w, 0);
-  const earned = Object.fromEntries(have.map(m => [m.key, m.w * share(m, v[m.key])]));
+  const have = LIVE.filter(m => ok(v[m.key]) || m.key === 'opus'), avail = have.reduce((t, m) => t + m.w, 0);
+  const earned = Object.fromEntries(have.map(m => [m.key, ok(v[m.key]) ? m.w * share(m, v[m.key]) : 0]));
   return { earned, n: have.length, score: avail ? have.reduce((t, m) => t + earned[m.key], 0) / avail * 100 : null };
 }
 
@@ -58,6 +59,7 @@ export function scoreLocations(locs, calc = locCalc) {
   return rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 }
 // ---- the previous scorecard (weeks before NEW_FROM show this one, exactly as it was) ----
+export const NON_COMP = 'Pearland';   // not a comparable store yet: flagged in the ranking and left out of the comp-store total
 export const NEW_FROM = '2026-11-30';   // the first week scored with the new metrics; earlier weeks keep the previous scorecard
 const avg = (a, b) => ok(a) && ok(b) ? (a + b) / 2 : ok(a) ? a : ok(b) ? b : null;
 export const SC_OLD = [
@@ -97,18 +99,22 @@ export function scoreCompany(rows) {
 }
 
 // every KPI card the other tabs show, copied as they stand now (the copies carry no ids, so the tabs' own cards are never confused with them)
-const KPI_VIEWS = [['Overview', 'overview'], ['Revenue Channels', 'revenue'], ['Reviews & Ratings', 'reviews'], ['3rd Party Delivery', 'tpd'], ['Loyalty', 'loyalty'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
+const KPI_VIEWS = [['Overview', 'overview'], ['Reviews & Ratings', 'reviews'], ['3rd Party Delivery', 'tpd'], ['Loyalty', 'loyalty'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
+const storeOf = () => (BOOT.user?.role === 'client' || BOOT.user?.role === 'location') && locSel !== 'All Locations' ? locSel : null;   // an owner who picked one store in the top bar
 function fillKpis() {
   const box = document.getElementById('scKpiAll');
   if (!box) return;
   box.innerHTML = '';
   const SUB = { 'ly-members': 'Members & Sales', 'ly-channel': 'App vs Web', 'mk-catering': 'Catering Marketing', 'mk-loyalty': 'Loyalty Marketing' };   // the sub tab a group of cards sits in
   let shown = '';
+  const store = storeOf();
   KPI_VIEWS.forEach(([label, id]) => {
-    const secs = [...(document.getElementById('view-' + id)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi'));
+    if (store && (id === 'marketing' || id === 'location')) return;   // not specific to a store
+    const v = document.getElementById('view-' + id), lv = v?.querySelector(':scope > .lv');
+    const secs = [...((store && lv ? lv : v)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi'));   // one store: that store's own cards
     secs.forEach(x => {
       const sub = Object.keys(SUB).find(k => x.closest('#' + k));
-      const name = sub ? `${label} · ${SUB[sub]}` : id === 'tpd' ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}` : label;
+      const name = sub ? `${label} · ${SUB[sub]}` : id === 'tpd' && !(store && lv) ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}` : label;
       if (name !== shown) { const h = document.createElement('div'); h.className = 'eyebrow'; h.style.margin = '18px 0 8px'; h.textContent = name; box.appendChild(h); shown = name; }
       const cp = x.cloneNode(true); cp.removeAttribute('id'); cp.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); box.appendChild(cp);
     });
@@ -119,12 +125,15 @@ let scChart = null;
 export function renderScorecard() {
   const host = document.getElementById('view-scorecard');
   if (!host) return;
-  const wl = weekLabels(DATA.weekly?.meta?.weekStart), old = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : LIVE;
+  const wl = weekLabels(DATA.weekly?.meta?.weekStart), old = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = withLeague(() => old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : SC_METRICS, store = storeOf(), mine = store ? rows.find(r => r.loc === store) : null, myRank = mine && mine.score != null ? rows.indexOf(mine) + 1 : null;   // the new scorecard shows every metric, Prime Cost too (empty until its sheet is in)
   const f1 = v => v == null ? '-' : v.toFixed(1);
   const head = ['Rank', 'Location', 'Score (out of 100)', ...MS.map(m => `${m.label} (${m.w} pts)`)];
-  const body = rows.map((r, i) => [r.score == null ? '-' : String(i + 1), r.loc, `<b>${f1(r.score)}</b>`,
-    ...MS.map(m => r.v[m.key] == null ? '-' : `${m.fmt(r.v[m.key])}<br><span class="pc">${f1(r.earned[m.key])} pts</span>`)]);
-  const coRow = old ? null : ['', 'All Locations', `<b>${f1(co.score)}</b>`, ...LIVE.map(m => co.v[m.key] == null ? '-' : `${m.fmt(co.v[m.key])}<br><span class="pc">${f1(co.earned[m.key])} pts</span>`)];
+  const body = rows.map((r, i) => [r.score == null ? '-' : String(i + 1), !old && r.loc === NON_COMP ? r.loc + ' (non-comp)' : r.loc, `<b>${f1(r.score)}</b>`,
+    ...MS.map(m => r.v[m.key] == null ? (!old && m.key === 'opus' ? `${m.fmt(0)}<br><span class="pc">0.0 pts</span>` : '-') : `${m.fmt(r.v[m.key])}<br><span class="pc">${f1(r.earned[m.key])} pts</span>`)]);   // a missing Opus audit shows as 0%
+  const rankRows = store ? body.filter((_, i) => rows[i].loc === store) : body;   // one store: only its own row (its rank is kept), under the company rows
+  const coLine = (c, name) => ['', name, `<b>${f1(c.score)}</b>`, ...SC_METRICS.map(m => c.v[m.key] == null ? (m.key === 'opus' ? `${m.fmt(0)}<br><span class="pc">0.0 pts</span>` : '-') : `${m.fmt(c.v[m.key])}<br><span class="pc">${f1(c.earned[m.key])} pts</span>`)];
+  const coRow = old ? null : coLine(co, 'All Locations');
+  const comp = old ? null : rows.filter(r => r.loc !== NON_COMP), compRow = old || comp.length === rows.length ? null : coLine(scoreCompany(comp), 'Comp Stores (excl. ' + NON_COMP + ')');   // the company without the non-comp store(s), under the all-stores total
   const cellO = t => `<span style="display:block;white-space:normal;min-width:280px;text-align:left">${t}</span>`;
   const weights = old ? tpTable('How the Score Works', ['Metric', 'Weight', 'Better when', 'Why it counts'],
     SC_OLD.map(m => [m.label, `${m.w} pts`, m.best === 'high' ? 'Higher' : 'Lower', cellO(m.why)]),
@@ -132,14 +141,13 @@ export function renderScorecard() {
     SC_METRICS.map(m => [SC_PILLARS[m.p][0], m.label, `${m.w} pts`, m.tlabel, m.best === 'high' ? 'Higher' : 'Lower']),
     ['Total', '', `${SC_METRICS.reduce((t, m) => t + m.w, 0)} pts`, '', '']);
   const top = ranked[0], low = ranked[ranked.length - 1];
-  host.innerHTML = `<div class="filters" style="justify-content:space-between"><div><span class="eyebrow" style="margin:0">Scorecard</span><div class="muted-line" style="margin:2px 0 0">Week ${wl.no} (${wl.range}) · ${old ? '7-day performance' : 'Only Profitability is not scored yet'}</div></div></div>
+  host.innerHTML = `<div class="filters" style="justify-content:space-between"><div><span class="eyebrow" style="margin:0">Scorecard${store ? ' · ' + store : ''}</span><div class="muted-line" style="margin:2px 0 0">Week ${wl.no} (${wl.range}) · ${old ? '7-day performance' : 'Only Profitability is not scored yet'}</div></div></div>
     <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-      ${kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? `<span>Score ${f1(top.score)} out of 100</span>` : '<span>-</span>')}
-      ${kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? `<span>Score ${f1(low.score)} out of 100</span>` : '<span>-</span>')}
+      ${store ? kcard(store + ' Score', f1(mine?.score), `<span>out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}</span>`) + kcard('Rank', myRank ? '#' + myRank : '-', `<span>of ${ranked.length} location${ranked.length === 1 ? '' : 's'}</span>`) : kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? `<span>Score ${f1(top.score)} out of 100</span>` : '<span>-</span>') + kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? `<span>Score ${f1(low.score)} out of 100</span>` : '<span>-</span>')}
       ${old ? kcard('Average Score', f1(ranked.length ? ranked.reduce((t, x) => t + x.score, 0) / ranked.length : null), `<span>${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked</span>`) : kcard('Company Score', f1(co.score), `<span>${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked</span>`)}
     </section>
-    <section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>
-    ${tpTable('Location Ranking', head, body, coRow)}
+    ${store ? "" : `<section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>`}
+    ${compRow ? tpTable(store ? store + ' Ranking' : 'Location Ranking', head, rankRows, coRow).replace('</tbody>', () => `<tr class="tot">${compRow.map(c => `<td>${c}</td>`).join('')}</tr></tbody>`) : tpTable(store ? store + ' Ranking' : 'Location Ranking', head, rankRows, coRow)}
     ${weights}
     ${old ? '' : '<div id="scKpiAll"></div>'}`;
   fillKpis();
@@ -153,11 +161,13 @@ export function renderScorecard() {
     hd.addEventListener('click', e => { if (!e.target.closest('.dl')) toggle(); });
     hd.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.dl')) { e.preventDefault(); toggle(); } });
   }
-  if (scChart) scChart.destroy();
+  if (scChart) { scChart.destroy(); scChart = null; }
+  if (document.getElementById("scBar"))
   scChart = new Chart(document.getElementById('scBar'), { type: 'bar',
-    data: { labels: ranked.map(r => r.loc), datasets: [{ label: 'Score', data: ranked.map(r => +r.score.toFixed(1)), backgroundColor: '#9f7cef', borderRadius: 4 }] },
+    data: { labels: ranked.map(r => r.loc), datasets: [{ label: 'Score', data: ranked.map(r => +r.score.toFixed(1)), backgroundColor: ranked.map(r => store && r.loc !== store ? '#d1d5db' : '#9f7cef'), borderRadius: 4 }] },
     options: { indexAxis: 'y', animation: false, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Score: ${c.parsed.x.toFixed(1)}` } } },
       scales: { x: { min: 0, max: 100, grid: grid(), ticks: { color: css('--muted') } }, y: { grid: grid(), ticks: { color: css('--muted') } } } } });
 }
+document.addEventListener('storechange', () => renderScorecard());   // an owner picked another store in the top bar
 // the chart is drawn while its tab is hidden (zero size): redraw it at its real size when the tab opens
 document.addEventListener('click', e => { if (e.target.closest?.('.tab[data-view="scorecard"]')) setTimeout(() => { fillKpis(); if (scChart) { scChart.resize(); scChart.update('none'); } }, 0); });
