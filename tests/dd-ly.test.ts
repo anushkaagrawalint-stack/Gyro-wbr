@@ -14,3 +14,14 @@ describe('DD Sales LY tab', () => {
     expect(dd.Pearland.salesLY).toBe(25);
   });
 });
+describe('DD Sales LY store names', () => {
+  it('skips "Drive" stores and reads Waterview Town Center Dr as Fondren', () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['Order ID', 'Store name', 'Is cancelled', 'Subtotal'],
+      ['1', 'Gyro Republic (Waterview Town Center Dr)', 'FALSE', 30], ['2', 'Drive Gyro Republic (Pearland)', 'FALSE', 500], ['3', 'Gyro Republic (Pearland)', 'FALSE', 20]]), 'DD Sales LY');
+    const dd = parseWorkbook(wb, locs).tpd!.dd;
+    expect(dd.Fondren.salesLY).toBe(30);
+    expect(dd.Pearland.salesLY).toBe(20);
+  });
+});

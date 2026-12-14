@@ -174,21 +174,24 @@ function doorDash(wb: XLSX.WorkBook, cx: TpdContext): Acc | null {
   }
 
   // last year's sales, from the optional "DD Sales LY" tab: either the DD Sales layout (gross sales per store) or DoorDash's order export (one row per order: Store name, Is cancelled, Subtotal)
-  const lyWs = findSheet(wb, 'DD Sales LY');
+  const lyName = wb.SheetNames.find((n) => /^dd(sales)?ly$/.test(n.toLowerCase().replace(/[^a-z]/g, '')));   // "DD Sales LY", however the spaces and dashes are typed
+  const lyWs = lyName ? wb.Sheets[lyName] : null;
   const lyT = lyWs ? table(lyWs, 'Store name') : null;
   if (lyWs && !lyT) cx.warnings.push('Tab "DD Sales LY" has no "Store name" column: its last year sales are not updated.');
+  // in this tab "Drive ..." stores are not counted, and "Waterview Town Center Dr" is Fondren
+  const lyLoc = (raw: string): string | null => /^drive\b/i.test(raw) ? null : locOf(/waterview town center dr/i.test(raw) ? 'Fondren' : raw, 'DD Sales LY', cx);
   if (lyT) {
     const cStore = lyT.col('store name'), cGross = lyT.col('gross sales'), cOrd = lyT.col('total orders/deliveries (including cancelled)'), cCan = lyT.col('total cancelled orders/deliveries'), cSub = lyT.col('subtotal'), cIsCan = lyT.col('is cancelled');
     if (cGross >= 0 && cOrd >= 0 && cCan >= 0) {
       for (const r of lyT.rows) {
-        const loc = locOf(txt(r[cStore]), 'DD Sales LY', cx);
+        const loc = lyLoc(txt(r[cStore]));
         if (!loc) continue;
         const o = slot(acc, loc), n = num(r[cOrd]), cancelled = num(r[cCan]);
         if (!(n > 0 && cancelled >= n)) add(o, 'salesLY', num(r[cGross]));
       }
     } else if (cSub >= 0) {
       for (const r of lyT.rows) {
-        const loc = locOf(txt(r[cStore]), 'DD Sales LY', cx);
+        const loc = lyLoc(txt(r[cStore]));
         if (!loc) continue;
         if (cIsCan >= 0 && ['true', 'yes', 'y', '1'].includes(txt(r[cIsCan]).toLowerCase())) continue;   // cancelled orders are not sales
         add(slot(acc, loc), 'salesLY', num(r[cSub]));
