@@ -29,6 +29,8 @@ export interface Boot {
     audit?: Record<string, number>;
     retention?: Record<string, { repeat: number; active: number }>;
     catering?: unknown;
+    /** Scorecard inputs per location (retention, loyalty signup, transaction penetration), in percent. */
+    scoreInputs?: Record<string, { retention?: number; signup?: number; penetration?: number }>;
     /** Discounts per location (and "All Locations"), already put on the admin's mapping: [channel, line, discount name, amount, count]. */
     discounts?: Record<string, [string, string, string, number, number][]>;
   };
@@ -169,6 +171,7 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
     }
   }
   if (s.discounts) out.discounts = pick(s.discounts, role === 'location' ? allowed : [...allowed, 'All Locations']);
+  if (s.scoreInputs) out.scoreInputs = pick(s.scoreInputs, allowed);
   if (s.audit) out.audit = pick(s.audit, allowed);
   if (s.retention) out.retention = pick(s.retention, allowed);
   if (s.ueAds) out.ueAds = role === 'location' ? s.ueAds.filter((a) => a.location.split(', ').some((l) => ok.has(l))) : s.ueAds;
@@ -225,7 +228,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const asOf: Record<string, string> = {};
   // 3rd Party Delivery and Catering are not read from the workbook yet: they come from the copy that was embedded in the reference dashboard
   const embedded = await s.get<{ weekStart: string; tpd?: unknown; catering?: unknown }>('config/embedded.json');
-  for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'discounts', 'catering'] as const) {
+  for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'discounts', 'scoreInputs', 'catering'] as const) {
     let f: { data: unknown; from: string } | null = await sectionFor(s, week, k);
     if (!f && (k === 'tpd' || k === 'catering') && embedded?.[k] != null) f = { data: embedded[k], from: embedded.weekStart };
     if (!f) continue;

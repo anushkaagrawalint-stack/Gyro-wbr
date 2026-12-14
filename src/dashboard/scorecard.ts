@@ -3,7 +3,7 @@
 /* =========================================================================
    SCORECARD: a composite score out of 100 for each location (and the company), for the reported week.
    Five pillars of the GR Flywheel, each metric with a weight (points out of 100) and a target:
-     Operational Excellence 35 | Guest Experience 25 | Retention & Loyalty 20 | Growth 10 | Profitability 10
+     Operational Excellence 35 | Guest Experience 15 | Retention & Loyalty 40 | Growth 5 | Profitability 5
    A metric earns its weight in proportion to how close the value is to the target (capped at the full weight):
    higher-is-better = value / target, lower-is-better = target / value. Score = points earned / points available, out of 100.
    A metric with no figure for a location is left out for that location and the score is scaled over the rest.
@@ -18,35 +18,37 @@ import { RW_ORDER, rwRows, rwStats } from './reviews';
 
 const ok = v => v != null && !isNaN(v) && isFinite(v);
 const blend = (a, b, wa, wb) => { const x = ok(a) && wa ? [a, wa] : null, y = ok(b) && wb ? [b, wb] : null; if (x && y) return (x[0] * x[1] + y[0] * y[1]) / (x[1] + y[1]); return x ? x[0] : y ? y[0] : null; };   // two delivery apps, weighted by their orders
-const secs = v => v == null ? '-' : Math.round(v) + ' sec';
+const secs = v => { if (v == null) return '-'; const t = Math.round(v), m = Math.floor(t / 60); return m ? `${m} min ${t % 60} sec` : `${t} sec`; };
 
-export const SC_PILLARS = [['Operational Excellence', 35], ['Guest Experience', 25], ['Retention & Loyalty', 20], ['Growth', 10], ['Profitability', 10]];
+export const SC_PILLARS = [['Operational Excellence', 35], ['Guest Experience', 15], ['Retention & Loyalty', 40], ['Growth', 5], ['Profitability', 5]];
 
 // pillar index, metric, weight, better direction, target, how the value reads, where it comes from (live: false = no source yet)
 export const SC_METRICS = [
   { key: 'opus',  p: 0, label: 'Opus Audit Score', w: 15, best: 'high', target: 95, tlabel: '95% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.audit?.[c.loc] ?? null,
     why: 'The latest Opus audit of the location (the Audit tab).' },
-  { key: 'acc',   p: 0, label: 'Order Accuracy', w: 12, best: 'high', target: 99, tlabel: '99% or more', fmt: v => T_p1(v), live: true, get: c => { const e = blend(c.ue.err, c.dd.err, c.ue.orders, c.dd.orders); return ok(e) ? 100 - e : null; },
+  { key: 'acc',   p: 0, label: 'Order Accuracy', w: 10, best: 'high', target: 99, tlabel: '99% or more', fmt: v => T_p1(v), live: true, get: c => { const e = blend(c.ue.err, c.dd.err, c.ue.orders, c.dd.orders); return ok(e) ? 100 - e : null; },
     why: '100% minus the order error rate (Uber Eats and DoorDash, weighted by orders).' },
-  { key: 'speed', p: 0, label: 'Service Speed', w: 8, best: 'low', target: 60, tlabel: '60 seconds or less', fmt: v => secs(v), live: true, get: c => { const w = blend(c.ue.wait, c.dd.wait, c.ue.orders, c.dd.orders); return ok(w) ? w * 60 : null; },
-    why: 'Average courier wait time (Uber Eats and DoorDash, weighted by orders).' },
-  { key: 'rev',   p: 1, label: 'Review Score', w: 25, best: 'high', target: 282, tlabel: '282 (60 reviews at a 4.7 average)', fmt: v => Math.round(v).toLocaleString('en-US'), live: true,
+  { key: 'speed', p: 0, label: 'Service Speed', w: 10, best: 'low', target: 144, zero: 204, tlabel: 'The median of the stores or less; 0 points at 3 min 24 sec or more', fmt: v => secs(v), live: true, get: c => { const w = blend(c.ue.avoid, c.dd.avoid, c.ue.orders, c.dd.orders); return ok(w) ? w * 60 : null; },
+    why: 'Average avoidable wait time: the courier wait caused by the kitchen being late (Uber Eats and DoorDash, weighted by orders). The median avoidable wait of the stores earns all the points, 3 min 24 sec or more earns none, and in between the points fall evenly.' },
+  { key: 'rev',   p: 1, label: 'Review Score', w: 15, best: 'high', target: 282, tlabel: '282 (60 reviews at a 4.7 average)', fmt: v => Math.round(v).toLocaleString('en-US'), live: true,
     get: c => { const r = rwStats(rwRows('30').cur, RW_ORDER, c.all ? null : c.loc); return r.n == null || r.rating == null ? null : Math.min(r.rating * r.n, 282); },
     why: 'Average stars times the number of reviews of the last 30 days (Google, Yelp, Uber Eats and DoorDash together), capped at 282. 282 is 60 reviews at a 4.7 average, which earns all the points.' },
-  { key: 'ret',   p: 2, label: '30-Day Guest Retention', w: 10, best: 'high', target: 30, tlabel: '30% or more', fmt: v => T_p1(v), live: true, get: c => { const r = c.all ? null : DATA.retention?.[c.loc]; return r && r.active ? r.repeat / r.active * 100 : null; },
-    why: 'Repeat buyers as a share of the active members of the same 30 days (the 30 days guest retention tab).' },
-  { key: 'pen',   p: 2, label: 'Loyalty Penetration', w: 10, best: 'high', target: 50, tlabel: '50% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : c.ly.loyaltyPct,
-    why: 'Loyalty % of the location: loyalty members as a share of its app users (AppFront Location tab).' },
+  { key: 'ret',   p: 2, label: '30-Day Guest Retention', w: 15, best: 'high', target: 20, tlabel: '20% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.retention ?? null,
+    why: 'The 30-day second-visit retention rate of the location (the Scorecard tab).' },
+  { key: 'sign',  p: 2, label: 'Loyalty Signup Rate', w: 15, best: 'high', target: 10, tlabel: '10% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.signup ?? null,
+    why: 'Share of the location\'s orders that come with a new loyalty signup (the Scorecard tab).' },
+  { key: 'pen',   p: 2, label: 'Loyalty Penetration', w: 10, best: 'high', target: 25, tlabel: '25% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.penetration ?? null,
+    why: 'Transaction penetration: loyalty (identified) transactions as a share of all transactions of the location (the Scorecard tab).' },
   { key: 'tx',    p: 3, label: 'Transaction Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const o = DATA.weekly?.ord?.[c.loc]; return o?.actual != null && o?.ly ? (o.actual / o.ly - 1) * 100 : null; },
     why: 'This week\'s orders against the same week last year (the order count in the Toast weekly tabs).' },
-  { key: 'sg',    p: 3, label: 'Sales Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const a = DATA.weekly?.actual?.[c.loc], l = DATA.weekly?.ly?.[c.loc]; return a != null && l ? (a / l - 1) * 100 : null; },
-    why: 'This week\'s net sales against the same week last year (the Toast weekly tabs).' },
-  { key: 'prime', p: 4, label: 'Prime Cost', w: 10, best: 'low', target: 52, tlabel: '52% or less', fmt: v => T_p1(v), live: false, get: () => null },
+  { key: 'prime', p: 4, label: 'Prime Cost', w: 5, best: 'low', target: 52, tlabel: '52% or less', fmt: v => T_p1(v), live: false, get: () => null },
 ];
 const LIVE = SC_METRICS.filter(m => m.live);
 
 // the share of the weight a value earns: at or past the target = all of it, otherwise in proportion
-const share = (m, x) => m.best === 'high' ? Math.max(0, Math.min(1, x / m.target)) : (x <= m.target ? 1 : m.target / x);   // a negative value (say falling sales) earns nothing, never negative points
+let speedMed = null;   // the median avoidable wait of the stores this week: the Service Speed value that earns all the points
+const speedTarget = () => Math.min(speedMed ?? 144, 204);
+const share = (m, x) => m.zero != null ? (x <= speedTarget() ? 1 : x >= m.zero ? 0 : (m.zero - x) / (m.zero - speedTarget())) : m.best === 'high' ? Math.max(0, Math.min(1, x / m.target)) : (x <= m.target ? 1 : m.target / x);   // a negative value (say falling sales) earns nothing, never negative points
 function scoreOf(v) {
   const have = LIVE.filter(m => ok(v[m.key]) || m.key === 'opus'), avail = have.reduce((t, m) => t + m.w, 0);
   const earned = Object.fromEntries(have.map(m => [m.key, ok(v[m.key]) ? m.w * share(m, v[m.key]) : 0]));
@@ -55,6 +57,8 @@ function scoreOf(v) {
 
 export function scoreLocations(locs, calc = locCalc) {
   const rows = locs.map(l => { const c = calc(l); return { loc: l, v: Object.fromEntries(LIVE.map(m => { const x = m.get(c); return [m.key, ok(x) ? x : null]; })) }; });
+  const xs = rows.map(r => r.v.speed).filter(ok).sort((a, b) => a - b);   // the median of the stores' avoidable wait
+  speedMed = xs.length ? (xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2) : null;
   rows.forEach(r => Object.assign(r, scoreOf(r.v)));
   return rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 }

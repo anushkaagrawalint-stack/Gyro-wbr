@@ -84,7 +84,7 @@ export function renderRevenue(){
   const tot = k => r[k] ? CHANNELS.reduce((s,c)=>s+net(k,c),0) : null;
   const sumCh = f => k => r[k] ? CHANNELS.reduce((s,c)=>s+(f(k,c)||0),0) : null;
   const dscAll = sumCh(dsc), rfdAll = sumCh(rfd);
-  const extraRows = (dd, rr, tt) => `<tr class="sub" data-inv="1"><td>Discounts</td>${cells({ a:dd('actual'), l:dd('ly'), b:null, w:dd('lw') }, true)}</tr><tr class="sub"><td>Refunds</td>${cells({ a:rr('actual'), l:rr('ly'), b:null, w:rr('lw') })}</tr><tr class="tot"><td>Total</td>${cells(tt)}</tr>`;
+  const extraRows = (dd, rr, tt) => `<tr class="sub" data-inv="1"><td>Discounts</td>${cells({ a:dd('actual'), l:dd('ly'), b:null, w:dd('lw') }, true)}</tr><tr class="sub" data-inv="1"><td>Refunds</td>${cells({ a:rr('actual'), l:rr('ly'), b:null, w:rr('lw') }, true)}</tr><tr class="tot"><td>Total</td>${cells(tt)}</tr>`;
   const lineVals = (c, line) => ({ a:get('actual',line), l:get('ly',line), b:get('bud',line), w:get('lw',line) });
   const chVals = c => ({ a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) });
   const dlr = (a,b) => (a==null||b==null) ? '-' : money(a-b);
@@ -97,7 +97,7 @@ export function renderRevenue(){
     if (!k) { k = document.createElement('section'); k.id = 'revKpis'; k.className = 'kpis'; k.style.gridTemplateColumns = 'repeat(auto-fit,minmax(240px,1fr))';
       document.querySelector('#view-revenue > .filters').after(k); }
     const card = (t, v, d) => `<div class="card kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-    k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW<br>Var%: ${pill(varPct(ta, tl))} vs LY`) +
+    k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW`) +
       card('Growth vs Last Year', money(tl), `Var%: ${pill(varPct(ta, tl))}<br>Var $:${ta == null || tl == null ? '-' : money(ta - tl)}`);
   } else document.getElementById('revKpis')?.remove();   // back to All Locations: no store cards
   document.getElementById('revBarTitle').textContent = `Revenue by Channel - ${P.label} vs LY & Budget`;

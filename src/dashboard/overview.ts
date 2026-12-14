@@ -49,10 +49,10 @@ export function render(){
 
   const row = (loc) => {
     const a=A?.[loc], l=L?.[loc], b=B?.[loc], w=W?.[loc];
-    return `<tr><td>${loc}</td><td>${money(a)}</td><td>${money(w)}</td><td>${pill(varPct(a,w))}</td><td>${money(l)}</td><td>${money(b)}</td><td>${pill(varPct(a,l))}</td><td>${pill(varPct(a,b))}</td></tr>`;
+    return `<tr><td>${loc}</td><td>${money(a)}</td><td>${money(w)}</td><td>${pill(varPct(a,w))}</td><td>${money(l)}</td><td>${pill(varPct(a,l))}</td><td>${money(b)}</td><td>${pill(varPct(a,b))}</td></tr>`;
   };
   document.getElementById('tbody').innerHTML = LOCATIONS.map(row).join('') +
-    `<tr class="tot"><td>Totals</td><td>${money(tA)}</td><td>${money(tW)}</td><td>${pill(varPct(tA,tW))}</td><td>${money(tL)}</td><td>${money(tB)}</td><td>${pill(varPct(tA,tL))}</td><td>${pill(varPct(tA,tB))}</td></tr>`;
+    `<tr class="tot"><td>Totals</td><td>${money(tA)}</td><td>${money(tW)}</td><td>${pill(varPct(tA,tW))}</td><td>${money(tL)}</td><td>${pill(varPct(tA,tL))}</td><td>${money(tB)}</td><td>${pill(varPct(tA,tB))}</td></tr>`;
 
   salesChart.data.datasets[0].data = LOCATIONS.map(l => A?.[l] ?? null);
   salesChart.data.datasets[1].data = LOCATIONS.map(l => L?.[l] ?? null);

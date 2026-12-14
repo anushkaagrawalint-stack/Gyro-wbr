@@ -20,6 +20,8 @@ export interface ParsedWorkbook {
   audit?: Record<string, number>;
   /** 30-day guest retention per location: repeat buyers and active members (the "30 days guest retention" tab). */
   retention?: Record<string, { repeat: number; active: number }>;
+  /** Scorecard inputs per location (the "Scorecard" tab), in percent. */
+  scoreInputs?: Record<string, { retention?: number; signup?: number; penetration?: number }>;
   /** Discounts per location from the "discount-<location>" tabs ("All Locations" = "discount-overall"): [dining option, discount name, amount, count]. */
   discounts?: Record<string, [string, string, number, number][]>;
   /** Uber Eats and DoorDash weekly aggregates per location (3rd Party Delivery tab). */
@@ -330,6 +332,34 @@ export function parseWorkbook(wb: XLSX.WorkBook, locations: LocationConfig[]): P
       }
       if (Object.keys(found).length) out.retention = found;
     }
+  }
+
+  /* ---------- Scorecard tab: three small tables side by side (Location + Retention rate | Location + Signup rate | Location + Transaction Penetration) ---------- */
+  const scTab = wb.Sheets[wb.SheetNames.find((n) => n.trim().toLowerCase() === 'scorecard') ?? ''];
+  if (scTab) {
+    const all = rowsOf(scTab), head = (all[0] ?? []).map((c) => txt(c).toLowerCase());
+    const pctOf = (v: Cell): number | null => {
+      if (v == null || v === '') return null;
+      if (typeof v === 'number') return v <= 1 ? Math.round(v * 10000) / 100 : v;   // a cell formatted as % holds the fraction
+      const t = txt(v).replace(/[%,\s]/g, '');
+      return t !== '' && Number.isFinite(+t) ? +t : null;
+    };
+    const found: NonNullable<ParsedWorkbook['scoreInputs']> = {};
+    for (const [field, re] of [['retention', /^retention rate/], ['signup', /^signup rate|^sign-up rate/], ['penetration', /^transaction penetration/]] as const) {
+      const c = head.findIndex((h) => re.test(h));
+      if (c < 0) { warnings.push(`Tab "Scorecard" has no "${field === 'retention' ? 'Retention rate' : field === 'signup' ? 'Signup rate' : 'Transaction Penetration'}" column.`); continue; }
+      let lc = c - 1; while (lc >= 0 && head[lc] !== 'location') lc--;   // the Location column of its own table, to the left
+      if (lc < 0) continue;
+      for (const r of all.slice(1)) {
+        const raw = txt(r[lc]);
+        if (!raw) continue;
+        const loc = resolveLocationName(raw, locations);
+        if (!loc) { noteUnknown(raw, '"Scorecard"'); continue; }
+        const v = pctOf(r[c]);
+        if (v != null) (found[loc] ??= {})[field] = v;
+      }
+    }
+    if (Object.keys(found).length) out.scoreInputs = found;
   }
 
   /* ---------- discounts: "discount-overall" and one "discount-<location>" tab (the tab is spelled "dicount" in the workbook too) ---------- */

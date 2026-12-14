@@ -16,7 +16,7 @@ export function isIsoDate(s: unknown): s is string {
 }
 
 export const sectionsOf = (w: WeekData): string[] =>
-  (['toast', 'reviews', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'discounts', 'tpd', 'catering'] as const).filter((k) => (w as unknown as Record<string, unknown>)[k] != null);
+  (['toast', 'reviews', 'loyalty', 'marketing', 'ueAds', 'audit', 'retention', 'discounts', 'scoreInputs', 'tpd', 'catering'] as const).filter((k) => (w as unknown as Record<string, unknown>)[k] != null);
 
 export async function listWeeks(s: Storage): Promise<WeekIndexEntry[]> {
   const idx = (await s.get<WeekIndexEntry[]>(INDEX)) ?? [];
@@ -73,6 +73,11 @@ export function validateWeek(input: unknown): WeekData {
     if (!isObj(w.retention) || !Object.values(w.retention).every((r) => isObj(r) && isNum(r.repeat) && isNum(r.active))) throw new WeekError('The guest retention numbers are malformed.');
     out.retention = Object.fromEntries(Object.entries(w.retention).map(([k, r]) => [k.slice(0, 200), { repeat: (r as { repeat: number }).repeat, active: (r as { active: number }).active }]));
   }
+  if (w.scoreInputs != null) {
+    const okV = (v: unknown) => v === undefined || isNum(v);
+    if (!isObj(w.scoreInputs) || !Object.values(w.scoreInputs).every((r) => isObj(r) && okV(r.retention) && okV(r.signup) && okV(r.penetration))) throw new WeekError('The scorecard inputs are malformed.');
+    out.scoreInputs = Object.fromEntries(Object.entries(w.scoreInputs).map(([k, r]) => { const o = r as Record<string, number | undefined>; return [k.slice(0, 200), { ...(o.retention != null ? { retention: o.retention } : {}), ...(o.signup != null ? { signup: o.signup } : {}), ...(o.penetration != null ? { penetration: o.penetration } : {}) }]; }));
+  }
   if (w.discounts != null) {
     const ok = (r: unknown) => Array.isArray(r) && r.length === 4 && typeof r[0] === 'string' && typeof r[1] === 'string' && isNum(r[2]) && isNum(r[3]);
     if (!isObj(w.discounts) || !Object.values(w.discounts).every((l) => Array.isArray(l) && l.every(ok))) throw new WeekError('The discounts are malformed.');
@@ -102,7 +107,7 @@ export function addDays(iso: string, n: number): string {
 }
 
 /** Section data for `weekStart`: its own copy, or the latest earlier week that has one. */
-export async function sectionFor<K extends 'reviews' | 'loyalty' | 'marketing' | 'ueAds' | 'audit' | 'retention' | 'discounts' | 'tpd' | 'catering'>(
+export async function sectionFor<K extends 'reviews' | 'loyalty' | 'marketing' | 'ueAds' | 'audit' | 'retention' | 'discounts' | 'scoreInputs' | 'tpd' | 'catering'>(
   s: Storage, week: WeekData, k: K,
 ): Promise<{ data: NonNullable<WeekData[K]>; from: string } | null> {
   if (week[k] != null) return { data: week[k] as NonNullable<WeekData[K]>, from: week.weekStart };
