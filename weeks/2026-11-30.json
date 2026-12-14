@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-30",
- "uploadedAt": "2026-12-14T11:06:40.781Z",
+ "uploadedAt": "2026-12-14T11:25:28.639Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -8788,7 +8788,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(30-6) (4).xlsx",
+ "workbook": "Input-Gyro Republic WBR(30-6) (5).xlsx",
  "reviews": {
   "so7_90": [
    [
@@ -13413,6 +13413,7 @@
     "cancelledSales": 0,
     "orders": 49,
     "sales": 1547.67,
+    "salesLY": 1666.88,
     "opsOrders": 49,
     "delivered": 49,
     "errOrders": 0,
@@ -13473,6 +13474,7 @@
     "cancelledSales": 0,
     "orders": 89,
     "sales": 3090.62,
+    "salesLY": 3900.28,
     "opsOrders": 89,
     "delivered": 89,
     "errOrders": 1,
@@ -13503,6 +13505,7 @@
     "cancelledSales": 0,
     "orders": 55,
     "sales": 1448.85,
+    "salesLY": 2078.4,
     "opsOrders": 55,
     "delivered": 55,
     "errOrders": 1,
@@ -13533,6 +13536,7 @@
     "cancelledSales": 2,
     "orders": 147,
     "sales": 4503.73,
+    "salesLY": 2671.89,
     "opsOrders": 149,
     "delivered": 147,
     "errOrders": 2,
@@ -13563,6 +13567,7 @@
     "cancelledSales": 0,
     "orders": 73,
     "sales": 2654.73,
+    "salesLY": 1387.53,
     "opsOrders": 73,
     "delivered": 73,
     "errOrders": 2,
@@ -13593,6 +13598,7 @@
     "cancelledSales": 0,
     "orders": 43,
     "sales": 1417.68,
+    "salesLY": 399.11,
     "opsOrders": 45,
     "delivered": 43,
     "errOrders": 0,
