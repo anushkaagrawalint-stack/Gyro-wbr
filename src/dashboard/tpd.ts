@@ -96,12 +96,12 @@ const lyCols = tb => {   // moves the sheet's "Sales LY" column to the right of 
     return mv(r, [isNaN(ly) ? '' : money(ly), isNaN(ly) || !ly || isNaN(cur) ? '' : String((cur - ly) / ly * 100)]);
   }) };
 };
-const opsAcc = tb => {   // adds an "Accuracy" column (100% - order error rate) right of Order Error Rate; "Menu Conversion Rate" is shown as "Conversion Rate"
-  const e = tb.head.findIndex(h => /^order error rate/i.test(h));
+const opsAcc = tb => {   // adds an "Accuracy" column (100% - order error rate) right of Avoidable Wait Time; "Menu Conversion Rate" is shown as "Conversion Rate"
+  const e = tb.head.findIndex(h => /^avoidable wait time/i.test(h)), er = tb.head.findIndex(h => /^order error rate/i.test(h));
   const head = tb.head.map(h => /^menu conversion rate$/i.test(h) ? 'Conversion Rate' : h);
-  if (e < 0) return { ...tb, head };
+  if (e < 0 || er < 0) return { ...tb, head };
   const ins = (a, v) => [...a.slice(0, e + 1), v, ...a.slice(e + 1)];
-  return { ...tb, head: ins(head, 'Accuracy'), rows: tb.rows.map(r => { const x = parseFloat(String(r[e]).replace(/[^0-9.\-]/g, '')); return ins(r, isNaN(x) ? DASH : T_p1(100 - x)); }) };
+  return { ...tb, head: ins(head, 'Accuracy'), rows: tb.rows.map(r => { const x = parseFloat(String(r[er]).replace(/[^0-9.\-]/g, '')); return ins(r, isNaN(x) ? DASH : T_p1(100 - x)); }) };
 };
 // the headline figures of a platform for one week's 3rd Party Delivery data T (this week's, or the week before's) and that week's Uber Eats ads
 const shvOf = (tb, re) => { const i = tb ? tb.head.findIndex(h => re.test(h)) : -1, r = tb?.rows.find(x => x[0] === 'All Stores'), v = i >= 0 && r ? parseFloat(String(r[i]).replace(/[$,%\s]/g, '')) : NaN; return isNaN(v) ? null : v; };
@@ -125,6 +125,8 @@ const vsLW = (kind, c, p) => {
   if (kind === 'r') return `<span>Var%: ${vp} vs LW</span>`;
   return `<span>Var: ${sgn(c - p, v => v.toFixed(2) + '×')}<br>Var%: ${vp} vs LW</span>`;
 };
+// "vs LY" text of the Total Sales card: the change from last year's sales
+const vsLY = (c, ly) => !okN(c) || !okN(ly) || !ly ? '<span>Var $: -<br>Var%: - vs LY</span>' : `<span>Var $: ${sgn(c - ly, v => money(v))}<br>Var%: ${pill(varPct(c, ly))} vs LY</span>`;
 export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
@@ -151,7 +153,7 @@ export function renderTpd(){
     const shv = (tb, re) => { const i = tb ? tb.head.findIndex(h => re.test(h)) : -1, r = tb?.rows.find(x => x[0] === 'All Stores'), v = i >= 0 && r ? parseFloat(String(r[i]).replace(/[$,%\s]/g, '')) : NaN; return isNaN(v) ? null : v; };
     const cSales = shv(SHEET?.uePerf, /^total sales/i) ?? tot.sales, cPay = shv(SHEET?.uePerf, /^net payout/i) ?? tot.payout, cOrd = shv(SHEET?.uePerf, /^order volume/i) ?? tot.orders, cErr = shv(SHEET?.ueOps, /^order error rate/i) ?? err(tot);
     const fc = ueFigs(DATA.tpd, DATA.ueAds), fp = DATA.prev?.tpd ? ueFigs(DATA.prev.tpd, DATA.prev.ueAds) : {};   // fp: the week before, when it is in the dashboard
-    kp = kcard('Total Sales', T_m0(cSales), vsLW('m', cSales, fp.sales)) + kcard('Number of Orders', T_n(cOrd), vsLW('n', cOrd, fp.ord)) +
+    kp = kcard('Total Sales', T_m0(cSales), vsLW('m', cSales, fp.sales) + '<br>' + vsLY(cSales, shv(SHEET?.uePerf, /^sales ly$/i))) + kcard('Number of Orders', T_n(cOrd), vsLW('n', cOrd, fp.ord)) +
          kcard('Total Net Payout', T_m0(cPay), vsLW('m', cPay, fp.pay)) + kcard('Overall Error Rate', T_p1(cErr), vsLW('r', cErr, fp.err)) +
          kcard('ROAS', T_x2(fc.roas), vsLW('x', fc.roas, fp.roas));   // Uber Eats ads: ad sales / ad spend over every campaign
     // when the week has the "UBER EATS-DOOR DASH" tab, its tables are shown as they are; the Avg Rating column comes from the Uber Eats ratings of Reviews & Ratings (7 Days)
@@ -161,7 +163,7 @@ export function renderTpd(){
       ['Location','Total Sales','Net Payout','% of Net Payout','Order Volume','AOV','Avg Rating - Weekly','Top Complaint'],
       L.map(([l,d,raw]) => [trophy('ue',l), T_m0(d.sales), T_m0(d.payout), T_p1(div(d.payout,d.sales)*100), T_n(d.orders), T_m0(div(d.sales,d.orders)), T_rp(div(d.ratSum,d.ratN)), note(noOther(raw.topComplaint))]),
       ['All Stores', T_m0(tot.sales), T_m0(tot.payout), T_p1(div(tot.payout,tot.sales)*100), T_n(tot.orders), T_m0(div(tot.sales,tot.orders)), T_rp(div(tot.ratSum,tot.ratN)), DASH]);
-    const ops = d => [errPill(err(d)), T_p1(100 - err(d)), T_n(d.missing||0), T_n(d.wrong||0), T_ms(div(d.waitSum,d.waitN)), waitPill(div(d.avoidSum,d.avoidN)),
+    const ops = d => [errPill(err(d)), T_n(d.missing||0), T_n(d.wrong||0), T_ms(div(d.waitSum,d.waitN)), waitPill(div(d.avoidSum,d.avoidN)), T_p1(100 - err(d)),
                       T_n(d.avoidOrders||0), T_p1(div(d.avoidCancels||0,d.orders)*100), T_p1(div(d.upSum,d.upN))];
     html += SHEET?.ueOps ? sheetTable('UE Operations by Location', opsAcc(SHEET.ueOps), (r, c, h) => {   // same colour pills as the rest of the table, from the numbers (never the sheet's colours)
       const x = parseFloat(String(c).replace(/[^0-9.]/g, ''));
@@ -169,7 +171,7 @@ export function renderTpd(){
       if (/^avoidable wait time/i.test(h)) { const m = /(\d+)\s*min\s*(\d+)\s*sec/i.exec(c), v = m ? +m[1] + +m[2]/60 : NaN; return isNaN(v) ? c : vp(c, v>=WAIT_BAD?'neg':v>=WAIT_GOOD?'flat':'pos'); }
       return c; }) :
     tpTable('UE Operations by Location',
-      ['Location','Order Error Rate (%)','Accuracy','Missing Items','Wrong Order/Item','Average Courier Wait','Avoidable Wait Time','Orders With Avoidable Wait','Avoidable Cancellation Rate','Uptime (%)'],
+      ['Location','Order Error Rate (%)','Missing Items','Wrong Order/Item','Average Courier Wait','Avoidable Wait Time','Accuracy','Orders With Avoidable Wait','Avoidable Cancellation Rate','Uptime (%)'],
       L.map(([l,d]) => [l, ...ops(d)]), ['All Stores', ...ops(tot)]);
     // Uber Eats ads: one row per campaign (the "UE ADS" tab); only shown when the week has it
     const ads = (DATA.ueAds || []).slice().sort((x,y) => y.sales - x.sales);
@@ -187,7 +189,7 @@ export function renderTpd(){
   } else {
     const err = d => div(d.errOrders, d.opsOrders)*100, pR = d => div(d.pSales,d.pSpend), sR = d => div(d.sSales,d.sSpend);
     const dp = DATA.prev?.tpd ? ddFigs(DATA.prev.tpd) : {};
-    kp = kcard('Total Sales', T_m0(tot.sales), vsLW('m', tot.sales, dp.sales)) + kcard('Number of Orders', T_n(tot.orders), vsLW('n', tot.orders, dp.ord)) +
+    kp = kcard('Total Sales', T_m0(tot.sales), vsLW('m', tot.sales, dp.sales) + '<br>' + vsLY(tot.sales, tot.salesLY)) + kcard('Number of Orders', T_n(tot.orders), vsLW('n', tot.orders, dp.ord)) +
          kcard('Total Net Payout', T_m0(tot.payout), vsLW('m', tot.payout, dp.pay)) + kcard('Overall Error Rate', T_p1(err(tot)), vsLW('r', err(tot), dp.err)) +
          kcard('Promo ROAS', T_x2(pR(tot)), vsLW('x', pR(tot), dp.pRoas)) + kcard('Sponsor ROAS', T_x2(sR(tot)), vsLW('x', sR(tot), dp.sRoas));
     html += tpTable('DD Performance by Location',
@@ -211,10 +213,10 @@ export function renderTpd(){
       return c; }) :
     tpTable('DD Rating Distribution by Location', ['Location','Love (%)','Like (%)','Dislike (%)','Total Reviews'],
       LOCATIONS.map(l => [l, ...rate(soRate(l))]), ['All Stores', ...rate(soRate(null))]);
-    const ops = d => [errPill(err(d)), T_p1(100 - err(d)), T_n(d.errOrders), T_m0(d.errCharges), T_ms(div(d.waitW,d.delivered)), waitPill(div(d.avoidW,d.delivered)),
+    const ops = d => [errPill(err(d)), T_n(d.errOrders), T_m0(d.errCharges), T_ms(div(d.waitW,d.delivered)), waitPill(div(d.avoidW,d.delivered)), T_p1(100 - err(d)),
                       T_n(d.cancels), T_n(d.avoidCancels), T_p1(div(d.avoidCancels||0,d.opsOrders)*100), T_p1(div(d.upSum,d.upN))];
     html += tpTable('DD Operations by Location',
-      ['Location','Order Error Rate (%)','Accuracy','Missing/Incorrect Orders','Error Charges ($)','Avg Dasher Wait Time','Avoidable Wait Time','Cancelled Orders','Avoidable Cancellations','Avoidable Cancellation Rate (%)','Store Uptime (%)'],
+      ['Location','Order Error Rate (%)','Missing/Incorrect Orders','Error Charges ($)','Avg Dasher Wait Time','Avoidable Wait Time','Accuracy','Cancelled Orders','Avoidable Cancellations','Avoidable Cancellation Rate (%)','Store Uptime (%)'],
       L.map(([l,d]) => [l, ...ops(d)]), ['All Stores', ...ops(tot)]);
     const pr = d => [T_m0(d.pSales), T_m0(d.pSpend), T_n(d.pOrders), roasPill(pR(d)),
                      T_n(d.sImpr), T_n(d.sClicks), T_p1(div(d.sClicks,d.sImpr)*100), T_m0(d.sSales), T_m0(d.sSpend), T_n(d.sOrders), roasPill(sR(d)),

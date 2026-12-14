@@ -27,7 +27,7 @@ export const varChart = new Chart(document.getElementById('varChart'), {
 
 /* ---------- render (works for blank and populated DATA) ---------- */
 export function render(){
-  document.getElementById('tbody').closest('table').classList.toggle('lwoff', view.period !== 'weekly');   // the Var vs LW column is for the weekly view only
+  document.getElementById('tbody').closest('table').classList.toggle('lwoff2', view.period !== 'weekly');   // the LW and Var vs LW columns are for the weekly view only
   const P = PERIODS[view.period], d = DATA[view.period] || {};
   const A = d.actual, L = d.ly, B = d.bud, W = d.lw;
   const T = d.totals || {};
@@ -49,10 +49,10 @@ export function render(){
 
   const row = (loc) => {
     const a=A?.[loc], l=L?.[loc], b=B?.[loc], w=W?.[loc];
-    return `<tr><td>${loc}</td><td>${money(a)}</td><td>${pill(varPct(a,w))}</td><td>${money(l)}</td><td>${money(b)}</td><td>${pill(varPct(a,l))}</td><td>${pill(varPct(a,b))}</td></tr>`;
+    return `<tr><td>${loc}</td><td>${money(a)}</td><td>${money(w)}</td><td>${pill(varPct(a,w))}</td><td>${money(l)}</td><td>${money(b)}</td><td>${pill(varPct(a,l))}</td><td>${pill(varPct(a,b))}</td></tr>`;
   };
   document.getElementById('tbody').innerHTML = LOCATIONS.map(row).join('') +
-    `<tr class="tot"><td>Totals</td><td>${money(tA)}</td><td>${pill(varPct(tA,tW))}</td><td>${money(tL)}</td><td>${money(tB)}</td><td>${pill(varPct(tA,tL))}</td><td>${pill(varPct(tA,tB))}</td></tr>`;
+    `<tr class="tot"><td>Totals</td><td>${money(tA)}</td><td>${money(tW)}</td><td>${pill(varPct(tA,tW))}</td><td>${money(tL)}</td><td>${money(tB)}</td><td>${pill(varPct(tA,tL))}</td><td>${pill(varPct(tA,tB))}</td></tr>`;
 
   salesChart.data.datasets[0].data = LOCATIONS.map(l => A?.[l] ?? null);
   salesChart.data.datasets[1].data = LOCATIONS.map(l => L?.[l] ?? null);
@@ -63,7 +63,7 @@ export function render(){
   const hasLw = LOCATIONS.some(l => W?.[l] != null), vs = document.getElementById('varSel');   // Variance chart: vs LY, vs LW (where last week is there) or vs Budget
   const vopts = [['ly','Var % vs LY'], ...(hasLw ? [['lw','Var % vs LW']] : []), ['bud','Var % vs Budget']];
   if (vs.options.length !== vopts.length || vopts.some((o,i) => vs.options[i].value !== o[0])) { const keep = vs.value; vs.innerHTML = vopts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join(''); vs.value = vopts.some(o => o[0] === keep) ? keep : 'ly'; }
-  const base = { ly:L, lw:W, bud:B }[vs.value] || L, vlab = vopts.find(o => o[0] === vs.value)?.[1] || 'Var % vs LY';
+  const bases = { ly:L, lw:W, bud:B }, base = vs.value in bases ? bases[vs.value] : L, vlab = vopts.find(o => o[0] === vs.value)?.[1] || 'Var % vs LY';
   document.getElementById('varTitle').textContent = vlab.replace('Var %', 'Variance %');
   varChart.data.datasets[0].label = vlab;
   varChart.data.datasets[0].data   = LOCATIONS.map(l => varPct(A?.[l], base?.[l]));
