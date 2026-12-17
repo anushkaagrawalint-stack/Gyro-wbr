@@ -157,14 +157,16 @@ export function renderTpd(){
       const row = (n, o) => [n, T_m0(o.sales), T_n(o.orders), T_m0(o.orders ? div(o.sales, o.orders) : 0), o.rn ? T_rp(div(o.rs, o.rn)) : 'NA'];   // AOV = sales / orders
       kp = kcard('Total Sales', T_m0(T.sales), '&nbsp;') + kcard('Number of Orders', T_n(T.orders), '&nbsp;') + kcard('AOV', T_m0(div(T.sales, T.orders)), '&nbsp;');
       html = tpTable('ezCater Performance', ['Location', 'Sales', 'Order Volume', 'AOV', 'Rating'], names.map(l => row(l, by[l])), row('All Stores', T));
-      // the EzCater (Ops) tab: one row per delivery. Every location is listed; with no rows in the week they read 0
+      // the EzCater (Ops) tab: one row per delivery with its Issue Count and Issue List. Every location is listed, with or without rows in the week
       const O = EZ.ops;
       if (O) {
-        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), op = {};
-        LOCATIONS.forEach(l => { op[l] = { n: 0, bad: 0, iss: 0 }; });
-        O.rows.forEach(x => { const o = op[x[oS]] ||= { n: 0, bad: 0, iss: 0 }, k = parseFloat(x[oI]) || 0; o.n++; o.iss += k; if (k > 0) o.bad++; });
-        const oRow = (n, o) => [n, T_n(o.n), T_n(o.bad), T_n(o.iss)], oT = Object.values(op).reduce((t, o) => ({ n: t.n + o.n, bad: t.bad + o.bad, iss: t.iss + o.iss }), { n: 0, bad: 0, iss: 0 });
-        html += tpTable('ezCater Operations', ['Location', 'Deliveries', 'Deliveries With Issues', 'Total Issues'], Object.keys(op).map(l => oRow(l, op[l])), oRow('All Stores', oT));
+        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), oL = ox('issue list'), op = {};
+        LOCATIONS.forEach(l => { op[l] = { err: 0, types: [] }; });
+        O.rows.forEach(x => { const o = op[x[oS]] ||= { err: 0, types: [] }, k = parseFloat(x[oI]) || 0, t = String(x[oL] ?? '').trim(); o.err += k; if (t && t !== '--' && !o.types.includes(t)) o.types.push(t); });
+        const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const oRow = (n, o, ord) => { const er = ord ? o.err / ord * 100 : null; return [n, er == null ? 'NA' : T_p1(er), er == null ? 'NA' : T_p1(100 - er), T_n(o.err), o.types.length ? esc(o.types.join('; ')) : '-']; };   // error rate = errors / orders of the location; accuracy = 100% - error rate
+        const oT = Object.values(op).reduce((t, o) => ({ err: t.err + o.err, types: t.types.concat(o.types.filter(x => !t.types.includes(x))) }), { err: 0, types: [] });
+        html += tpTable('ezCater Operations', ['Location', 'Error Rate %', 'Accuracy', 'Orders With Error', 'Error Type'], Object.keys(op).map(l => oRow(l, op[l], by[l]?.orders)), oRow('All Stores', oT, T.orders));
       }
     }
   } else if(tpMode==='ue'){
