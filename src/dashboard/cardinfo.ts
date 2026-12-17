@@ -43,7 +43,7 @@ const RULES = [
   [/^sales per \$1 discount$/, 'How many dollars of sales each dollar of discount brought in. 5.00× means $5 of sales for $1 of discount.', 'Discount given: sales generated divided by discount given.'],
   [/^sent & delivered$/, 'Emails sent, and under it how many of them reached an inbox (delivered).'],
   [/^opened & open rate$/, 'How many delivered emails were opened. The open rate is under it.', 'Delivered emails: opened divided by delivered.'],
-  [/^replied & reply rate$/, 'How many delivered emails got a reply. The reply rate is under it.', 'Delivered emails: replied divided by delivered.'],
+  [/^replied & reply rate$/, 'How many emails got a reply. The reply rate is under it.', 'Opened emails: replied divided by opened.'],
   [/^dials \/ (week|period)$/, 'How many outbound calls the catering team made.'],
   [/^% calls connected$/, 'The share of calls where a person picked up. The number of connected calls is under it.', 'All calls made (dials): connected calls divided by dials.'],
   [/^% meaningful conversations$/, 'The share of connected calls that lasted longer than 90 seconds, a real conversation. The number of such calls is under it.', 'Connected calls: calls over 90 seconds divided by connected calls.'],

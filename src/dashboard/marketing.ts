@@ -35,7 +35,7 @@ export function renderMarketing(){
   document.getElementById('mkKpis').innerHTML =
     kcard('Sent & Delivered', n(tot.sent), `<span>Delivered: ${n(tot.delivered)}</span>`) +
     kcard('Opened & Open Rate', n(tot.opened), `<span>Open rate: ${rt(tot.opened, tot.delivered)}</span>`) +
-    kcard('Replied & Reply Rate', n(tot.replied), `<span>Reply rate: ${rt(tot.replied, tot.delivered)}</span>`);
+    kcard('Replied & Reply Rate', n(tot.replied), `<span>Reply rate: ${rt(tot.replied, tot.opened)}</span>`);   // reply rate = replied / opened
   const cells = r => `<td>${n(r.sent)}</td><td>${n(r.delivered)}</td><td>${n(r.bounced)}</td><td>${n(r.spamBlocked)}</td><td>${n(r.unsubscribed)}</td><td>${op(r)}</td><td>${n(r.replied)}</td>`;
   const card = (title, id) => `<section class="card panel"><div class="panel-h"><h3>${title}</h3></div><div class="chartbox"><canvas id="${id}"></canvas></div></section>`;
   const chartRow = has ? `<div class="ov-two">${card(`Sent, Delivered & Opened by Campaign - Last ${mkDays} Days`, 'mkFunnel')}${card(`Rates by Campaign - Last ${mkDays} Days`, 'mkCampaigns')}</div>` : '';
