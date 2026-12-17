@@ -37,7 +37,7 @@ export const SC_METRICS = [
     why: 'The 30-day second-visit retention rate of the location (the Scorecard tab).' },
   { key: 'sign',  p: 2, label: 'Loyalty Signup Rate', w: 15, best: 'high', target: 10, tlabel: '10% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.signup ?? null,
     why: 'Share of the location\'s orders that come with a new loyalty signup (the Scorecard tab).' },
-  { key: 'pen',   p: 2, label: 'Loyalty Penetration', w: 10, best: 'high', target: 25, tlabel: '25% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.penetration ?? null,
+  { key: 'pen',   p: 2, label: 'Loyalty Transaction Penetration', w: 10, best: 'high', target: 25, tlabel: '25% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.penetration ?? null,
     why: 'Transaction penetration: loyalty (identified) transactions as a share of all transactions of the location (the Scorecard tab).' },
   { key: 'tx',    p: 3, label: 'Transaction Growth', w: 5, best: 'high', target: 5, tlabel: '5% or more YoY', fmt: v => T_p1(v), live: true, get: c => { const o = DATA.weekly?.ord?.[c.loc]; return o?.actual != null && o?.ly ? (o.actual / o.ly - 1) * 100 : null; },
     why: 'This week\'s orders against the same week last year (the order count in the Toast weekly tabs).' },
