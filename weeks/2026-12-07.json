@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-12-07",
- "uploadedAt": "2026-12-17T15:34:17.752Z",
+ "uploadedAt": "2026-12-17T15:54:32.816Z",
  "toast": {
   "weekly": {
    "actual": {
@@ -9076,7 +9076,7 @@
    }
   }
  },
- "workbook": "Input-Gyro Republic WBR(7-13).xlsx",
+ "workbook": "Input-Gyro Republic WBR(7-13) (1).xlsx",
  "reviews": {
   "so7_90": [
    [
@@ -15701,7 +15701,21 @@
      "Issue Count",
      "Issue List"
     ],
-    "rows": []
+    "rows": [
+     [
+      "2 - Richmond",
+      "Richmond",
+      "3EPM2M",
+      "Dispatch",
+      "Dispatch",
+      "12/07/2026",
+      "11:01",
+      "11:37",
+      "11:45",
+      "1.00",
+      "Missing order items"
+     ]
+    ]
    }
   }
  }
