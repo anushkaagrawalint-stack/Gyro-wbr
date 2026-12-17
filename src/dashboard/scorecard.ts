@@ -13,7 +13,7 @@
 import { BOOT, Chart, DATA, LOCATIONS, css, grid, pct, weekLabels } from './core';
 import { T_ms, T_p1, kcard, tpTable } from './tpd';
 import { locCalc, locSel } from './location';
-import { withLeague } from './league';
+import { withLeague, withPrevWeek } from './league';
 import { RW_ORDER, rwRows, rwStats } from './reviews';
 
 const ok = v => v != null && !isNaN(v) && isFinite(v);
@@ -129,10 +129,14 @@ let scChart = null;
 export function renderScorecard() {
   const host = document.getElementById('view-scorecard');
   if (!host) return;
-  const wl = weekLabels(DATA.weekly?.meta?.weekStart), old = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = withLeague(() => old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : SC_METRICS, store = storeOf(), mine = store ? rows.find(r => r.loc === store) : null, myRank = mine && mine.score != null ? rows.indexOf(mine) + 1 : null;   // the new scorecard shows every metric, Prime Cost too (empty until its sheet is in)
+  // last week's ranking (scored the way that week was scored), worked out before this week's so the Service Speed target left behind is this week's
+  const prevOrder = withPrevWeek(() => { const o = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM; return (o ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)).filter(x => x.score != null).map(x => x.loc); });
+  const prevRank = prevOrder ? Object.fromEntries(prevOrder.map((l, i) => [l, i + 1])) : {};
+  const mv = (loc, rank) => { const p = prevRank[loc], d = p && rank ? p - rank : 0; return d > 0 ? ` <span style="color:#16a34a;font-weight:700;white-space:nowrap" title="Up ${d} since last week's scorecard">▲ ${d}</span>` : d < 0 ? ` <span style="color:#dc2626;font-weight:700;white-space:nowrap" title="Down ${-d} since last week's scorecard">▼ ${-d}</span>` : ''; };   // green arrow: moved up since last week; red: dropped
+  const wl = weekLabels(DATA.weekly?.meta?.weekStart), old =(DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = withLeague(() => old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : SC_METRICS, store = storeOf(), mine = store ? rows.find(r => r.loc === store) : null, myRank = mine && mine.score != null ? rows.indexOf(mine) + 1 : null;   // the new scorecard shows every metric, Prime Cost too (empty until its sheet is in)
   const f1 = v => v == null ? '-' : v.toFixed(1);
   const head = ['Rank', 'Location', 'Score (out of 100)', ...MS.map(m => `${m.label} (${m.w} pts)`)];
-  const body = rows.map((r, i) => [r.score == null ? '-' : String(i + 1), !old && r.loc === NON_COMP ? r.loc + ' (non-comp)' : r.loc, `<b>${f1(r.score)}</b>`,
+  const body = rows.map((r, i) => [r.score == null ? '-' : String(i + 1) + mv(r.loc, i + 1),!old && r.loc === NON_COMP ? r.loc + ' (non-comp)' : r.loc, `<b>${f1(r.score)}</b>`,
     ...MS.map(m => r.v[m.key] == null ? (!old && m.key === 'opus' ? `${m.fmt(0)}<br><span class="pc">0.0 pts</span>` : '-') : `${m.fmt(r.v[m.key])}<br><span class="pc">${f1(r.earned[m.key])} pts</span>`)]);   // a missing Opus audit shows as 0%
   const rankRows = store ? body.filter((_, i) => rows[i].loc === store) : body;   // one store: only its own row (its rank is kept), under the company rows
   const coLine = (c, name) => ['', name, `<b>${f1(c.score)}</b>`, ...SC_METRICS.map(m => c.v[m.key] == null ? (m.key === 'opus' ? `${m.fmt(0)}<br><span class="pc">0.0 pts</span>` : '-') : `${m.fmt(c.v[m.key])}<br><span class="pc">${f1(c.earned[m.key])} pts</span>`)];
@@ -147,7 +151,7 @@ export function renderScorecard() {
   const top = ranked[0], low = ranked[ranked.length - 1];
   host.innerHTML = `<div class="filters" style="justify-content:space-between"><div><span class="eyebrow" style="margin:0">Scorecard${store ? ' · ' + store : ''}</span><div class="muted-line" style="margin:2px 0 0">Week ${wl.no} (${wl.range}) · ${old ? '7-day performance' : 'Only Profitability is not scored yet'}</div></div></div>
     <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-      ${store ? kcard(store + ' Score', f1(mine?.score), `<span>out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}</span>`) + kcard('Rank', myRank ? '#' + myRank : '-', `<span>of ${ranked.length} location${ranked.length === 1 ? '' : 's'}</span>`) : kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? `<span>Score ${f1(top.score)} out of 100</span>` : '<span>-</span>') + kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? `<span>Score ${f1(low.score)} out of 100</span>` : '<span>-</span>')}
+      ${store ? kcard(store + ' Score', f1(mine?.score), `<span>out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}</span>`) + kcard('Rank', myRank ? '#' + myRank + mv(store, myRank) : '-', `<span>of ${ranked.length} location${ranked.length === 1 ? '' : 's'}</span>`) : kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? `<span>Score ${f1(top.score)} out of 100</span>` : '<span>-</span>') + kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? `<span>Score ${f1(low.score)} out of 100</span>` : '<span>-</span>')}
       ${old ? kcard('Average Score', f1(ranked.length ? ranked.reduce((t, x) => t + x.score, 0) / ranked.length : null), `<span>${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked</span>`) : kcard('Company Score', f1(co.score), `<span>${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked</span>`)}
     </section>
     ${store ? "" : `<section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>`}

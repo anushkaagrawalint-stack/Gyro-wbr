@@ -42,6 +42,8 @@ export interface Boot {
   company?: Company;
   /** Location logins only: every store's figures, used only to rank the stores on the Scorecard tab. */
   league?: { locations: string[]; integrations: Record<string, string[]>; locData: LocData; sections: Boot['sections'] };
+  /** Every store's figures for the week before, used only to rank the stores last week (the Scorecard's rank arrows). */
+  prevLeague?: { week: { weekOf: string; weekStart: string }; locations: string[]; integrations: Record<string, string[]>; locData: LocData; sections: Boot['sections'] };
   /** section -> week it actually came from, when this week's upload did not include it. */
   asOf: Record<string, string>;
   formats: FormatConfig[];
@@ -258,13 +260,21 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const shown = (k: string) => (k === 'marketing' ? person.role !== 'location' : k === 'catering' ? tabs.includes('Catering') : true);
   for (const k of Object.keys(asOf)) if (!shown(k)) delete asOf[k];
 
-  let company: Company | undefined, league: Boot['league'];
+  let company: Company | undefined, league: Boot['league'], prevLeague: Boot['prevLeague'];
+  if (person.role !== 'location' && prev) {
+    // last week's ranking needs every store's figures of the week before (the Scorecard's rank arrows); never Marketing, Discounts or the loyalty campaigns
+    const psec: Obj = {};
+    for (const k of ['reviews', 'tpd', 'loyalty', 'audit', 'retention', 'scoreInputs', 'ueAds'] as const) { const f = await sectionFor(s, prev, k); if (f) (psec as Obj)[k] = f.data; }
+    const pf = filterSections('client', visible, psec as Boot['sections']);
+    prevLeague = { week: { weekOf: weekOfLabel(prev.weekStart), weekStart: prev.weekStart }, locations: [...allowed], integrations: Object.fromEntries(Object.entries(integrations).map(([p, ls]) => [p, [...ls]])), locData: buildLocData(prev, { allowed: visible, mapping }).locData, sections: pf.loyalty ? { ...pf, loyalty: { ...pf.loyalty, campaigns: [], locCampaigns: undefined } } : pf };
+  }
   if (person.role === 'location') {
     // the Scorecard ranks every store, so it needs every store's figures (the same data an owner login gets)
     const all = await buildBoot(s, { ...person, role: 'client', locations: [] }, ws);
     if (all) {
       const { marketing: _m, discounts: _d, loyalty, ...sec } = all.boot.sections;   // the ranking never needs Marketing or the loyalty campaigns
       league = { locations: all.boot.locations, integrations: all.boot.integrations, locData: all.boot.locData, sections: { ...sec, ...(loyalty ? { loyalty: { ...loyalty, campaigns: [], locCampaigns: undefined } } : {}) } };
+      prevLeague = all.boot.prevLeague;
     }
     company = companyTotals(visible, sections);
     // the Location tab's company comparison: the overall Toast sheet, kept apart from "All Locations" (the person's own total) used by the other tabs
@@ -276,7 +286,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   }
   const boot: Boot = {
     user, tabs, locations: allowed, channels: channelsFor(mapping, hasUnmapped), locData, integrations,
-    sections: filtered, company, ...(league ? { league } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(person.role === 'location' ? {} : { mapping }),
+    sections: filtered, company, ...(league ? { league } : {}), ...(prevLeague ? { prevLeague } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(person.role === 'location' ? {} : { mapping }),
   };
   return { boot, ...base, unmapped: unmappedOptions };
 }
