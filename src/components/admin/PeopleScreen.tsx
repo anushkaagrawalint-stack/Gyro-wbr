@@ -9,7 +9,7 @@ const ROLE_LABEL: Record<Role, string> = { admin: 'Admin', client: 'Client', loc
 const ROLE_HELP: Record<Role, string> = {
   admin: 'Everything, plus the Admin tab.',
   client: 'All locations. No Admin tab.',
-  location: 'Only the chosen locations. No Marketing tab.',
+  location: 'Only the chosen locations. Marketing shows only their own loyalty campaigns.',
 };
 
 interface Form { email: string; name: string; role: Role; locations: string[]; password: string }

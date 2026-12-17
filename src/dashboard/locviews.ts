@@ -269,15 +269,8 @@ function renderLoyaltyLoc() {
     ['New via Web', `${nfmt(web)} (${pf1(pw)})`, `${nfmt(craw.newWeb)} (${pf1(cWeb)})`],
     ['New Members per 1,000 Members', good(per1k, cPer1k, one), one(cPer1k)]];
   const table = tpTable(`${loc} vs All Locations`, ['Metric', loc, 'All Locations'], rows, null);
-  // the store's own loyalty campaigns (the "<Location>-AppFront Campagin" tab)
-  const camps = (DATA.loyalty?.locCampaigns?.[loc] || []).map(c => ({ ...c, name: noEm(c.name) })).sort((a, b) => b.sales - a.sales);
-  const ct = camps.reduce((a, c) => { ['generated', 'redeemed', 'discount', 'sales'].forEach(k => a[k] = (a[k] || 0) + c[k]); return a; }, {});
-  const cr = c => [nfmt(c.generated), nfmt(c.redeemed), usd2(c.discount), c.redeemed ? usd2(c.discount / c.redeemed) : DASH, usd2(c.sales), rtnPill(c.discount ? c.sales / c.discount : null)];
-  const campTable = camps.length ? tpTable(`Loyalty Campaigns - ${loc}`, ['Campaign', 'Generated', 'Redeemed', 'Discount Amount', 'Discount per Redemption', 'Total Sales Generated', 'Sales per $1 Discount'], camps.map(c => [note(c.name), ...cr(c)]), ['Total', ...cr(ct)])
-    : `<section class="card panel"><div class="panel-h"><span class="t-title">Loyalty Campaigns - ${loc}</span></div><div class="lc-empty big">No loyalty campaigns for ${loc} this week.</div></section>`;
-
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Loyalty · ${loc}</span></div>` + kpis +
-    `<div class="ov-two">${chartCard('How New Members Joined', 'lvLyMix')}${chartCard('Rates vs All Locations', 'lvLyBase')}</div>` + table + campTable;
+    `<div class="ov-two">${chartCard('How New Members Joined', 'lvLyMix')}${chartCard('Rates vs All Locations', 'lvLyBase')}</div>` + table;
   wireDownloads(h);
 
   const legend = { position: 'bottom', labels: { boxWidth: 36, boxHeight: 12, color: css('--muted') } };
@@ -288,6 +281,33 @@ function renderLoyaltyLoc() {
     { label: loc, data: [L.loyaltyPct, act, pa, L.share], backgroundColor: LY_C.app, borderRadius: 4 }, { label: 'All Locations', data: [K.loyaltyPct, cAct, cApp, K.share], backgroundColor: 'rgba(209,213,219,0.7)', borderRadius: 4 }] },
     options: { maintainAspectRatio: false, plugins: { legend, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + (c.parsed.y == null ? '-' : c.parsed.y.toFixed(1) + '%') } } },
       scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => v + '%' } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
+}
+
+/* =============================== MARKETING =============================== */
+// The store's own loyalty campaigns (the "<Location>-AppFront Campagin" tab): the same cards, chart and table as Marketing > Loyalty Marketing, for this store.
+function renderMarketingLoc() {
+  const loc = locSel, h = host('marketing');
+  const camps = (DATA.loyalty?.locCampaigns?.[loc] || []).map(c => ({ ...c, name: noEm(c.name) })).sort((a, b) => b.sales - a.sales);
+  const ct = camps.reduce((a, c) => { ['generated', 'redeemed', 'discount', 'sales'].forEach(k => a[k] = (a[k] || 0) + c[k]); return a; }, {});
+  const has = camps.length > 0;
+  const cr = c => [nfmt(c.generated), nfmt(c.redeemed), usd2(c.discount), c.redeemed ? usd2(c.discount / c.redeemed) : DASH, usd2(c.sales), rtnPill(c.discount ? c.sales / c.discount : null)];
+  const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    ${kcard('Offers Generated', nfmt(ct.generated), '&nbsp;')}
+    ${kcard('Redeemed', nfmt(ct.redeemed), `${pf1(div(ct.redeemed, ct.generated) * 100)} redemption`)}
+    ${kcard('Discount Given', has ? usd0(ct.discount) : '-', '&nbsp;')}
+    ${kcard('Sales Generated', has ? usd0(ct.sales) : '-', '&nbsp;')}
+    ${kcard('Sales per $1 Discount', has && ct.discount ? (ct.sales / ct.discount).toFixed(2) + '×' : '-', '&nbsp;')}
+  </section>`;
+  const chartPanel = `<section class="card panel"><div class="panel-h"><h3>Top Campaigns - Sales Generated vs Discount Given</h3>${dlBtn('lvMkCamp', 'chart')}</div><div class="chartbox" style="height:380px"><canvas id="lvMkCamp"></canvas></div></section>`;
+  const table = has ? tpTable(`Loyalty Campaigns - ${loc}`, ['Campaign', 'Generated', 'Redeemed', 'Discount Amount', 'Discount per Redemption', 'Total Sales Generated', 'Sales per $1 Discount'], camps.map(c => [note(c.name), ...cr(c)]), ['Total', ...cr(ct)])
+    : `<section class="card panel"><div class="panel-h"><span class="t-title">Loyalty Campaigns - ${loc}</span></div><div class="lc-empty big">No loyalty campaigns for ${loc} this week.</div></section>`;
+  h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Marketing · ${loc}</span></div>` + kpis + chartPanel + table;
+  wireDownloads(h);
+  const top = camps.slice(0, 8);
+  chart('lvMkCamp', { type: 'bar', data: { labels: top.map(c => c.name.length > 38 ? c.name.slice(0, 36) + '…' : c.name), datasets: [
+    { label: 'Sales generated', data: top.map(c => c.sales), backgroundColor: '#9f7cef', borderRadius: 4 }, { label: 'Discount given', data: top.map(c => c.discount), backgroundColor: '#93c5fd', borderRadius: 4 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 30, boxHeight: 12, color: css('--muted') } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${usd2(c.parsed.x)}` } } },
+      scales: { x: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => '$' + v.toLocaleString('en-US') } }, y: { grid: { display: false }, ticks: { color: css('--muted'), font: { size: 12 } } } } } });
 }
 
 /* =============================== CATERING =============================== */
@@ -375,7 +395,7 @@ function renderOverviewLoc() {
     options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend, tooltip: { callbacks: { label: c => `${c.label}: ${money(c.parsed)}` } } } } });
 }
 
-const STORE_VIEWS = [['overview', renderOverviewLoc], ['reviews', renderReviews], ['tpd', renderTpdLoc], ['loyalty', renderLoyaltyLoc], ['catering', renderCateringLoc]];
+const STORE_VIEWS = [['overview', renderOverviewLoc], ['reviews', renderReviews], ['tpd', renderTpdLoc], ['loyalty', renderLoyaltyLoc], ['marketing', renderMarketingLoc], ['catering', renderCateringLoc]];
 export function renderLocationViews() {
   if (IS_CLIENT) {   // an owner: "All Locations" shows the shared tabs; one store shows that store's pages, like a location login
     STORE_VIEWS.forEach(([id, fn]) => {
@@ -389,14 +409,14 @@ export function renderLocationViews() {
     const dl = document.getElementById('dscLoc');   // so does the Discounts tab
     if (dl) { dl.style.display = store ? 'none' : ''; if (dl.value !== locSel) { dl.value = locSel; dl.dispatchEvent(new Event('change')); } }
     if (rl) { rl.style.display = store ? 'none' : ''; if (rl.value !== locSel) { rl.value = locSel; rl.dispatchEvent(new Event('change')); } }
-    // one store: the tabs a location login has (no Marketing or Budget; Catering only where outreach is tracked at the store)
-    document.querySelectorAll('#tabs .tab').forEach(t => { const n = t.textContent.trim(); t.style.display = store && (n === 'Marketing' || n === 'Budget' || (n === 'Catering' && !DATA.catering?.location?.locations?.[locSel])) ? 'none' : ''; });
+    // one store: the tabs a location login has (no Budget; Catering only where outreach is tracked at the store)
+    document.querySelectorAll('#tabs .tab').forEach(t => { const n = t.textContent.trim(); t.style.display = store && (n === 'Budget' || (n === 'Catering' && !DATA.catering?.location?.locations?.[locSel])) ? 'none' : ''; });
     const on = document.querySelector('#tabs .tab.on');
     if (on && on.style.display === 'none') document.querySelector('#tabs .tab[data-view="scorecard"]')?.click();
     return;
   }
   if (BOOT.user?.role !== 'location') return;
-  renderOverviewLoc(); renderReviews(); renderTpdLoc(); renderLoyaltyLoc(); renderCateringLoc();
+  renderOverviewLoc(); renderReviews(); renderTpdLoc(); renderLoyaltyLoc(); renderMarketingLoc(); renderCateringLoc();
 }
 if (BOOT.user?.role === 'location') document.getElementById('locSel')?.addEventListener('change', () => setTimeout(renderLocationViews, 0));
 // owner login: a store toggle in the top bar

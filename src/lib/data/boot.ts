@@ -255,7 +255,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   let tabs = tabsFor(person.role);
   // a location login only gets the Catering tab when catering outreach is tracked at one of their stores
   if (person.role === 'location' && !Object.keys((filtered.catering as Obj | undefined)?.location?.locations ?? {}).length) tabs = tabs.filter((t) => t !== 'Catering');
-  const shown = (k: string) => (k === 'marketing' ? tabs.includes('Marketing') : k === 'catering' ? tabs.includes('Catering') : true);
+  const shown = (k: string) => (k === 'marketing' ? person.role !== 'location' : k === 'catering' ? tabs.includes('Catering') : true);
   for (const k of Object.keys(asOf)) if (!shown(k)) delete asOf[k];
 
   let company: Company | undefined, league: Boot['league'];

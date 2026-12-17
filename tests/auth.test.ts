@@ -78,11 +78,11 @@ describe('people', () => {
 });
 
 describe('access levels', () => {
-  it('shows the Admin tab only to admins and hides Marketing from Location people', () => {
+  it('shows the Admin tab only to admins, and Location people a Marketing tab for their own campaigns', () => {
     expect(tabsFor('admin')).toContain('Admin');
     expect(tabsFor('client')).not.toContain('Admin');
     expect(tabsFor('client')).toContain('Marketing');
-    expect(tabsFor('location')).not.toContain('Marketing');
+    expect(tabsFor('location')).toContain('Marketing');
     expect(tabsFor('location')).toContain('Catering');
     expect(tabsFor('location')).not.toContain('Admin');
     expect(tabsFor('location')).toContain('Location');

@@ -42,7 +42,7 @@ try {
   check(!/"Admin"/.test(ch) && ch.includes('Halloween') && ch.includes('Sugar Land'), 'Client page has all locations and Marketing data but no Admin tab');
   const leaks = ['Sugar Land', 'Fondren', 'Richmond', 'Spring', 'Pearland', 'Missouri City', 'Halloween', 'Free Fries or Protein Cup'].filter((w) => lh.includes(w));
   check(leaks.length === 0, `Location page (Katy) contains no other location or marketing/catering data in the server response${leaks.length ? ' - leaked: ' + leaks.join(', ') : ''}`);
-  check(lh.includes('Katy') && !/"Marketing"|"Admin"/.test(lh), 'Location page has Katy and no Marketing or Admin tab');
+  check(lh.includes('Katy') && !/"Admin"/.test(lh), 'Location page has Katy and no Admin tab');
 
   // colour formatting, through the browser
   await call(admin, '/api/admin/formats', 'PUT', { formats: [{ table: 'Location Results', column: 'Var vs LY', axis: 'column', mode: 'pill', rules: [{ op: '<', v: 0, color: 'purple' }, { op: '>=', v: 0, color: 'amber' }] }] });

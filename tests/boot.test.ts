@@ -59,7 +59,7 @@ describe.skipIf(!hasReference)('what each access level receives (built on the se
 
   it('a Location person only ever receives their own location, and no Marketing data', async () => {
     const k = (await buildBoot(s, katy))!.boot;
-    expect(k.tabs).not.toContain('Marketing');
+    expect(k.tabs).toContain('Marketing'); // their Marketing tab holds only their own loyalty campaigns; the Marketing data itself is never sent
     expect(k.tabs).not.toContain('Catering'); // Katy has no catering outreach, so no Catering tab
     expect(k.tabs).not.toContain('Admin');
     expect(k.locations).toEqual(['Katy']);

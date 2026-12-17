@@ -5,7 +5,7 @@ export const ALL_TABS = ['Scorecard', 'Overview', 'Revenue Channels', 'Discounts
 /** Tabs a role may see. The Admin tab is added for admins only. */
 export function tabsFor(role: Role): string[] {
   if (role === 'admin') return [...ALL_TABS, 'Budget', 'Admin'];
-  if (role === 'location') return ALL_TABS.filter((t) => t !== 'Marketing');   // a restaurant login has no Marketing tab; its Scorecard shows its own score and rank
+  if (role === 'location') return [...ALL_TABS];   // a restaurant login's Marketing tab shows only its own loyalty campaigns (never the Apollo / outreach data); its Scorecard shows its own score and rank
   return [...ALL_TABS, 'Budget'];   // the owner types the budget in on the Budget tab
 }
 
