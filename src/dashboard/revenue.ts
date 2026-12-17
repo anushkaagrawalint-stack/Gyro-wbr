@@ -107,18 +107,21 @@ export function renderRevenue(){
   const hasAny = !!(r.actual || r.ly || r.bud);                                      // a view with no data at all keeps the empty skeleton (dashes)
   const there = l => hasAny ? ['actual','ly','bud'].some(k => get(k,l)) : !(l in EXTRA_LINES);   // a line that is zero / missing in every series is "not there" for this location (empty views keep the standard skeleton)
   const chRow = c => `<tr class="ch" data-ch="${c.name}"><td>${c.name}</td>${cells(chVals(c))}</tr>`;
-  const visCh = CHANNELS.filter(c => !hasAny || c.lines.some(there));                 // channels that have something in this view
+  const visCh = CHANNELS;                                                             // every channel is listed; one with nothing in this view shows $0
   // filter = "All Channels" + just the channel names (a channel with nothing in this view is not offered)
-  const sel = document.getElementById('revFilter'), sig = visCh.map(c => c.name).join('|');
-  if (sel.dataset.sig !== sig) { sel.innerHTML = '<option value="All">All Channels</option>' + visCh.map(c => `<option value="${c.name}">${c.name}</option>`).join(''); sel.dataset.sig = sig; }
-  if (revFilter !== 'All' && !visCh.some(c => c.name === revFilter)) revFilter = 'All';
+  const sel = document.getElementById('revFilter'), sig = CHANNELS.map(c => c.name).join('|');
+  if (sel.dataset.sig !== sig) { sel.innerHTML = '<option value="All">All Channels</option>' + CHANNELS.map(c => `<option value="${c.name}">${c.name}</option>`).join(''); sel.dataset.sig = sig; }   // every channel stays in the filter; one with nothing in this view shows $0
+  if (revFilter !== 'All' && !CHANNELS.some(c => c.name === revFilter)) revFilter = 'All';
+  const empty = c => hasAny && !c.lines.some(there);                                  // a channel with no value in this view: its lines are shown at $0
+  const linesOf = c => empty(c) ? c.lines : c.lines.filter(there);
+  const gv = (c, k, l) => empty(c) ? (get(k, l) ?? (r[k] ? 0 : undefined)) : get(k, l);
   sel.value = revFilter;
   if (revFilter === 'All') {
     visCh.forEach(c => { html += chRow(c); });                                        // channels only
     html += extraRows(dscAll, rfdAll, { a:tot('actual'), l:tot('ly'), b:tot('bud'), w:tot('lw') });
   } else {                                                                            // one channel opened from the filter: its row + its subcategories
     const c = CHANNELS.find(x => x.name === revFilter);
-    c.lines.filter(there).forEach(l => { html += `<tr class="sub" data-line="${l.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"><td>${l}</td>${cells(lineVals(c,l))}</tr>`; });
+    linesOf(c).forEach(l => { html += `<tr class="sub" data-line="${l.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"><td>${l}</td>${cells({ a:gv(c,'actual',l), l:gv(c,'ly',l), b:gv(c,'bud',l), w:gv(c,'lw',l) })}</tr>`; });
     html += extraRows(k => dsc(k, c), k => rfd(k, c), { a:net('actual',c), l:net('ly',c), b:chSum('bud',c), w:net('lw',c) });   // the channel's own figures sit on a Total line under its subcategories, after discounts and refunds
   }
   document.getElementById('revBody').innerHTML = html;
@@ -126,7 +129,7 @@ export function renderRevenue(){
   // the charts show exactly what the table shows: the channels in this view, or the lines of the one channel picked in the filter
   const LINE_COL = ['#9f7cef', '#f9a8d4', '#86efac', '#fcd34d', '#93c5fd', '#fdba74', '#a5b4fc', '#6ee7b7'];
   const one = revFilter === 'All' ? null : CHANNELS.find(x => x.name === revFilter);
-  const items = one ? one.lines.filter(there).map((l, i) => ({ n:l, col:LINE_COL[i % LINE_COL.length], a:get('actual',l) ?? null, l:get('ly',l) ?? null, b:get('bud',l) ?? null, w:get('lw',l) ?? null }))
+  const items = one ? linesOf(one).map((l, i) => ({ n:l, col:LINE_COL[i % LINE_COL.length], a:gv(one,'actual',l) ?? null, l:gv(one,'ly',l) ?? null, b:gv(one,'bud',l) ?? null, w:gv(one,'lw',l) ?? null }))
     : visCh.map(c => ({ n:c.name, col:c.color, a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) }));
   document.getElementById('revBarTitle').textContent = one ? `${one.name} by Line - ${P.label} vs LY & Budget` : `Revenue by Channel - ${P.label} vs LY & Budget`;
   document.getElementById('revMixTitle').textContent = one ? `Actual ${one.name} Mix - ${P.label}` : `Actual Revenue Mix - ${P.label}`;
