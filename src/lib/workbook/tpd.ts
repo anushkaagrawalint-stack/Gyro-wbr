@@ -18,7 +18,7 @@ export interface TpdTable { head: string[]; rows: string[][] }
 /** Tables of the "UBER EATS-DOOR DASH" tab, as text. */
 export interface TpdSheet { uePerf?: TpdTable; ueOps?: TpdTable; ddRating?: TpdTable }
 /** The "EzCater (Performance)" and "EzCater (Reviews)" tabs, one row per order, as text (the Store cell holds the configured location name). */
-export interface TpdEz { perf?: TpdTable; reviews?: TpdTable }
+export interface TpdEz { perf?: TpdTable; reviews?: TpdTable; ops?: TpdTable }
 export interface TpdData { ue: Record<string, TpdLocation>; dd: Record<string, TpdLocation>; sheet?: TpdSheet; ez?: TpdEz }
 
 type Cell = string | number | null;
@@ -282,16 +282,18 @@ function ezTables(wb: XLSX.WorkBook, cx: TpdContext): TpdEz | null {
     const head = (all[0] ?? []).map(txt);
     while (head.length && head[head.length - 1] === '') head.pop();
     if (!head.length) { cx.warnings.push(`Tab "${name}" has no header row: it is not updated.`); return; }
-    const store = head.findIndex((h) => h.toLowerCase() === 'store');
-    const rows = all.slice(1).filter((r) => txt(r[0]) !== '').map((r) => head.map((_, i) => {
+    const store = head.findIndex((h) => ['store', 'caterer name', 'store name'].includes(h.toLowerCase()));
+    const where = (v: string) => cx.locations.filter((l) => v.toLowerCase().includes(l.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0]?.name;   // "Gyro Republic #1 - Sugar Land (Gyro Republic - Sugar Land)" holds the location name
+    const rows = all.slice(1).filter((r) => txt(r[0]) !== '' && !/^total$/i.test(txt(r[0]))).map((r) => head.map((_, i) => {
       const v = txt(r[i]);
-      return i === store && v ? (locOf(v, name, cx) ?? v) : v;
+      return i === store && v ? (where(v) ?? locOf(v, name, cx) ?? v) : v;
     }));
     out[key] = { head, rows };
   };
   grab('ezcaterperformance', 'perf');
   grab('ezcaterreviews', 'reviews');
-  return out.perf || out.reviews ? out : null;
+  grab('ezcaterops', 'ops');
+  return out.perf || out.reviews || out.ops ? out : null;
 }
 
 /** Both platforms from one workbook. Returns null when neither platform has any data (then the old copy is kept). */

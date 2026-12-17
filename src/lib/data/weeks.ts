@@ -233,7 +233,7 @@ function checkTpd(t: unknown): NonNullable<WeekData['tpd']> {
   if (t.ez != null) {
     if (!isObj(t.ez)) throw new WeekError('The ezCater tables are malformed.');
     const ez: Record<string, unknown> = {};
-    for (const k of ['perf', 'reviews']) {
+    for (const k of ['perf', 'reviews', 'ops']) {
       const tb = (t.ez as Record<string, unknown>)[k];
       if (tb == null) continue;
       const str = (x: unknown) => { if (typeof x !== 'string') throw new WeekError('The ezCater tables are malformed.'); return x.slice(0, 500); };

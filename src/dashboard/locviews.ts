@@ -9,7 +9,7 @@
    ========================================================================= */
 import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, MONTHS, PERIODS, css, grid, money, pct, pill, sum, varPct, view, weekLabels } from './core';
 import { RW_COL, RW_INTEG, RW_ORDER, fr, rwRows, rwStats } from './reviews';
-import { DASH, tpExt, vsLW, vsLY, T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noEm, noOther, note, tpTable, vp } from './tpd';
+import { DASH, ezBy, tpExt, vsLW, vsLY, T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noEm, noOther, note, tpTable, vp } from './tpd';
 import { LY_C, nfmt, pf1, rtnPill, usd0, usd2 } from './loyalty';
 import { CHANNELS, donutLabels, renderRevenue } from './revenue';
 import { render as renderShared } from './overview';
@@ -202,12 +202,9 @@ function renderTpdLoc() {
   const EZ = DATA.tpd?.ez || {}, ezP = EZ.perf, EZ_COL = '#f9a8d4';
   let ezHtml = '', ezM = null, ezA = null;
   if (ezP) {
-    const ix = n => ezP.head.findIndex(x => x.toLowerCase() === n), iO = ix('order #'), iS = ix('store'), iV = ix('order value'), iR = ix('rating');
-    const stars = {}; (EZ.reviews?.rows || []).forEach(x => { const o = String(x[0]).replace(/^order *# */i, '').trim(), v = parseFloat(x[1]); if (!isNaN(v)) stars[o] = v; });
-    const stat = rows => { let sales = 0, rs = 0, rn = 0; rows.forEach(x => { const v = parseFloat(String(x[iV]).replace(/[$, ]/g, '')); if (!isNaN(v)) sales += v; const st = stars[String(x[iO]).trim()] ?? parseFloat(x[iR]); if (!isNaN(st)) { rs += st; rn++; } });
-      return { sales, orders: rows.length, aov: rows.length ? sales / rows.length : null, rating: rn ? rs / rn : null }; };
-    const mine = ezP.rows.filter(x => x[iS] === loc);
-    ezM = stat(mine); ezA = BOOT.user?.role === 'location' ? null : stat(ezP.rows);   // a restaurant login only has its own orders: no all-locations figure
+    const by = ezBy(EZ);
+    const stat = o => { o = o || { sales: 0, orders: 0, rs: 0, rn: 0 }; return { sales: o.sales, orders: o.orders, aov: o.orders ? o.sales / o.orders : null, rating: o.rn ? o.rs / o.rn : null }; };
+    ezM = stat(by[loc]); ezA = BOOT.user?.role === 'location' ? null : stat(Object.values(by).reduce((t, o) => ({ sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }), { sales: 0, orders: 0, rs: 0, rn: 0 }));   // a restaurant login only has its own orders: no all-locations figure
     const r2 = (label, k, fmt, best) => [label, ezA && ok(ezM[k]) && ok(ezA[k]) && best ? vp(fmt(ezM[k]), (ezM[k] >= ezA[k]) ? 'pos' : 'neg') : fmt(ezM[k]), ezA ? fmt(ezA[k]) : '-'];
     const rt = v => ok(v) ? v.toFixed(2) : '-';
     ezHtml = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs All Locations`, ['Metric', loc, 'All Locations'], [r2('Sales', 'sales', mon), r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), r2('Rating', 'rating', rt, 'high')], null);

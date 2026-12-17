@@ -127,6 +127,21 @@ export const vsLW = (kind, c, p) => {
 };
 // "vs LY" text of the Total Sales card: the change from last year's sales
 export const vsLY = (c, ly) => !okN(c) || !okN(ly) || !ly ? '<span>Var $: -<br>Var%: - vs LY</span>' : `<span>Var $: ${sgn(c - ly, v => money(v))}<br>Var%: ${pill(varPct(c, ly))} vs LY</span>`;
+// ezCater per location from the Performance and Reviews tabs: sales, orders and the stars given.
+// Two layouts: one row per store (Caterer Name, Order Count, Food Total: Food Total is the sales, Order Count the volume) or one row per order (Store, Order value, Rating).
+export function ezBy(EZ){
+  const P = EZ?.perf, R = EZ?.reviews, by = {};
+  if (!P) return by;
+  const ix = n => P.head.findIndex(h => h.toLowerCase() === n), num = s => parseFloat(String(s).replace(/[$, ]/g, ''));
+  const mk = l => by[l] ||= { sales: 0, orders: 0, rs: 0, rn: 0 };
+  const iN = ix('caterer name'), iC = ix('order count'), iF = ix('food total');
+  if (iN >= 0 && iC >= 0 && iF >= 0) { P.rows.forEach(x => { const o = mk(x[iN]), v = num(x[iF]), n = num(x[iC]); if (!isNaN(v)) o.sales += v; if (!isNaN(n)) o.orders += n; }); return by; }
+  const iO = ix('order #'), iS = ix('store'), iV = ix('order value'), iR = ix('rating');
+  const stars = {}; (R?.rows || []).forEach(x => { const o = String(x[0]).replace(/^order *# */i, '').trim(), v = parseFloat(x[1]); if (!isNaN(v)) stars[o] = v; });   // the Reviews tab: stars per order
+  P.rows.forEach(x => { const o = mk(x[iS]), v = num(x[iV]); if (!isNaN(v)) o.sales += v; o.orders++;
+    const st = stars[String(x[iO]).trim()] ?? parseFloat(x[iR]); if (!isNaN(st)) { o.rs += st; o.rn++; } });
+  return by;
+}
 export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
@@ -135,17 +150,22 @@ export function renderTpd(){
     const EZ = DATA.tpd?.ez || {}, P = EZ.perf, R = EZ.reviews;
     if (!P) html = '<section class="card panel"><div class="panel-h"><span class="t-title">ezCater</span></div><p class="note">No ezCater data in this week.</p></section>';
     else {
-      const ix = n => P.head.findIndex(h => h.toLowerCase() === n), iO = ix('order #'), iS = ix('store'), iV = ix('order value'), iR = ix('rating');
-      const stars = {}; (R?.rows || []).forEach(x => { const o = String(x[0]).replace(/^order *# */i, '').trim(), v = parseFloat(x[1]); if (!isNaN(v)) stars[o] = v; });   // the Reviews tab: stars per order
-      const by = {};
-      P.rows.forEach(x => { const o = by[x[iS]] ||= { sales: 0, orders: 0, rs: 0, rn: 0 }; const v = parseFloat(String(x[iV]).replace(/[$, ]/g, '')); if (!isNaN(v)) o.sales += v; o.orders++;
-        const st = stars[String(x[iO]).trim()] ?? parseFloat(x[iR]); if (!isNaN(st)) { o.rs += st; o.rn++; } });
+      const by = ezBy(EZ);
       LOCATIONS.forEach(l => { by[l] ||= { sales: 0, orders: 0, rs: 0, rn: 0 }; });   // a location with no ezCater data keeps its row, at 0
       const names = LOCATIONS.concat(Object.keys(by).filter(l => !LOCATIONS.includes(l)));
       const T = names.reduce((t, l) => ({ sales: t.sales + by[l].sales, orders: t.orders + by[l].orders, rs: t.rs + by[l].rs, rn: t.rn + by[l].rn }), { sales: 0, orders: 0, rs: 0, rn: 0 });
       const row = (n, o) => [n, T_m0(o.sales), T_n(o.orders), T_m0(o.orders ? div(o.sales, o.orders) : 0), o.rn ? T_rp(div(o.rs, o.rn)) : 'NA'];   // AOV = sales / orders
       kp = kcard('Total Sales', T_m0(T.sales), '&nbsp;') + kcard('Number of Orders', T_n(T.orders), '&nbsp;') + kcard('AOV', T_m0(div(T.sales, T.orders)), '&nbsp;');
       html = tpTable('ezCater Performance', ['Location', 'Sales', 'Order Volume', 'AOV', 'Rating'], names.map(l => row(l, by[l])), row('All Stores', T));
+      // the EzCater (Ops) tab: one row per delivery. Every location is listed; with no rows in the week they read 0
+      const O = EZ.ops;
+      if (O) {
+        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), op = {};
+        LOCATIONS.forEach(l => { op[l] = { n: 0, bad: 0, iss: 0 }; });
+        O.rows.forEach(x => { const o = op[x[oS]] ||= { n: 0, bad: 0, iss: 0 }, k = parseFloat(x[oI]) || 0; o.n++; o.iss += k; if (k > 0) o.bad++; });
+        const oRow = (n, o) => [n, T_n(o.n), T_n(o.bad), T_n(o.iss)], oT = Object.values(op).reduce((t, o) => ({ n: t.n + o.n, bad: t.bad + o.bad, iss: t.iss + o.iss }), { n: 0, bad: 0, iss: 0 });
+        html += tpTable('ezCater Operations', ['Location', 'Deliveries', 'Deliveries With Issues', 'Total Issues'], Object.keys(op).map(l => oRow(l, op[l])), oRow('All Stores', oT));
+      }
     }
   } else if(tpMode==='ue'){
     const err = d => div(d.inaccurate, d.accOrders)*100;

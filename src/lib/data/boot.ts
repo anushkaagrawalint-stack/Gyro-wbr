@@ -150,12 +150,15 @@ export function filterSections(role: PublicPerson['role'], allowed: string[], s:
     out.tpd = cutTpd;
     if (t.ez) {
       // ezCater orders carry a Store (a location name): keep this person's own; the review rows follow their orders
-      const ez = t.ez as Obj, perf = ez.perf as Obj | undefined, rev = ez.reviews as Obj | undefined;
-      const si = perf ? (perf.head as string[]).findIndex((h) => h.toLowerCase() === 'store') : -1;
+      const ez = t.ez as Obj, perf = ez.perf as Obj | undefined, rev = ez.reviews as Obj | undefined, ops = ez.ops as Obj | undefined;
+      const storeCol = (tb: Obj) => (tb.head as string[]).findIndex((h) => ['store', 'caterer name', 'store name'].includes(h.toLowerCase()));
+      const si = perf ? storeCol(perf) : -1;
       const keep = perf ? (perf.rows as string[][]).filter((r) => ok.has(r[si])) : [];
       const orders = new Set(keep.map((r) => r[0]));
+      const oi = ops ? storeCol(ops) : -1;
       cutTpd.ez = {
         ...(perf ? { perf: { ...perf, rows: role === 'location' ? keep : perf.rows } } : {}),
+        ...(ops ? { ops: { ...ops, rows: role === 'location' ? (ops.rows as string[][]).filter((r) => ok.has(r[oi])) : ops.rows } } : {}),
         ...(rev ? { reviews: { ...rev, rows: role === 'location' ? (rev.rows as string[][]).filter((r) => orders.has(String(r[0]).replace(/^order\s*#\s*/i, ''))) : rev.rows } } : {}),
       };
     }
