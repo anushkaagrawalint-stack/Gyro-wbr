@@ -57,6 +57,14 @@ export function PeopleScreen({ meEmail, meRole }: { meEmail: string; meRole: Rol
     try { await api(`/api/admin/people/${p.id}`, 'DELETE'); setStatus({ kind: 'ok', text: `Removed ${p.email}.` }); await load(); } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
   }
   const startEdit = (p: PublicPerson) => { const e = split(p.email); setEditing(p.id); setForm({ email: e.user, name: p.name, role: p.role, locations: p.locations, password: '' }); setDomain(e.domain); window.scrollTo(0, 0); };
+  const [shown, setShown] = useState<Record<string, string>>({});
+  async function reveal(p: PublicPerson) {
+    if (shown[p.id] !== undefined) { setShown(({ [p.id]: _, ...rest }) => rest); return; }
+    try {
+      const r = await api<{ password: string | null; vault: boolean }>(`/api/admin/people/${p.id}/password`);
+      setShown((s) => ({ ...s, [p.id]: r.password ?? (r.vault ? 'Not stored: set before passwords were kept. Reset it once to make it viewable.' : 'Password storage is switched off (PASSWORD_VAULT_KEY is not set).') }));
+    } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
+  }
   const toggleLoc = (l: string) => setForm((f) => ({ ...f, locations: f.locations.includes(l) ? f.locations.filter((x) => x !== l) : [...f.locations, l] }));
 
   return (
@@ -92,11 +100,12 @@ export function PeopleScreen({ meEmail, meRole }: { meEmail: string; meRole: Rol
               <tbody>
                 {people.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.name}<div className="note">{p.email}</div></td>
+                    <td>{p.name}{p.email === meEmail && <b> (You)</b>}<div className="note">{p.email}</div>{shown[p.id] !== undefined && <div className="note">Password: <b>{shown[p.id]}</b></div>}</td>
                     <td>{ROLE_LABEL[p.role]}</td>
                     <td>{p.role === 'location' ? p.locations.join(', ') : 'All'}</td>
                     <td>
                       <div className="row end">
+                        {isAdmin && <button className="btn ghost sm" onClick={() => reveal(p)}>{shown[p.id] !== undefined ? 'Hide password' : 'Show password'}</button>}
                         <button className="btn ghost sm" onClick={() => startEdit(p)}>Edit / reset password</button>
                         <button className="btn danger sm" disabled={p.email === meEmail} title={p.email === meEmail ? 'You cannot remove yourself' : ''} onClick={() => remove(p)}>Remove</button>
                       </div>

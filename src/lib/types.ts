@@ -11,6 +11,8 @@ export interface Person {
   locations: string[];
   salt: string;
   hash: string;
+  /** Encrypted copy of the password so an admin can look it up (absent for people set before this existed). */
+  pw?: string;
 }
 
 /** What the browser is allowed to know about a person (never salt/hash). */

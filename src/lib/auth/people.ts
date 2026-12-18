@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Storage } from '../storage';
 import type { Person, PublicPerson, Role } from '../types';
-import { hashPassword, passwordProblem, verifyPassword } from './password';
+import { hashPassword, openPassword, passwordProblem, sealPassword, verifyPassword } from './password';
 
 const KEY = 'config/people.json';
 
@@ -27,7 +27,7 @@ export async function ensureFirstAdmin(s: Storage, env: Record<string, string | 
   const email = env.ADMIN_EMAIL, password = env.ADMIN_PASSWORD;
   if (!email || !password) return;
   if (passwordProblem(password)) throw new PeopleError('ADMIN_PASSWORD must be at least 8 characters.');
-  await s.put(KEY, [{ id: randomUUID(), email: norm(email), name: 'Admin', role: 'admin', locations: [], ...hashPassword(password) } satisfies Person]);
+  await s.put(KEY, [{ id: randomUUID(), email: norm(email), name: 'Admin', role: 'admin', locations: [], ...hashPassword(password), pw: sealPassword(password) } satisfies Person]);
 }
 
 export async function authenticate(s: Storage, email: string, password: string): Promise<Person | null> {
@@ -36,6 +36,11 @@ export async function authenticate(s: Storage, email: string, password: string):
   // verify against a dummy hash when the email is unknown so timing does not reveal which emails exist
   if (!p) { verifyPassword(password, '00', hashPassword('x', '00').hash); return null; }
   return verifyPassword(password, p.salt, p.hash) ? p : null;
+}
+
+/** The stored password of one person, or null when it was set before passwords were kept (reset it to make it viewable) or the key is missing. */
+export async function revealPassword(s: Storage, id: string): Promise<string | null> {
+  return openPassword((await getPerson(s, id))?.pw);
 }
 
 export async function getPerson(s: Storage, id: string): Promise<Person | null> {
@@ -61,7 +66,7 @@ export async function addPerson(s: Storage, i: PersonInput, knownLocations: stri
   if (bad) throw new PeopleError(bad);
   const people = await listPeople(s);
   if (people.some((p) => p.email === norm(i.email))) throw new PeopleError('Someone with that email already exists.');
-  const p: Person = { id: randomUUID(), email: norm(i.email), name: i.name.trim(), role: i.role, locations: i.role === 'location' ? i.locations! : [], ...hashPassword(i.password!) };
+  const p: Person = { id: randomUUID(), email: norm(i.email), name: i.name.trim(), role: i.role, locations: i.role === 'location' ? i.locations! : [], ...hashPassword(i.password!), pw: sealPassword(i.password!) };
   await s.put(KEY, [...people, p]);
   return toPublic(p);
 }
@@ -81,7 +86,7 @@ export async function updatePerson(s: Storage, id: string, i: Partial<PersonInpu
   if (i.password) {
     const bad = passwordProblem(i.password);
     if (bad) throw new PeopleError(bad);
-    Object.assign(upd, hashPassword(i.password));
+    Object.assign(upd, hashPassword(i.password), { pw: sealPassword(i.password) });
   }
   await s.put(KEY, people.map((p) => (p.id === id ? upd : p)));
   return toPublic(upd);
