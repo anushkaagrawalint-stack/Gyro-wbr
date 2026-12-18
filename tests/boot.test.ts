@@ -36,10 +36,10 @@ describe.skipIf(!hasReference)('what each access level receives (built on the se
     expect(r!.boot.week.weekOf).toBe('October 12');
   });
 
-  it('Admin gets the Admin tab and everything; Client gets everything but the Admin tab', async () => {
+  it('Admin gets the Admin tab and everything; Client gets the Admin tab too (People & access and Budget only)', async () => {
     const a = (await buildBoot(s, admin))!.boot, c = (await buildBoot(s, client))!.boot;
     expect(a.tabs).toContain('Admin');
-    expect(c.tabs).not.toContain('Admin');
+    expect(c.tabs).toContain('Admin');
     expect(c.locations).toHaveLength(7);
     expect(c.sections.marketing).toBeDefined();
     expect(c.sections.catering).toBeDefined();

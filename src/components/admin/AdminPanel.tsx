@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import type { Boot } from '@/lib/data/boot';
+import type { Role } from '@/lib/types';
 import './admin.css';
+import { BudgetScreen } from './BudgetScreen';
 import { CateringScreen } from './CateringScreen';
 import { DeliveryStatusScreen } from './DeliveryStatusScreen';
 import { FormattingScreen } from './FormattingScreen';
@@ -11,8 +13,9 @@ import { MappingScreen } from './MappingScreen';
 import { PeopleScreen } from './PeopleScreen';
 import { WeeksScreen } from './WeeksScreen';
 
-const SCREENS = ['Weeks & data', 'Catering', 'Delivery apps', 'Mapping', 'Locations', 'People & access', 'Formatting'] as const;
-type Screen = (typeof SCREENS)[number];
+const ADMIN_SCREENS = ['Weeks & data', 'Catering', 'Delivery apps', 'Mapping', 'Locations', 'People & access', 'Budget', 'Formatting'] as const;
+const OWNER_SCREENS = ['People & access', 'Budget'] as const;   // the owner (client login) only gets these two
+type Screen = (typeof ADMIN_SCREENS)[number];
 
 interface Props {
   boot: Boot;
@@ -22,7 +25,9 @@ interface Props {
 }
 
 export function AdminPanel({ boot, unmapped }: Props) {
-  const [screen, setScreen] = useState<Screen>('Weeks & data');
+  const isAdmin = boot.user.role === 'admin';
+  const SCREENS: readonly Screen[] = isAdmin ? ADMIN_SCREENS : OWNER_SCREENS;
+  const [screen, setScreen] = useState<Screen>(SCREENS[0]);
   return (
     <div className="adm">
       <div className="filters" style={{ justifyContent: 'space-between' }}>
@@ -33,7 +38,7 @@ export function AdminPanel({ boot, unmapped }: Props) {
           ))}
         </div>
       </div>
-      {unmapped > 0 && screen !== 'Mapping' && (
+      {isAdmin && unmapped > 0 && screen !== 'Mapping' && (
         <div className="msg warn">
           {unmapped} dining option{unmapped === 1 ? '' : 's'} in the week on screen {unmapped === 1 ? 'is' : 'are'} not mapped. Their sales are counted on the Unmapped line.{' '}
           <button className="btn ghost sm" onClick={() => setScreen('Mapping')}>Open Mapping</button>
@@ -44,7 +49,8 @@ export function AdminPanel({ boot, unmapped }: Props) {
       {screen === 'Delivery apps' && <DeliveryStatusScreen />}
       {screen === 'Mapping' && <MappingScreen />}
       {screen === 'Locations' && <LocationsScreen />}
-      {screen === 'People & access' && <PeopleScreen meEmail={boot.user.email} />}
+      {screen === 'People & access' && <PeopleScreen meEmail={boot.user.email} meRole={boot.user.role as Role} />}
+      {screen === 'Budget' && <BudgetScreen currentWeek={boot.week.weekStart} />}
       {screen === 'Formatting' && <FormattingScreen />}
     </div>
   );

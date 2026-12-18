@@ -10,6 +10,12 @@ export class PeopleError extends Error {}
 export const toPublic = (p: Person): PublicPerson => ({ id: p.id, email: p.email, name: p.name, role: p.role, locations: p.locations });
 const norm = (e: string) => e.trim().toLowerCase();
 
+/** Our own team's mail domain: an owner never sees, adds or edits these logins. */
+export const INTERNAL_DOMAIN = 'kutlerri.ai';
+export const isInternalEmail = (e: string) => norm(e || '').endsWith('@' + INTERNAL_DOMAIN);
+/** What an owner (client login) may see and manage: not admins and not @kutlerri.ai logins. */
+export const ownerCanManage = (p: { email: string; role: Role }) => p.role !== 'admin' && !isInternalEmail(p.email);
+
 export async function listPeople(s: Storage): Promise<Person[]> {
   return (await s.get<Person[]>(KEY)) ?? [];
 }

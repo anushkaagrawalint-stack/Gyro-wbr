@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { DASHBOARD_MARKUP } from '@/dashboard/markup';
 import type { Boot } from '@/lib/data/boot';
 import { AdminPanel } from './admin/AdminPanel';
-import { BudgetScreen } from './admin/BudgetScreen';
 
 type Labels = { weekLabels: (iso: string) => { no: number | string; range: string }; monthLabel: (iso: string) => string };
 
@@ -68,8 +67,7 @@ export function Dashboard({ boot, weeks, unmapped }: Props) {
           </select>,
           slots.month,
         )}
-      {slots.budget && boot.user.role !== 'location' && createPortal(<BudgetScreen currentWeek={boot.week.weekStart} />, slots.budget)}
-      {slots.admin && boot.user.role === 'admin' && createPortal(<AdminPanel boot={boot} weeks={weeks} unmapped={unmapped} />, slots.admin)}
+      {slots.admin && boot.user.role !== 'location' &&createPortal(<AdminPanel boot={boot} weeks={weeks} unmapped={unmapped} />, slots.admin)}
     </>
   );
 }
