@@ -36,5 +36,14 @@
   "locations": [],
   "salt": "83d2770af01fd0ec28e771584c4f204f",
   "hash": "eee23165832bb39c954e39a012c2784509f6d9d9a9f4d3fc4ba8593d121611240d7a8e059b2115bb14988901bc002362ad0bac50166ac6291322366d57bc8a04"
+ },
+ {
+  "id": "67aa8434-1e86-450f-afa1-5173506f8a40",
+  "email": "alex@gyrorepublic.com",
+  "name": "Alex",
+  "role": "client",
+  "locations": [],
+  "salt": "aea58e4ef17b09ae8cca53508304c78e",
+  "hash": "053132b1ac34c903f4445578d5c8271af0dac8181902e75fbbbe8e338f374b3387c331fbd05f8217666db3fac07f128d8b351188afdce46614ad8213b1d56a59"
  }
 ]
