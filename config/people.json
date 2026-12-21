@@ -43,7 +43,8 @@
   "name": "Alex",
   "role": "client",
   "locations": [],
-  "salt": "aea58e4ef17b09ae8cca53508304c78e",
-  "hash": "053132b1ac34c903f4445578d5c8271af0dac8181902e75fbbbe8e338f374b3387c331fbd05f8217666db3fac07f128d8b351188afdce46614ad8213b1d56a59"
+  "salt": "9d31aebf183b16da2b3a528e93ad8b8f",
+  "hash": "2c7f0d7c096aec5edca55bb789b4698afed34dabb41c93e1d7bbe8baa5acfadbb7b1a1c1f93d10e38d3aa058b8b0af40a99d787dd6d0b18a61b328ba2643784b",
+  "pw": "cl3Tjl80F+FDzpfx.RqncGB2vi68T3hZjfpTxIA==.ZNW0FVjq2Mk="
  }
 ]
