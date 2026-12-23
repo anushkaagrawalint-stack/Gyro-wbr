@@ -6,13 +6,17 @@ import type { Role, ViewTier } from '../types';
  * the UI uses the same helpers to hide what a person cannot do, but UI hiding is never the security.
  *
  *   Capability            Kutlerri  Super  Corporate  Franchise  General
- *   Open admin panel         Y        Y     Y(budget)    N         N
+ *   Open admin panel         Y     Y(budget/  Y(budget)    N         N
+ *                                   users)
  *   Manage users             Y        Y        N         N         N
  *   Edit mappings            Y        N        N         N         N
  *   Edit budget              Y        Y        Y         N         N
- *   Edit locations/data      Y        Y        N         N         N
+ *   Edit locations/data      Y        N        N         N         N
  *   View stored passwords    Y        N        N         N         N
  *   Location-scoped          N        N        N         Y         Y
+ *
+ * Super Admin and below only ever see Budget and Users in the admin panel; every other
+ * screen (weeks, catering, delivery apps, mapping, locations, formatting) is Kutlerri Admin only.
  */
 export const ROLES: Role[] = ['kutlerri_admin', 'super_admin', 'corporate_admin', 'franchise_mgr', 'general_mgr'];
 
@@ -35,9 +39,9 @@ export function tierOf(role: Role): ViewTier {
 export const isLocationScoped = (r: Role): boolean => r === 'franchise_mgr' || r === 'general_mgr';
 export const canOpenAdmin = (r: Role): boolean => !isLocationScoped(r);
 export const canManageUsers = (r: Role): boolean => r === 'kutlerri_admin' || r === 'super_admin';
-/** Weeks, catering, delivery apps, formatting - the general data/config screens. */
-export const canManageData = (r: Role): boolean => r === 'kutlerri_admin' || r === 'super_admin';
-export const canEditLocations = (r: Role): boolean => r === 'kutlerri_admin' || r === 'super_admin';
+/** Weeks, catering, delivery apps, formatting - the general data/config screens. Kutlerri Admin only. */
+export const canManageData = (r: Role): boolean => r === 'kutlerri_admin';
+export const canEditLocations = (r: Role): boolean => r === 'kutlerri_admin';
 export const canEditMappings = (r: Role): boolean => r === 'kutlerri_admin';
 export const canEditBudget = (r: Role): boolean => r === 'kutlerri_admin' || r === 'super_admin' || r === 'corporate_admin';
 export const canViewPasswords = (r: Role): boolean => r === 'kutlerri_admin';
