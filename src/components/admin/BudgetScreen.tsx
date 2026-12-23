@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FISCAL } from '@/lib/fiscal';
 import type { BudgetColMap, BudgetConfig, BudgetMode } from '@/lib/types';
 import './admin.css';
-import { api, errText, reloadDashboard } from './api';
+import { api, errText } from './api';
 import { money, Msg, Panel, type Status } from './ui';
 
 interface Line { id: string; name: string; category: string }
@@ -99,7 +99,7 @@ export function BudgetScreen({ currentWeek }: { currentWeek: string }) {
       }
       const r = await api<{ budget: BudgetConfig }>('/api/admin/budget', 'PUT', { mode, year, cols: out });
       setData((d) => (d ? { ...d, budget: r.budget } : d));
-      setStatus({ kind: 'ok', text: <>Budget confirmed: {mode === 'fiscal' ? `FY ${year}` : `calendar months ${year}`}. It is shared with the PMIX dashboard. <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard to see it</button></> });
+      setStatus({ kind: 'ok', text: `Budget confirmed: ${mode === 'fiscal' ? `FY ${year}` : `calendar months ${year}`}. It is shared with the PMIX dashboard. Use "Apply all & refresh" at the top to see it on the dashboard.` });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }

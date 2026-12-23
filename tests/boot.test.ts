@@ -12,14 +12,16 @@ import { DEFAULT_LOCATIONS } from '../src/lib/data/config';
 import { diningOptionsIn, parseWorkbook } from '../src/lib/workbook/parse';
 import { referenceMapping } from './helpers/fixtureMapping';
 import { embedded, hasReference, workbook } from './helpers/reference';
+import { memoryPeople } from './helpers/memoryPeople';
 
-const admin: PublicPerson = { id: 'a', email: 'a@x.com', name: 'A', role: 'admin', locations: [] };
-const client: PublicPerson = { ...admin, id: 'c', role: 'client' };
-const katy: PublicPerson = { ...admin, id: 'k', role: 'location', locations: ['Katy'] };
+const admin: PublicPerson = { id: 'a', email: 'a@x.com', name: 'A', role: 'super_admin', locations: [] };
+const client: PublicPerson = { ...admin, id: 'c', role: 'corporate_admin' };
+const katy: PublicPerson = { ...admin, id: 'k', role: 'general_mgr', locations: ['Katy'] };
 
 describe.skipIf(!hasReference)('what each access level receives (built on the server)', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'wbr-boot-'));
   const s = new LocalStorage(dir);
+  const ps = memoryPeople();
   const p = () => parseWorkbook(workbook(), DEFAULT_LOCATIONS);
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   beforeAll(async () => {
@@ -70,7 +72,7 @@ describe.skipIf(!hasReference)('what each access level receives (built on the se
     expect(new Set(k.sections.reviews!.so7_90.map((r) => r[1]))).toEqual(new Set(['Katy']));
     expect(Object.keys(k.locData.weekly.actual).sort()).toEqual(['All Locations', 'Katy', '__company']);
     // the other tabs' "All Locations" is the person's own total; the real company total is kept apart for the Location tab
-    const adminBoot = (await buildBoot(s, { id: 'x', email: 'x@x', name: 'x', role: 'admin', locations: [] }))!.boot;
+    const adminBoot = (await buildBoot(s, { id: 'x', email: 'x@x', name: 'x', role: 'super_admin', locations: [] }))!.boot;
     expect(k.locData.weekly.actual['All Locations'].total).toBeCloseTo(k.locData.weekly.actual.Katy.total, 2);
     expect(k.locData.weekly.actual.__company.total).toBeCloseTo(adminBoot.locData.weekly.actual['All Locations'].total, 2);
     expect(k.locData.weekly.actual.__company.total).toBeGreaterThan(k.locData.weekly.actual.Katy.total);
@@ -92,12 +94,12 @@ describe.skipIf(!hasReference)('what each access level receives (built on the se
 
   it('hidden locations disappear for everyone and All Locations becomes the sum of the rest', async () => {
     const locs = await loadLocations(s);
-    await saveLocationsWithMigration(s, locs.map((l) => (l.name === 'Spring' ? { ...l, hidden: true } : l)));
+    await saveLocationsWithMigration(s, locs.map((l) => (l.name === 'Spring' ? { ...l, hidden: true } : l)), {}, ps);
     const c = (await buildBoot(s, client))!.boot;
     expect(c.locations).not.toContain('Spring');
     const sum = c.locations.reduce((t, l) => t + c.locData.weekly.actual[l].total, 0);
     expect(c.locData.weekly.actual['All Locations'].total).toBeCloseTo(sum, 2);
-    await saveLocationsWithMigration(s, locs);
+    await saveLocationsWithMigration(s, locs, {}, ps);
   });
 
   it('shows Var vs LW from the previous week once it exists', async () => {
@@ -134,15 +136,15 @@ describe.skipIf(!hasReference)('what each access level receives (built on the se
 
   it('renaming a location carries through stored weeks and Location people', async () => {
     const { addPerson } = await import('../src/lib/auth/people');
-    await addPerson(s, { email: 'k@x.com', name: 'K', role: 'location', locations: ['Katy'], password: 'password1' }, ['Katy']);
+    await addPerson({ email: 'k@x.com', name: 'K', role: 'general_mgr', locations: ['Katy'], password: 'password1' }, ['Katy'], ps);
     const locs = await loadLocations(s);
-    await saveLocationsWithMigration(s, locs.map((l) => (l.name === 'Katy' ? { ...l, name: 'Katy West' } : l)), { Katy: 'Katy West' });
+    await saveLocationsWithMigration(s, locs.map((l) => (l.name === 'Katy' ? { ...l, name: 'Katy West' } : l)), { Katy: 'Katy West' }, ps);
     const w = (await getWeek(s, '2026-10-12'))!;
     expect(Object.keys(w.toast.weekly!.actual!)).toContain('Katy West');
     expect(Object.keys(w.toast.weekly!.actual!)).not.toContain('Katy');
     expect(w.reviews!.so7_90.some((r) => r[1] === 'Katy West')).toBe(true);
     const kw = (await buildBoot(s, { ...katy, locations: ['Katy West'] }))!.boot;
     expect(kw.locations).toEqual(['Katy West']);
-    await expect(saveLocationsWithMigration(s, locs.filter((l) => l.name !== 'Katy'))).rejects.toThrow(/no location/);
+    await expect(saveLocationsWithMigration(s, locs.filter((l) => l.name !== 'Katy'), {}, ps)).rejects.toThrow(/no location/);
   });
 });

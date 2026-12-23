@@ -1,16 +1,18 @@
 import { allowedLocations, tabsFor } from '../auth/access';
+import { tierOf } from '../auth/roles';
 import type { Storage } from '../storage';
 import { PLATFORMS, UNMAPPED, mappingIndex, loadDeliveryStatus, loadFormats, loadLocations, loadMapping } from './config';
 import { loadBudget } from './budget';
 import { addBudget, buildLocData, channelsFor, fillUnmapped, type Channel, type LocData } from './revenue';
 import { addDays, getWeek, latestWeekStart, listWeeks, sectionFor } from './weeks';
-import type { DeliveryStatus, FormatConfig, LoyaltyData, Mapping, PublicPerson, ReviewsData, UeAdRow, WeekData } from '../types';
+import type { DeliveryStatus, FormatConfig, LoyaltyData, Mapping, PublicPerson, ReviewsData, Role, UeAdRow, ViewTier, WeekData } from '../types';
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** The object the dashboard script reads as window.__BOOT__. Built per person and per week, on the server. */
 export interface Boot {
-  user: { email: string; role: string; name: string };
+  /** `role` is the legacy view tier the ported dashboard modules read; `capRole` is the real access role for the admin UI. */
+  user: { email: string; role: ViewTier; name: string; capRole: Role };
   tabs: string[];
   locations: string[];
   channels: Channel[];
@@ -142,7 +144,7 @@ export function companyTotals(visible: string[], s: Boot['sections']): Company {
 }
 
 /** Cuts every section down to what this person may see. Runs on the server, before anything is sent. */
-export function filterSections(role: PublicPerson['role'], allowed: string[], s: Boot['sections']): Boot['sections'] {
+export function filterSections(role: ViewTier, allowed: string[], s: Boot['sections']): Boot['sections'] {
   const out: Boot['sections'] = {};
   const ok = new Set(allowed);
   if (s.reviews) out.reviews = { so7_90: s.reviews.so7_90.filter((r) => ok.has(r[1])), so30: s.reviews.so30.filter((r) => ok.has(r[1])) };
@@ -206,13 +208,14 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const only = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([l]) => allowed.includes(l)));
   const deliveryStatus: DeliveryStatus = { ue: only(statusAll.ue), dd: only(statusAll.dd) };
   const base = { weeks: weeks.map((w) => ({ weekStart: w.weekStart, label: weekOfLabel(w.weekStart) })) };
-  const user = { email: person.email, role: person.role, name: person.name };
+  const tier = tierOf(person.role); // the dashboard ports read this; capRole keeps the real role for the admin UI
+  const user = { email: person.email, role: tier, capRole: person.role, name: person.name };
   const integrations: Record<string, string[]> = {};
   for (const p of PLATFORMS) integrations[p] = allowed.filter((l) => locCfg.find((c) => c.name === l)?.platforms.includes(p));
 
   if (!ws) {
     // nothing uploaded yet: an empty dashboard, so the admin can still reach the Admin tab
-    const boot: Boot = { user, tabs: tabsFor(person.role), locations: allowed, channels: channelsFor(mapping, false), locData: {}, integrations, sections: {}, week: { weekOf: '-', weekStart: '' }, asOf: {}, formats, deliveryStatus, ...(person.role === 'location' ? {} : { mapping }) };
+    const boot: Boot = { user, tabs: tabsFor(person.role), locations: allowed, channels: channelsFor(mapping, false), locData: {}, integrations, sections: {}, week: { weekOf: '-', weekStart: '' }, asOf: {}, formats, deliveryStatus, ...(tier === 'location' ? {} : { mapping }) };
     return { boot, ...base, unmapped: [] };
   }
   const week = (await getWeek(s, ws)) as WeekData;
@@ -249,28 +252,28 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
       return [m?.category ?? UNMAPPED, m?.line ?? UNMAPPED, name, amt, cnt] as [string, string, string, number, number];
     })]));
   }
-  const filtered = filterSections(person.role, allowed, sections);
+  const filtered = filterSections(tier, allowed, sections);
   if (prev && (prev.tpd != null || prev.ueAds != null)) {
-    const pf = filterSections(person.role, allowed, { ...(prev.tpd != null ? { tpd: prev.tpd } : {}), ...(prev.ueAds != null ? { ueAds: prev.ueAds } : {}) });
+    const pf = filterSections(tier, allowed, { ...(prev.tpd != null ? { tpd: prev.tpd } : {}), ...(prev.ueAds != null ? { ueAds: prev.ueAds } : {}) });
     filtered.prev = { tpd: pf.tpd, ueAds: pf.ueAds };
   }
   let tabs = tabsFor(person.role);
   // a location login only gets the Catering tab when catering outreach is tracked at one of their stores
-  if (person.role === 'location' && !Object.keys((filtered.catering as Obj | undefined)?.location?.locations ?? {}).length) tabs = tabs.filter((t) => t !== 'Catering');
-  const shown = (k: string) => (k === 'marketing' ? person.role !== 'location' : k === 'catering' ? tabs.includes('Catering') : true);
+  if (tier === 'location' && !Object.keys((filtered.catering as Obj | undefined)?.location?.locations ?? {}).length) tabs = tabs.filter((t) => t !== 'Catering');
+  const shown = (k: string) => (k === 'marketing' ? tier !== 'location' : k === 'catering' ? tabs.includes('Catering') : true);
   for (const k of Object.keys(asOf)) if (!shown(k)) delete asOf[k];
 
   let company: Company | undefined, league: Boot['league'], prevLeague: Boot['prevLeague'];
-  if (person.role !== 'location' && prev) {
+  if (tier !== 'location' && prev) {
     // last week's ranking needs every store's figures of the week before (the Scorecard's rank arrows); never Marketing, Discounts or the loyalty campaigns
     const psec: Obj = {};
     for (const k of ['reviews', 'tpd', 'loyalty', 'audit', 'retention', 'scoreInputs', 'ueAds'] as const) { const f = await sectionFor(s, prev, k); if (f) (psec as Obj)[k] = f.data; }
     const pf = filterSections('client', visible, psec as Boot['sections']);
     prevLeague = { week: { weekOf: weekOfLabel(prev.weekStart), weekStart: prev.weekStart }, locations: [...allowed], integrations: Object.fromEntries(Object.entries(integrations).map(([p, ls]) => [p, [...ls]])), locData: buildLocData(prev, { allowed: visible, mapping }).locData, sections: pf.loyalty ? { ...pf, loyalty: { ...pf.loyalty, campaigns: [], locCampaigns: undefined } } : pf };
   }
-  if (person.role === 'location') {
+  if (tier === 'location') {
     // the Scorecard ranks every store, so it needs every store's figures (the same data an owner login gets)
-    const all = await buildBoot(s, { ...person, role: 'client', locations: [] }, ws);
+    const all = await buildBoot(s, { ...person, role: 'corporate_admin', locations: [] }, ws);
     if (all) {
       const { marketing: _m, discounts: _d, loyalty, ...sec } = all.boot.sections;   // the ranking never needs Marketing or the loyalty campaigns
       league = { locations: all.boot.locations, integrations: all.boot.integrations, locData: all.boot.locData, sections: { ...sec, ...(loyalty ? { loyalty: { ...loyalty, campaigns: [], locCampaigns: undefined } } : {}) } };
@@ -286,7 +289,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   }
   const boot: Boot = {
     user, tabs, locations: allowed, channels: channelsFor(mapping, hasUnmapped), locData, integrations,
-    sections: filtered, company, ...(league ? { league } : {}), ...(prevLeague ? { prevLeague } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(person.role === 'location' ? {} : { mapping }),
+    sections: filtered, company, ...(league ? { league } : {}), ...(prevLeague ? { prevLeague } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(tier === 'location' ? {} : { mapping }),
   };
   return { boot, ...base, unmapped: unmappedOptions };
 }

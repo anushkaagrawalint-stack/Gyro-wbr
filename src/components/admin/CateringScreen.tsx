@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { LocationConfig, WeekIndexEntry } from '@/lib/types';
 import { readWorkbookBuffer } from '@/lib/workbook/parse';
 import { parseCateringWorkbook, type CateringData, type CateringCounts } from '@/lib/workbook/catering';
-import { api, errText, reloadDashboard } from './api';
+import { api, errText } from './api';
 import { Msg, Panel, type Status } from './ui';
 
 const n = (v: number | null | undefined) => (v == null ? '-' : Math.round(v).toLocaleString('en-US'));
@@ -55,7 +55,8 @@ export function CateringScreen({ currentWeek }: { currentWeek: string }) {
     setBusy(true); setStatus(null);
     try {
       await api('/api/admin/catering', 'POST', { weekStart: target, catering: data });
-      reloadDashboard(target);
+      setStatus({ kind: 'ok', text: `Saved to the week of ${target}. Use "Apply all & refresh" at the top to see it on the dashboard.` });
+      setBusy(false);
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); setBusy(false); }
   }
 

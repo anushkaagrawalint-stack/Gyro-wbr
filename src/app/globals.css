@@ -301,8 +301,8 @@ tr.tot td{background:#f5f3ff;border-top:2px solid var(--line)}
 
 /* one set of text sizes everywhere, taken from the Overview tab:
    labels 10, small notes 11, body text and table cells 12, first table column 13, titles 11, big numbers 28 */
-table.ctr td{font-size:12px}
-table.ctr td:first-child{font-size:13px}
+table.ctr td{font-size:16px}
+table.ctr td:first-child{font-size:17px}
 .pc{font-size:11px}
 .muted-line,.mut{font-size:12px}
 .lc-bl,.lc-vr,.lc-m .top,.lc-prog .top,.lc-fn,.lc-roas,.lc-plat .hd,.lc-empty,.lc-legend.col{font-size:12px}
@@ -310,18 +310,18 @@ table.ctr td:first-child{font-size:13px}
 .lc-fns h4,.lv-h4,.lc-stats small,.lc-ring small{font-size:10px}
 
 /* Marketing campaign tables: larger text than the other tables */
-#view-marketing table th{font-size:12px}
-#view-marketing table td,#view-marketing table.ctr td{font-size:14px}
-#view-marketing table td:first-child,#view-marketing table.ctr td:first-child{font-size:15px}
-#view-marketing .pc{font-size:12px}
-#view-marketing td>span[style*="9.7px"]{font-size:14px !important}   /* campaign names in the Loyalty Marketing table are inline-styled small */
+#view-marketing table th{font-size:13px}
+#view-marketing table td,#view-marketing table.ctr td{font-size:16px}
+#view-marketing table td:first-child,#view-marketing table.ctr td:first-child{font-size:17px}
+#view-marketing .pc{font-size:13px}
+#view-marketing td>span[style*="9.7px"]{font-size:15px !important}   /* campaign names in the Loyalty Marketing table are inline-styled small */
 #view-marketing .vp{font-size:12px}
 
 /* Catering tables: same larger text as the Marketing tables */
-#view-catering table th{font-size:12px}
-#view-catering table td,#view-catering table.ctr td{font-size:14px}
-#view-catering table td:first-child,#view-catering table.ctr td:first-child{font-size:15px}
-#view-catering .pc{font-size:12px}
+#view-catering table th{font-size:13px}
+#view-catering table td,#view-catering table.ctr td{font-size:16px}
+#view-catering table td:first-child,#view-catering table.ctr td:first-child{font-size:17px}
+#view-catering .pc{font-size:13px}
 
 /* catering: the Outbound metrics table keeps its Metrics column in view while scrolling sideways, and ends with a Total column set slightly apart */
 #ctMetrics table.ctr th:first-child,#ctMetrics table.ctr td:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line)}
@@ -366,3 +366,74 @@ table.ctr td:first-child{font-size:13px}
 .kinfo-pop b{display:block;margin-bottom:4px;font-size:12.5px}
 .kinfo-pop p{margin:0 0 6px}.kinfo-pop p:last-child{margin-bottom:0}
 .kinfo-pop .dn{font-weight:700;color:var(--accent)}
+
+/* ===== Presentation pass (2026-12): larger, more legible type and tighter spacing =====
+   This block is appended last so it overrides the sizes/padding set above. Remove it to
+   return to the previous look. No DOM/structure changes, so e2e-parity is unaffected. */
+body{zoom:.88;font-size:16px;line-height:1.45}
+main{padding:16px 30px 36px}
+.hdr{padding:14px 30px}
+.hdr h1{font-size:22px}
+.hdr .sub{font-size:13px}
+.tab{padding:12px 20px;font-size:16px}
+.eyebrow{font-size:12px;margin:2px 0 10px}
+
+/* KPI cards: a touch larger and closer together */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:0 0 16px}
+.kpi{padding:16px 20px}
+.kpi .k{font-size:11px}
+.kpi .v{font-size:33px;margin:7px 0 4px}
+.kpi .d{font-size:13px}
+
+/* panels and the gaps between the stacked sections */
+.panel{padding:16px 20px;margin-bottom:14px}
+.panel-h{margin-bottom:12px}
+.panel-h h3,.t-title{font-size:12px}
+.ov-two,.ct-grid,.lc-grid5{gap:16px;margin-bottom:14px}
+
+/* tables: bigger body text and bigger column labels, same tidy rows */
+table{font-size:16.5px}
+th{font-size:13px;padding:10px 13px}
+td{font-size:16px;padding:10px 13px}
+td:first-child{font-size:17px}
+
+/* location scorecard tiles and hero */
+.lc-tile{padding:16px 20px}
+.lc-tile .v{font-size:33px}
+.lc-hero{padding:18px 24px;margin-bottom:14px}
+
+/* Discounts tab: its two charts carry little, so keep them compact and cut the empty space
+   (the donut no longer floats in a tall, wide box). Scoped so other tabs are unchanged. */
+#view-discounts .chartbox{height:230px}
+#view-discounts .donutbox{height:230px;max-width:360px}
+
+/* Scorecard headers: each metric label carries its weight inline, like "Opus Audit Score (15 pts)".
+   Keep the whole header on one line so the "(N pts)" never drops to an orphaned second line and
+   looks broken; the ranking table scrolls sideways if the columns need the room. */
+#view-scorecard table th{white-space:nowrap}
+
+/* Scorecard ranking table: keep Rank, Location and Score in view while the metric columns scroll
+   sideways. Scoped with :has() to the wide ranking table (8+ header cells) so the narrow
+   "How the Score Works" table is untouched. Fixed column widths (border-box) so the three frozen
+   columns' left offsets line up exactly. */
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(-n+3),
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(-n+3){position:sticky;background:var(--card)}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(-n+3){background:var(--bg);z-index:3}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(-n+3){z-index:2}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table tr.tot td:nth-child(-n+3){background:#f5f3ff}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(1),
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(1){left:0;width:70px}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(2),
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(2){left:70px;width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(3),
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(3){left:280px;width:130px;box-shadow:2px 0 0 var(--line)}
+
+/* Match the navbar and the rest of the chrome to the larger table type: the tab navigation,
+   the segmented toggles, the dropdowns, the section eyebrows, the week pills and the muted
+   sub-lines were still at ~12px and read small next to the bigger tables. */
+.tab{font-size:17.5px}
+.seg button{font-size:16px}
+.sel{font-size:16px}
+.eyebrow{font-size:14px}
+.muted-line,.mut{font-size:14px}
+.hdr .pill{font-size:14px}

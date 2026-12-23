@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check:dashboard": "node scripts/check-dashboard.mjs",
     "seed": "tsx scripts/seed-embedded.ts",
+    "migrate:users": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/migrate-users-to-db.ts",
     "sample": "tsx scripts/dev-load-sample.ts",
     "e2e:parity": "node scripts/e2e-parity.mjs",
     "e2e:access": "node scripts/e2e-access.mjs"

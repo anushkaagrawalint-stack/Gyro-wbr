@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UNMAPPED, validateMapping } from '@/lib/data/config';
 import type { Mapping } from '@/lib/types';
-import { api, errText, reloadDashboard } from './api';
+import { api, errText } from './api';
 import { money, Msg, Panel, type Status } from './ui';
 
 interface Seen { name: string; netSales: number; lastWeek: string }
@@ -42,7 +42,7 @@ export function MappingScreen() {
       validateMapping(draft);
       const r = await api<{ mapping: Mapping }>('/api/admin/mapping', 'PUT', { mapping: draft });
       setSaved(r.mapping); setDraft(clone(r.mapping));
-      setStatus({ kind: 'ok', text: <>Saved. It applies to every week. <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard</button></> });
+      setStatus({ kind: 'ok', text: 'Saved. It applies to every week. Use "Apply all & refresh" at the top to update the dashboard.' });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }
