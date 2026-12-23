@@ -142,12 +142,23 @@ export function ezBy(EZ){
     const st = stars[String(x[iO]).trim()] ?? parseFloat(x[iR]); if (!isNaN(st)) { o.rs += st; o.rn++; } });
   return by;
 }
+// ezCater headline figures of a week's ez data (this week's, or the week before's): sales, orders, AOV and order accuracy (100% - issues / orders)
+export function ezTotals(EZ){
+  if (!EZ?.perf) return {};
+  const by = ezBy(EZ);
+  LOCATIONS.forEach(l => { by[l] ||= { sales: 0, orders: 0, rs: 0, rn: 0 }; });
+  const names = LOCATIONS.concat(Object.keys(by).filter(l => !LOCATIONS.includes(l)));
+  const sales = names.reduce((s, l) => s + by[l].sales, 0), ord = names.reduce((s, l) => s + by[l].orders, 0);
+  const O = EZ.ops; let err = null;
+  if (O) { const oI = O.head.findIndex(h => h.toLowerCase() === 'issue count'); err = O.rows.reduce((t, x) => t + (parseFloat(x[oI]) || 0), 0); }
+  return { sales, ord, aov: div(sales, ord), acc: err != null && ord ? 100 - err / ord * 100 : null };
+}
 export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
   let kp = '', html = '';
   if(tpMode==='ez'){                                                                     // ezCater: one performance table built from the Performance and Reviews tabs
-    const EZ = DATA.tpd?.ez || {}, P = EZ.perf, R = EZ.reviews;
+    const EZ = DATA.tpd?.ez || {}, P = EZ.perf, R = EZ.reviews, O = EZ.ops;
     if (!P) html = '<section class="card panel"><div class="panel-h"><span class="t-title">ezCater</span></div><p class="note">No ezCater data in this week.</p></section>';
     else {
       const by = ezBy(EZ);
@@ -155,17 +166,24 @@ export function renderTpd(){
       const names = LOCATIONS.concat(Object.keys(by).filter(l => !LOCATIONS.includes(l)));
       const T = names.reduce((t, l) => ({ sales: t.sales + by[l].sales, orders: t.orders + by[l].orders, rs: t.rs + by[l].rs, rn: t.rn + by[l].rn }), { sales: 0, orders: 0, rs: 0, rn: 0 });
       const row = (n, o) => [n, T_m0(o.sales), T_n(o.orders), T_m0(o.orders ? div(o.sales, o.orders) : 0), o.rn ? T_rp(div(o.rs, o.rn)) : 'NA'];   // AOV = sales / orders
-      kp = kcard('Total Sales', T_m0(T.sales), '&nbsp;') + kcard('Number of Orders', T_n(T.orders), '&nbsp;') + kcard('AOV', T_m0(div(T.sales, T.orders)), '&nbsp;');
-      html = tpTable('ezCater Performance', ['Location', 'Sales', 'Order Volume', 'AOV', 'Rating'], names.map(l => row(l, by[l])), row('All Stores', T));
-      // the EzCater (Ops) tab: one row per delivery with its Issue Count and Issue List. Every location is listed, with or without rows in the week
-      const O = EZ.ops;
+      // the EzCater (Ops) tab: one row per delivery with its Issue Count and Issue List. Every location is listed, with or without rows in the week.
+      // Aggregated here (before the cards) so the issues feed both the Order Accuracy card and the Operations table.
+      let op = null, oT = null;
       if (O) {
-        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), oL = ox('issue list'), op = {};
+        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), oL = ox('issue list');
+        op = {};
         LOCATIONS.forEach(l => { op[l] = { err: 0, types: [] }; });
         O.rows.forEach(x => { const o = op[x[oS]] ||= { err: 0, types: [] }, k = parseFloat(x[oI]) || 0, t = String(x[oL] ?? '').trim(); o.err += k; if (t && t !== '--' && !o.types.includes(t)) o.types.push(t); });
+        oT = Object.values(op).reduce((t, o) => ({ err: t.err + o.err, types: t.types.concat(o.types.filter(x => !t.types.includes(x))) }), { err: 0, types: [] });
+      }
+      const ezAcc = oT && T.orders ? 100 - oT.err / T.orders * 100 : null;   // company order accuracy = 100% - (total issues / total orders); '-' when the week has no ezCater Ops tab
+      const ezAov = div(T.sales, T.orders), fp = DATA.prev?.tpd?.ez ? ezTotals(DATA.prev.tpd.ez) : {};   // fp: last week's ezCater figures, when the week before is in the dashboard
+      kp = kcard('Total Sales', T_m0(T.sales), vsLW('m', T.sales, fp.sales)) + kcard('Number of Orders', T_n(T.orders), vsLW('n', T.orders, fp.ord)) +
+           kcard('AOV', T_m0(ezAov), vsLW('m', ezAov, fp.aov)) + kcard('Order Accuracy', ezAcc == null ? DASH : T_p1(ezAcc), vsLW('r', ezAcc, fp.acc));
+      html = tpTable('ezCater Performance', ['Location', 'Sales', 'Order Volume', 'AOV', 'Rating'], names.map(l => row(l, by[l])), row('All Stores', T));
+      if (O) {
         const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const oRow = (n, o, ord) => { const er = ord ? o.err / ord * 100 : null; return [n, er == null ? 'NA' : T_p1(er), er == null ? 'NA' : T_p1(100 - er), T_n(o.err), o.types.length ? esc(o.types.join('; ')) : '-']; };   // error rate = errors / orders of the location; accuracy = 100% - error rate
-        const oT = Object.values(op).reduce((t, o) => ({ err: t.err + o.err, types: t.types.concat(o.types.filter(x => !t.types.includes(x))) }), { err: 0, types: [] });
         html += tpTable('ezCater Operations', ['Location', 'Error Rate %', 'Accuracy', 'Orders With Error', 'Error Type'], Object.keys(op).map(l => oRow(l, op[l], by[l]?.orders)), oRow('All Stores', oT, T.orders));
       }
     }

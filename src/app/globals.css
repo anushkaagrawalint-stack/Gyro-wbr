@@ -428,6 +428,17 @@ td:first-child{font-size:17px}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(3),
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(3){left:280px;width:130px;box-shadow:2px 0 0 var(--line)}
 
+/* "All KPIs" compact view: each section is a bordered panel (accent top border, uppercase header)
+   holding its real KPI cards side by side, split by dividers. Panels are laid exactly two to a row
+   (.sc-row), the two sharing the row by card count. The cloned cards keep every figure and variance badge. */
+#scKpiAll .sc-secs{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+#scKpiAll .sc-row{display:flex;gap:14px;align-items:stretch}
+#scKpiAll .sc-sec{min-width:0;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 1px 2px rgba(60,30,120,.04)}
+#scKpiAll .sc-sec-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--label);padding:11px 16px;border-bottom:1px solid var(--line)}
+#scKpiAll .sc-sec .kpis{gap:0;margin:0}
+#scKpiAll .sc-sec .kpi{border:0;border-radius:0;box-shadow:none;border-left:1px solid var(--line);padding:14px 16px}
+#scKpiAll .sc-sec .kpi:first-child{border-left:0}
+
 /* Match the navbar and the rest of the chrome to the larger table type: the tab navigation,
    the segmented toggles, the dropdowns, the section eyebrows, the week pills and the muted
    sub-lines were still at ~12px and read small next to the bigger tables. */

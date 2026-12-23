@@ -86,7 +86,9 @@ export function renderCatering(){
     kc('% Calls Connected', ctFmt(ctVal(cur,'pctConn'),'p'), `<span>No. of connects: ${nn(cur.connected)}</span>`) +
     kc('% Meaningful Conversations', ctFmt(ctVal(cur,'pct90'),'p'), `<span>No. of meaningful conversations: ${nn(cur.over90)}</span>`) +
     kc('MQLs', nn(cur.mqls), '&nbsp;') +
-    (cur.ordersPaid > 0 ? kc('Order Value', ctFmt(cur.valuePaid,'$'), `<span>No. of orders: ${nn(cur.ordersPaid)}</span>`) : '') : '';
+    (per
+      ? (cur.ordersPaid > 0 ? kc('Order Value', ctFmt(cur.valuePaid,'$'), `<span>No. of orders: ${nn(cur.ordersPaid)}</span>`) : '')   // periodic: one combined card, only when the period had paid orders
+      : kc('Order Value', ctFmt(cur.valuePaid ?? 0,'$'), '&nbsp;') + kc('No. of Orders', nn(cur.ordersPaid ?? 0), '&nbsp;')) : '';         // weekly: two separate cards, always shown (a week with no paid orders reads $0 / 0)
 
   document.getElementById('ctMetrics').innerHTML = W.length ? ctTable('Outbound Catering Team - Input & Output Metrics', per ? 'Fiscal periods (4-4-5 calendar). Counts are the sum of the weeks in each period; percentages are recalculated from those sums. Blank paid values count as $0 when there were no paid orders.' : '',
     ['Metrics', ...W.map(w => per ? w.week : 'Week of '+w.week), 'Total'],

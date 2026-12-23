@@ -10,11 +10,15 @@
    The company row uses the average of the locations' values for each metric, scored the same way.
    Metrics marked live: false have no data source yet; they are listed in "How the Score Works" and are added as their sources are set.
    ========================================================================= */
-import { BOOT, Chart, DATA, LOCATIONS, css, grid, pct, weekLabels } from './core';
-import { T_ms, T_p1, kcard, tpTable } from './tpd';
+import { BOOT, Chart, DATA, LOCATIONS, css, grid, pct, pill, weekLabels } from './core';
+import { T_ms, T_p1, kcard, renderTpd, tpTable } from './tpd';
 import { locCalc, locSel } from './location';
 import { withLeague, withPrevWeek } from './league';
-import { RW_ORDER, rwRows, rwStats } from './reviews';
+import { RW_ORDER, renderReviews, rwRows, rwStats } from './reviews';
+import { render as renderOverview } from './overview';
+import { renderLoyalty } from './loyalty';
+import { renderMarketing } from './marketing';
+import { renderCatering } from './catering';
 
 const ok = v => v != null && !isNaN(v) && isFinite(v);
 const blend = (a, b, wa, wb) => { const x = ok(a) && wa ? [a, wa] : null, y = ok(b) && wb ? [b, wb] : null; if (x && y) return (x[0] * x[1] + y[0] * y[1]) / (x[1] + y[1]); return x ? x[0] : y ? y[0] : null; };   // two delivery apps, weighted by their orders
@@ -103,26 +107,75 @@ export function scoreCompany(rows) {
 }
 
 // every KPI card the other tabs show, copied as they stand now (the copies carry no ids, so the tabs' own cards are never confused with them)
-const KPI_VIEWS = [['Overview', 'overview'], ['Reviews & Ratings', 'reviews'], ['3rd Party Delivery', 'tpd'], ['Loyalty', 'loyalty'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
+// order chosen so the panels pair two to a row like the compact layout: (Overview, 3rd Party Delivery), (Loyalty Members & Sales, Loyalty App vs Web), (Reviews, Marketing Loyalty), (Marketing Catering, Catering)
+const KPI_VIEWS = [['Overview', 'overview'], ['3rd Party Delivery', 'tpd'], ['Loyalty', 'loyalty'], ['Reviews & Ratings', 'reviews'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
 const storeOf = () => (BOOT.user?.role === 'client' || BOOT.user?.role === 'admin' || BOOT.user?.role === 'location') && locSel !== 'All Locations' ? locSel : null;   // an owner who picked one store in the top bar
 function fillKpis() {
   const box = document.getElementById('scKpiAll');
   if (!box) return;
   box.innerHTML = '';
   const SUB = { 'ly-members': 'Members & Sales', 'ly-channel': 'App vs Web', 'mk-catering': 'Catering Marketing', 'mk-loyalty': 'Loyalty Marketing' };   // the sub tab a group of cards sits in
-  let shown = '';
   const store = storeOf();
+  // ---- last week's figure for each card, to add an up/down vs last week where a card has none ----
+  // Only the company view, and only the views the server sends last week for (prevLeague carries Overview via
+  // Toast sales, reviews, tpd, loyalty, marketing and catering; never the Summary, and the loyalty campaigns are
+  // stripped so Loyalty Marketing has no last week). We never invent a number: re-render those (hidden) tabs on
+  // last week's data, read each card's value, then put the tabs back. Each render is guarded on its own so a tab
+  // that is absent (e.g. no Catering) or that errors only loses its own deltas, not every section's.
+  const num = el => { if (!el) return null; const t = (el.textContent || '').replace(/[^0-9.\-]/g, ''); if (t === '' || t === '-' || t === '.') return null; const n = parseFloat(t); return isFinite(n) ? n : null; };
+  const snap = v => [...(v?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi')).map(x => [...x.querySelectorAll('.kpi')].map(c => num(c.querySelector('.v'))));
+  const RENDER = { overview: renderOverview, reviews: renderReviews, tpd: renderTpd, loyalty: renderLoyalty, marketing: renderMarketing, catering: renderCatering };
+  const PREV_IDS = Object.keys(RENDER);
+  let prevVals = null;
+  if (!store && BOOT.prevLeague) {
+    prevVals = {};
+    const each = (fn) => PREV_IDS.forEach(pid => { if (!document.getElementById('view-' + pid)) return; try { fn(pid); } catch { delete prevVals[pid]; } });
+    try { withPrevWeek(() => each(pid => { RENDER[pid](); prevVals[pid] = snap(document.getElementById('view-' + pid)); })); } catch { prevVals = null; }
+    each(pid => RENDER[pid]());   // restore the live tabs to the reported week
+  }
+  // the real KPI cards are cloned as they are (every figure and variance badge kept); each section becomes one
+  // bordered panel with its cards laid side by side and split by dividers. Panels are laid exactly two to a row
+  // (the two share the row by card count), so the view reads as a tidy grid of rows (compact view).
+  const wrap = document.createElement('div');
+  wrap.className = 'sc-secs';
+  box.appendChild(wrap);
+  const panels = [];
   KPI_VIEWS.forEach(([label, id]) => {
     if (store && (id === 'marketing' || id === 'location')) return;   // not specific to a store
     const v = document.getElementById('view-' + id), lv = v?.querySelector(':scope > .lv');
     const secs = [...((store && lv ? lv : v)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi'));   // one store: that store's own cards
-    secs.forEach(x => {
+    secs.forEach((x, si) => {
       const sub = Object.keys(SUB).find(k => x.closest('#' + k));
       const name = sub ? `${label} · ${SUB[sub]}` : id === 'tpd' && !(store && lv) ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}` : label;
-      if (name !== shown) { const h = document.createElement('div'); h.className = 'eyebrow'; h.style.margin = '18px 0 8px'; h.textContent = name; box.appendChild(h); shown = name; }
-      const cp = x.cloneNode(true); cp.removeAttribute('id'); cp.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); box.appendChild(cp);
+      const n = x.querySelectorAll('.kpi').length;
+      const panel = document.createElement('div');
+      panel.className = 'sc-sec';
+      panel.style.flex = `${n} 1 0`;   // within its row the panel takes a share of the width equal to its card count
+      const h = document.createElement('div'); h.className = 'sc-sec-h'; h.textContent = name; panel.appendChild(h);
+      const cp = x.cloneNode(true); cp.removeAttribute('id'); cp.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      cp.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+      // the "i" info button is already on each cloned card (cardinfo.ts adds it to every KPI card and the Scorecard copies); nothing to add here
+      const pv = prevVals?.[id]?.[si];   // last week's values for this section, in card order
+      if (pv) [...cp.querySelectorAll('.kpi')].forEach((c, ci) => {
+        const prev = pv[ci], cur = num(c.querySelector('.v')), d = c.querySelector('.d');
+        if (prev == null || prev === 0 || cur == null) return;
+        if (d && /vs (LW|last|prior)/i.test(d.textContent || '')) return;   // already shows a week-over-week change
+        const badge = `${pill((cur / prev - 1) * 100)} vs last wk`;
+        if (!d) { const nd = document.createElement('div'); nd.className = 'd'; nd.innerHTML = badge; c.appendChild(nd); }
+        else if (!(d.textContent || '').trim()) d.innerHTML = badge;
+        else d.insertAdjacentHTML('beforeend', '<br>' + badge);
+      });
+      panel.appendChild(cp);
+      panels.push(panel);
     });
   });
+  for (let i = 0; i < panels.length; i += 2) {   // exactly two panels per row (the last row may hold one)
+    const rowEl = document.createElement('div');
+    rowEl.className = 'sc-row';
+    rowEl.appendChild(panels[i]);
+    if (panels[i + 1]) rowEl.appendChild(panels[i + 1]);
+    wrap.appendChild(rowEl);
+  }
 }
 
 let scChart = null;
@@ -130,8 +183,11 @@ export function renderScorecard() {
   const host = document.getElementById('view-scorecard');
   if (!host) return;
   // last week's ranking (scored the way that week was scored), worked out before this week's so the Service Speed target left behind is this week's
-  const prevOrder = withPrevWeek(() => { const o = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM; return (o ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)).filter(x => x.score != null).map(x => x.loc); });
+  const prevRows = withPrevWeek(() => { const o = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM; return (o ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)); });
+  const prevRanked = (prevRows || []).filter(x => x.score != null);
+  const prevOrder = prevRows ? prevRanked.map(x => x.loc) : null;
   const prevRank = prevOrder ? Object.fromEntries(prevOrder.map((l, i) => [l, i + 1])) : {};
+  const prevScore = Object.fromEntries(prevRanked.map(r => [r.loc, r.score]));   // last week's score per location
   const mv = (loc, rank) => { const p = prevRank[loc], d = p && rank ? p - rank : 0; return d > 0 ? ` <span style="color:#16a34a;font-weight:700;white-space:nowrap" title="Up ${d} since last week's scorecard">▲ ${d}</span>` : d < 0 ? ` <span style="color:#dc2626;font-weight:700;white-space:nowrap" title="Down ${-d} since last week's scorecard">▼ ${-d}</span>` : ''; };   // green arrow: moved up since last week; red: dropped
   const wl = weekLabels(DATA.weekly?.meta?.weekStart), old =(DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = withLeague(() => old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : SC_METRICS, store = storeOf(), mine = store ? rows.find(r => r.loc === store) : null, myRank = mine && mine.score != null ? rows.indexOf(mine) + 1 : null;   // the new scorecard shows every metric, Prime Cost too (empty until its sheet is in)
   const f1 = v => v == null ? '-' : v.toFixed(1);
@@ -149,12 +205,38 @@ export function renderScorecard() {
     SC_METRICS.map(m => [SC_PILLARS[m.p][0], m.label, `${m.w} pts`, m.tlabel, m.best === 'high' ? 'Higher' : 'Lower']),
     ['Total', '', `${SC_METRICS.reduce((t, m) => t + m.w, 0)} pts`, '', '']);
   const top = ranked[0], low = ranked[ranked.length - 1];
+  const avgScore = ranked.length ? ranked.reduce((t, x) => t + x.score, 0) / ranked.length : null;
+  const prevCo = (!old && prevRows) ? withPrevWeek(() => scoreCompany(scoreLocations(LOCATIONS)).score) : null;   // last week's company score
+  // a small coloured up/down arrow for a score change
+  const arrow = (d, u = '') => (d == null || Math.abs(d) < 0.05) ? '' : d > 0
+    ? `<span style="color:#16a34a;font-weight:700;font-size:13px">\u25b2 ${Math.abs(d).toFixed(1)}${u}</span>`
+    : `<span style="color:#dc2626;font-weight:700;font-size:13px">\u25bc ${Math.abs(d).toFixed(1)}${u}</span>`;
+  const coDelta = (co && prevCo != null) ? co.score - prevCo : null;
+  const topDelta = top && prevScore[top.loc] != null ? top.score - prevScore[top.loc] : null;
+  const belowCo = (co && low) ? co.score - low.score : null;   // how far the lowest sits below the company
+  const spread = top && low && top !== low ? top.score - low.score : null;
+  const prevSpread = prevRanked.length > 1 ? prevRanked[0].score - prevRanked[prevRanked.length - 1].score : null;
+  // biggest mover: the location whose score moved most vs last week's scorecard
+  const moves = ranked.map(r => prevScore[r.loc] != null ? { loc: r.loc, d: r.score - prevScore[r.loc] } : null).filter(Boolean);
+  const mover = moves.length ? moves.reduce((a, b) => Math.abs(b.d) > Math.abs(a.d) ? b : a) : null;
+  const coA = arrow(coDelta), topA = arrow(topDelta), moverA = arrow(mover?.d);
+  const sub = t => `<span>${t}</span>`;
+  // single-store view keeps its three cards; All Locations shows the five-card summary row (Company Score, Top, Lowest, Spread, Biggest Mover)
+  const topCardsHtml = store
+    ? kcard(store + ' Score', f1(mine?.score), sub(`out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}`)) + kcard('Rank', myRank ? '#' + myRank + mv(store, myRank) : '-', sub(`of ${ranked.length} location${ranked.length === 1 ? '' : 's'}`)) + (old ? kcard('Average Score', f1(avgScore), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`)) : kcard('Company Score', f1(co.score), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`)))
+    : old
+      ? kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? sub(`Score ${f1(top.score)} out of 100`) : sub('-')) + kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? sub(`Score ${f1(low.score)} out of 100`) : sub('-')) + kcard('Average Score', f1(avgScore), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`))
+      : kcard('Company Score', `${f1(co.score)}${coA ? ' ' + coA : ''}`, sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`))
+        + kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? sub(`${f1(top.score)}${topA ? ' · ' + topA + ' vs last wk' : ' out of 100'}`) : sub('-'))
+        + kcard('Lowest Location', low && low !== top ? low.loc : '-', low && low !== top ? sub(`${f1(low.score)}${belowCo != null ? ` · <span style="color:#dc2626">${f1(belowCo)} below company</span>` : ''}`) : sub('-'))
+        + kcard('Spread (Top \u2013 Lowest)', spread != null ? f1(spread) : '-', sub(`pts${prevSpread != null ? ` · was ${f1(prevSpread)} last wk` : ''}`))
+        + kcard('Biggest Mover', mover ? mover.loc : '-', mover ? sub(moverA ? `${moverA} vs last wk` : 'steady vs last wk') : sub('-'));
+  const chartPanel = `<section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>`;
+  // one full-width row of summary cards; the Score by Location chart sits below (company view only)
+  const topBlock = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${topCardsHtml}</section>`;
   host.innerHTML = `<div class="filters" style="justify-content:space-between"><div><span class="eyebrow" style="margin:0">Scorecard${store ? ' · ' + store : ''}</span><div class="muted-line" style="margin:2px 0 0">Week ${wl.no} (${wl.range}) · ${old ? '7-day performance' : 'Only Profitability is not scored yet'}</div></div></div>
-    <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-      ${store ? kcard(store + ' Score', f1(mine?.score), `<span>out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}</span>`) + kcard('Rank', myRank ? '#' + myRank + mv(store, myRank) : '-', `<span>of ${ranked.length} location${ranked.length === 1 ? '' : 's'}</span>`) : kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? `<span>Score ${f1(top.score)} out of 100</span>` : '<span>-</span>') + kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? `<span>Score ${f1(low.score)} out of 100</span>` : '<span>-</span>')}
-      ${old ? kcard('Average Score', f1(ranked.length ? ranked.reduce((t, x) => t + x.score, 0) / ranked.length : null), `<span>${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked</span>`) : kcard('Company Score', f1(co.score), `<span>${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked</span>`)}
-    </section>
-    ${store ? "" : `<section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>`}
+    ${topBlock}
+    ${store ? '' : chartPanel}
     ${compRow ? tpTable(store ? store + ' Ranking' : 'Location Ranking', head, rankRows, coRow).replace('</tbody>', () => `<tr class="tot">${compRow.map(c => `<td>${c}</td>`).join('')}</tr></tbody>`) : tpTable(store ? store + ' Ranking' : 'Location Ranking', head, rankRows, coRow)}
     ${store ? '' : weights}
     ${old ? '' : '<div id="scKpiAll"></div>'}`;

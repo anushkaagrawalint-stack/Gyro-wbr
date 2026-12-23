@@ -265,9 +265,10 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
 
   let company: Company | undefined, league: Boot['league'], prevLeague: Boot['prevLeague'];
   if (tier !== 'location' && prev) {
-    // last week's ranking needs every store's figures of the week before (the Scorecard's rank arrows); never Marketing, Discounts or the loyalty campaigns
+    // last week's figures of the week before: the Scorecard's rank arrows, and the "All KPIs" vs-last-week badges
+    // (Overview via locData, plus reviews, tpd, loyalty, marketing and catering). The loyalty campaigns are stripped below; Discounts stay out.
     const psec: Obj = {};
-    for (const k of ['reviews', 'tpd', 'loyalty', 'audit', 'retention', 'scoreInputs', 'ueAds'] as const) { const f = await sectionFor(s, prev, k); if (f) (psec as Obj)[k] = f.data; }
+    for (const k of ['reviews', 'tpd', 'loyalty', 'marketing', 'catering', 'audit', 'retention', 'scoreInputs', 'ueAds'] as const) { const f = await sectionFor(s, prev, k); if (f) (psec as Obj)[k] = f.data; }
     const pf = filterSections('client', visible, psec as Boot['sections']);
     prevLeague = { week: { weekOf: weekOfLabel(prev.weekStart), weekStart: prev.weekStart }, locations: [...allowed], integrations: Object.fromEntries(Object.entries(integrations).map(([p, ls]) => [p, [...ls]])), locData: buildLocData(prev, { allowed: visible, mapping }).locData, sections: pf.loyalty ? { ...pf, loyalty: { ...pf.loyalty, campaigns: [], locCampaigns: undefined } } : pf };
   }
