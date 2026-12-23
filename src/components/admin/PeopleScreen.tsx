@@ -1,28 +1,33 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { assignableRoles, canEditUser, canViewPasswords, isLocationScoped, ROLE_LABEL } from '@/lib/auth/roles';
 import type { PublicPerson, Role } from '@/lib/types';
 import { api, errText } from './api';
 import { Msg, Panel, type Status } from './ui';
 
-const ROLE_LABEL: Record<Role, string> = { admin: 'Admin', client: 'Owner', location: 'Manager' };
 const ROLE_HELP: Record<Role, string> = {
-  admin: 'Everything, plus the full Admin tab.',
-  client: 'All locations. Admin tab with People & access and Budget only.',
-  location: 'Only the chosen locations. Marketing shows only their own loyalty campaigns.',
+  kutlerri_admin: 'Everything, including editing mappings and viewing stored passwords. Internal only.',
+  super_admin: 'Manage users, edit budget and locations. Cannot edit mappings or view passwords.',
+  corporate_admin: 'Admin panel, budget only. Sees all locations.',
+  franchise_mgr: 'Only the chosen locations. Marketing shows only their own loyalty campaigns.',
+  general_mgr: 'Only the chosen locations. Marketing shows only their own loyalty campaigns.',
 };
 const INTERNAL_DOMAIN = 'kutlerri.ai';
 const split = (e: string) => { const i = e.lastIndexOf('@'); return i < 0 ? { user: e, domain: '' } : { user: e.slice(0, i), domain: e.slice(i + 1) }; };
 
 interface Form { email: string; name: string; role: Role; locations: string[]; password: string }
-const blank: Form = { email: '', name: '', role: 'client', locations: [], password: '' };
+// same order the list endpoint uses (lower(name), id), so a locally-patched row lands where a refetch would put it
+const byName = (a: PublicPerson, b: PublicPerson) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id);
 
 export function PeopleScreen({ meEmail, meRole }: { meEmail: string; meRole: Role }) {
-  const isAdmin = meRole === 'admin';
-  const roles = (Object.keys(ROLE_LABEL) as Role[]).filter((r) => isAdmin || r !== 'admin');
-  // an owner's new people default to the owner's own company domain
+  const assignable = assignableRoles(meRole);           // the access types this person may hand out
+  const canInternal = meRole === 'kutlerri_admin';      // only a Kutlerri Admin may use an @kutlerri.ai email
+  const canReveal = canViewPasswords(meRole);           // only a Kutlerri Admin may reveal stored passwords
+  // a new person defaults to the actor's own company domain (unless the actor is internal)
   const ownDomain = split(meEmail).domain;
-  const defaultDomain = !isAdmin && ownDomain !== INTERNAL_DOMAIN ? ownDomain : '';
+  const defaultDomain = ownDomain !== INTERNAL_DOMAIN ? ownDomain : '';
+  const blank: Form = { email: '', name: '', role: assignable[0] ?? 'general_mgr', locations: [], password: '' };
   const [people, setPeople] = useState<PublicPerson[]>([]);
   const [locations, setLocations] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>(null);
@@ -43,18 +48,32 @@ export function PeopleScreen({ meEmail, meRole }: { meEmail: string; meRole: Rol
       const d = domain.trim().replace(/^@/, '');
       if (!form.email.trim() || !d) throw new Error('Enter the email name and its domain (the part after @).');
       const email = `${form.email.trim()}@${d}`;
-      if (!isAdmin && email.toLowerCase().endsWith('@' + INTERNAL_DOMAIN)) throw new Error('That email domain is not available to you.');
+      if (!canInternal && email.toLowerCase().endsWith('@' + INTERNAL_DOMAIN)) throw new Error('That email domain is not available to you.');
       const body = { ...form, email };
-      if (editing) await api(`/api/admin/people/${editing}`, 'PUT', body);
-      else await api('/api/admin/people', 'POST', body);
-      setStatus({ kind: 'ok', text: editing ? 'Saved.' : `Added ${email}.` });
-      setForm(blank); setDomain(defaultDomain); setEditing(null); await load();
+      if (editing) {
+        // result-returning: patch the one row from the server's reply, no whole-list refetch
+        const r = await api<{ person: PublicPerson }>(`/api/admin/people/${editing}`, 'PUT', body);
+        setPeople((cur) => cur.map((x) => (x.id === editing ? r.person : x)).sort(byName));
+        setShown(({ [editing]: _, ...rest }) => rest); // a changed password invalidates any revealed value
+        setStatus({ kind: 'ok', text: 'Saved.' });
+      } else {
+        const r = await api<{ person: PublicPerson; emailed?: boolean }>('/api/admin/people', 'POST', body);
+        setPeople((cur) => [...cur, r.person].sort(byName));
+        setStatus({ kind: 'ok', text: `Added ${email}.${r.emailed ? ' A welcome email with the sign-in details was sent.' : ''}` });
+      }
+      setForm(blank); setDomain(defaultDomain); setEditing(null);
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }
   async function remove(p: PublicPerson) {
     if (!window.confirm(`Remove ${p.name} (${p.email})? They will be signed out and lose access.`)) return;
-    try { await api(`/api/admin/people/${p.id}`, 'DELETE'); setStatus({ kind: 'ok', text: `Removed ${p.email}.` }); await load(); } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
+    try {
+      await api(`/api/admin/people/${p.id}`, 'DELETE');
+      setPeople((cur) => cur.filter((x) => x.id !== p.id));
+      setShown(({ [p.id]: _, ...rest }) => rest);
+      if (editing === p.id) { setEditing(null); setForm(blank); setDomain(defaultDomain); }
+      setStatus({ kind: 'ok', text: `Removed ${p.email}.` });
+    } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
   }
   const startEdit = (p: PublicPerson) => { const e = split(p.email); setEditing(p.id); setForm({ email: e.user, name: p.name, role: p.role, locations: p.locations, password: '' }); setDomain(e.domain); window.scrollTo(0, 0); };
   const [shown, setShown] = useState<Record<string, string>>({});
@@ -81,10 +100,11 @@ export function PeopleScreen({ meEmail, meRole }: { meEmail: string; meRole: Rol
             </div>
             <input type="password" placeholder={editing ? 'New password (leave blank to keep)' : 'Password (8+ characters)'} aria-label="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="new-password" />
             <select className="sel" aria-label="Access type" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
-              {roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+              {/* when editing, keep the person's current role in the list even if it is not normally assignable (e.g. a Kutlerri Admin editing another Kutlerri Admin) */}
+              {(editing ? Array.from(new Set<Role>([form.role, ...assignable])) : assignable).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
             </select>
             <div className="note">{ROLE_HELP[form.role]}</div>
-            {form.role === 'location' && (
+            {isLocationScoped(form.role) && (
               <div className="row">
                 {locations.map((l) => <label key={l} className="chk"><input type="checkbox" checked={form.locations.includes(l)} onChange={() => toggleLoc(l)} />{l}</label>)}
               </div>
@@ -102,12 +122,12 @@ export function PeopleScreen({ meEmail, meRole }: { meEmail: string; meRole: Rol
                   <tr key={p.id}>
                     <td>{p.name}{p.email === meEmail && <b> (You)</b>}<div className="note">{p.email}</div>{shown[p.id] !== undefined && <div className="note">Password: <b>{shown[p.id]}</b></div>}</td>
                     <td>{ROLE_LABEL[p.role]}</td>
-                    <td>{p.role === 'location' ? p.locations.join(', ') : 'All'}</td>
+                    <td>{isLocationScoped(p.role) ? p.locations.join(', ') : 'All'}</td>
                     <td>
                       <div className="row end">
-                        {isAdmin && <button className="btn ghost sm" onClick={() => reveal(p)}>{shown[p.id] !== undefined ? 'Hide password' : 'Show password'}</button>}
-                        <button className="btn ghost sm" onClick={() => startEdit(p)}>Edit / reset password</button>
-                        <button className="btn danger sm" disabled={p.email === meEmail} title={p.email === meEmail ? 'You cannot remove yourself' : ''} onClick={() => remove(p)}>Remove</button>
+                        {canReveal && <button className="btn ghost sm" onClick={() => reveal(p)}>{shown[p.id] !== undefined ? 'Hide password' : 'Show password'}</button>}
+                        {canEditUser(meRole, p.role) && <button className="btn ghost sm" onClick={() => startEdit(p)}>Edit / reset password</button>}
+                        {canEditUser(meRole, p.role) && <button className="btn danger sm" disabled={p.email === meEmail} title={p.email === meEmail ? 'You cannot remove yourself' : ''} onClick={() => remove(p)}>Remove</button>}
                       </div>
                     </td>
                   </tr>

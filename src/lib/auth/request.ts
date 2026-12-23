@@ -1,17 +1,16 @@
 import { cookies } from 'next/headers';
-import { storage } from '../storage';
-import type { PublicPerson } from '../types';
+import type { PublicPerson, Role } from '../types';
 import { ensureFirstAdmin, getPerson, toPublic } from './people';
+import { canEditBudget, canEditLocations, canEditMappings, canManageData, canManageUsers, canViewPasswords } from './roles';
 import { COOKIE_NAME, readSessionToken } from './session';
 
-/** The signed-in person, re-read from storage on every request (so a removed person loses access at once). */
+/** The signed-in person, re-read from the database on every request (so a removed person loses access at once). */
 export async function currentPerson(): Promise<PublicPerson | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   const sess = readSessionToken(token);
   if (!sess) return null;
-  const s = storage();
-  await ensureFirstAdmin(s);
-  const p = await getPerson(s, sess.uid);
+  await ensureFirstAdmin();
+  const p = await getPerson(sess.uid);
   return p ? toPublic(p) : null;
 }
 
@@ -31,18 +30,25 @@ export async function requirePerson(req: Request): Promise<PublicPerson> {
   return p;
 }
 
-export async function requireAdmin(req: Request): Promise<PublicPerson> {
+/** Checks a capability server-side (re-read from the DB), returning the signed-in person. */
+async function requireCap(req: Request, ok: (r: Role) => boolean, msg = 'Not allowed.'): Promise<PublicPerson> {
   const p = await requirePerson(req);
-  if (p.role !== 'admin') throw new HttpError(403, 'Admins only.');
+  if (!ok(p.role)) throw new HttpError(403, msg);
   return p;
 }
 
-/** The owner (client login) or an admin: the people who may type in the budget. */
-export async function requireOwner(req: Request): Promise<PublicPerson> {
-  const p = await requirePerson(req);
-  if (p.role !== 'admin' && p.role !== 'client') throw new HttpError(403, 'Not allowed.');
-  return p;
-}
+/** Manage users (Kutlerri or Super Admin): the People & access screen. */
+export const requireManageUsers = (req: Request) => requireCap(req, canManageUsers, 'Not allowed to manage users.');
+/** General data/config screens: weeks, catering, delivery apps, formatting (Kutlerri or Super Admin). */
+export const requireManageData = (req: Request) => requireCap(req, canManageData, 'Not allowed.');
+/** Edit the store-locations config (Kutlerri or Super Admin). */
+export const requireEditLocations = (req: Request) => requireCap(req, canEditLocations, 'Not allowed to edit locations.');
+/** Edit the dining-option mapping (Kutlerri Admin only). */
+export const requireEditMappings = (req: Request) => requireCap(req, canEditMappings, 'Only a Kutlerri Admin can edit the mapping.');
+/** Type in the budget (Kutlerri, Super or Corporate Admin). */
+export const requireEditBudget = (req: Request) => requireCap(req, canEditBudget, 'Not allowed to edit the budget.');
+/** Reveal a stored password (Kutlerri Admin only). */
+export const requireViewPasswords = (req: Request) => requireCap(req, canViewPasswords, 'Only a Kutlerri Admin can view passwords.');
 
 /** Wraps a route handler: HttpError and expected domain errors become JSON with the right status. */
 export function handle<A extends unknown[]>(fn: (...a: A) => Promise<Response>) {
@@ -54,7 +60,7 @@ export function handle<A extends unknown[]>(fn: (...a: A) => Promise<Response>) 
       const name = (e as Error)?.constructor?.name;
       if (name === 'WeekConflict') return Response.json({ error: (e as Error).message, conflict: true }, { status: 409 });
       if (name === 'UnmappedError') return Response.json({ error: (e as Error).message, unmapped: (e as unknown as { unmapped: unknown }).unmapped }, { status: 422 });
-      if (name === 'PeopleError' || name === 'ConfigError' || name === 'WeekError') return Response.json({ error: (e as Error).message }, { status: 400 });
+      if (name === 'PeopleError' || name === 'ConfigError' || name === 'WeekError' || name === 'ResetError') return Response.json({ error: (e as Error).message }, { status: 400 });
       console.error(e);
       return Response.json({ error: 'Something went wrong on the server.' }, { status: 500 });
     }

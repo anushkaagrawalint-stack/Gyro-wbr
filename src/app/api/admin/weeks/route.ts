@@ -1,4 +1,4 @@
-import { handle, json, requireAdmin } from '@/lib/auth/request';
+import { handle, json, requireManageData } from '@/lib/auth/request';
 import { publishWeek, removeWeek } from '@/lib/data/admin';
 import { loadMapping } from '@/lib/data/config';
 import { unmappedIn } from '@/lib/data/revenue';
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 /** GET: all weeks, or one week's summary with ?week=YYYY-MM-DD. */
 export const GET = handle(async (req: Request) => {
-  await requireAdmin(req);
+  await requireManageData(req);
   const s = storage();
   const week = new URL(req.url).searchParams.get('week');
   if (!week) return json({ weeks: await listWeeks(s) });
@@ -36,14 +36,14 @@ export const GET = handle(async (req: Request) => {
 
 /** POST { week, replace?, allowUnmapped? }: publish (or replace) a week that the browser read from the workbook. */
 export const POST = handle(async (req: Request) => {
-  await requireAdmin(req);
+  await requireManageData(req);
   const body = (await req.json().catch(() => null)) as { week?: unknown; replace?: boolean; allowUnmapped?: boolean } | null;
   if (!body?.week) throw new WeekError('No week received.');
   return json(await publishWeek(storage(), body.week, { replace: !!body.replace, allowUnmapped: !!body.allowUnmapped }));
 });
 
 export const DELETE = handle(async (req: Request) => {
-  await requireAdmin(req);
+  await requireManageData(req);
   const week = new URL(req.url).searchParams.get('week') ?? '';
   if (!isIsoDate(week)) throw new WeekError('Bad week.');
   await removeWeek(storage(), week);

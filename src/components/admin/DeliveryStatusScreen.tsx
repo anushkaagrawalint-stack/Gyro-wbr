@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { DD_STATUSES, UE_STATUSES, type DeliveryStatus, type LocationConfig } from '@/lib/types';
-import { api, errText, reloadDashboard } from './api';
+import { api, errText } from './api';
 import { Msg, Panel, type Status } from './ui';
 
 type Side = 'dd' | 'ue';
@@ -29,7 +29,7 @@ export function DeliveryStatusScreen() {
     try {
       const r = await api<{ status: DeliveryStatus }>('/api/admin/delivery-status', 'PUT', { status: st });
       setSt(r.status);
-      setStatus({ kind: 'ok', text: <>Saved. <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard to see the trophies</button></> });
+      setStatus({ kind: 'ok', text: 'Saved. Use "Apply all & refresh" at the top to see the trophies on the dashboard.' });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 const input: React.CSSProperties = {
@@ -56,6 +57,9 @@ export default function LoginPage() {
             <button type="submit" disabled={busy} style={{ width: '100%', height: 52, border: 0, borderRadius: 14, background: '#7c3aed', color: '#fff', fontSize: 16, fontWeight: 700, cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1, fontFamily: 'inherit' }}>
               {busy ? 'Signing in...' : 'Sign In'}
             </button>
+            <p style={{ margin: '20px 0 0', textAlign: 'center', fontSize: 14 }}>
+              <Link href="/forgot" style={{ color: '#7c3aed', fontWeight: 600, textDecoration: 'none' }}>Forgot your password?</Link>
+            </p>
           </form>
         </div>
       </div>

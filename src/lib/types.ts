@@ -1,13 +1,21 @@
 /** Shared types for the WBR app. Pure data, safe to import from browser and server code. */
 
-export type Role = 'admin' | 'client' | 'location';
+/** The five access roles. Capabilities live in `auth/roles.ts`. */
+export type Role = 'kutlerri_admin' | 'super_admin' | 'corporate_admin' | 'franchise_mgr' | 'general_mgr';
+
+/**
+ * The legacy 3-way "view tier" the ported dashboard modules (src/dashboard/*) read as `BOOT.user.role`.
+ * Roles map down to a tier in boot.ts so those parity-guarded modules never change: admin = sees everything,
+ * client = all locations with a limited admin panel, location = only assigned stores.
+ */
+export type ViewTier = 'admin' | 'client' | 'location';
 
 export interface Person {
   id: string;
   email: string;
   name: string;
   role: Role;
-  /** Only used when role === 'location': the locations this person may see. */
+  /** Only used for the location-scoped roles (franchise_mgr / general_mgr): the locations this person may see. */
   locations: string[];
   salt: string;
   hash: string;

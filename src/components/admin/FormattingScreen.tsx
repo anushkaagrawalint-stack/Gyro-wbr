@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { FormatConfig, FormatOp, FormatRule } from '@/lib/types';
-import { api, errText, reloadDashboard } from './api';
+import { api, errText } from './api';
 import { Msg, Panel, type Status } from './ui';
 
 interface TableInfo { title: string; columns: string[]; rows: string[] }
@@ -69,7 +69,7 @@ export function FormattingScreen() {
     try {
       await api('/api/admin/formats', 'PUT', { formats });
       setDirty(false);
-      setStatus({ kind: 'ok', text: <>Saved. <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard to see the colours</button></> });
+      setStatus({ kind: 'ok', text: 'Saved. Use "Apply all & refresh" at the top to see the colours on the dashboard.' });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }

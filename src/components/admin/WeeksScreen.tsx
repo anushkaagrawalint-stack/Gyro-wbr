@@ -125,7 +125,9 @@ export function WeeksScreen({ currentWeek }: { currentWeek: string }) {
     try {
       const week = { weekStart, workbook: fileName, toast: parsed.toast, reviews: parsed.reviews, loyalty: parsed.loyalty, marketing: parsed.marketing, ueAds: parsed.ueAds, audit: parsed.audit, retention: parsed.retention, discounts: parsed.discounts, scoreInputs: parsed.scoreInputs, tpd: parsed.tpd };
       await api('/api/admin/weeks', 'POST', { week, replace, allowUnmapped });
-      reloadDashboard(weekStart);
+      await refresh();
+      setStatus({ kind: 'ok', text: `Saved the week of ${weekStart}. Use "Apply all & refresh" at the top to open it on the dashboard.` });
+      setBusy(false);
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setStatus({ kind: 'warn', text: <>{e.message} <button className="btn sm" onClick={() => publish(true, allowUnmapped)}>Replace it</button></> });
       else setStatus({ kind: 'err', text: errText(e) });
@@ -140,7 +142,8 @@ export function WeeksScreen({ currentWeek }: { currentWeek: string }) {
     if (!window.confirm(`Delete the week of ${w}? This cannot be undone.`)) return;
     try {
       await api(`/api/admin/weeks?week=${w}`, 'DELETE');
-      if (w === currentWeek) reloadDashboard(); else { setView(null); await refresh(); setStatus({ kind: 'ok', text: `Deleted the week of ${w}.` }); }
+      setView(null); await refresh();
+      setStatus({ kind: 'ok', text: `Deleted the week of ${w}.${w === currentWeek ? ' Use "Apply all & refresh" at the top to update the dashboard.' : ''}` });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
   }
 

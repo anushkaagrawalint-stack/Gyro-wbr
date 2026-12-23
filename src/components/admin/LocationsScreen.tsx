@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { LocationConfig } from '@/lib/types';
-import { api, errText, reloadDashboard } from './api';
+import { api, errText } from './api';
 import { Msg, Panel, type Status } from './ui';
 
 /** A row remembers the name it had when loaded, so a rename can be carried through to stored weeks. */
@@ -33,7 +33,7 @@ export function LocationsScreen() {
       const body = rows.map(({ was: _w, ...l }) => ({ ...l, name: l.name.trim() }));
       await api('/api/admin/locations', 'PUT', { locations: body, renames });
       await load();
-      setStatus({ kind: 'ok', text: <>Saved. <button className="btn sm" onClick={() => reloadDashboard()}>Refresh the dashboard</button></> });
+      setStatus({ kind: 'ok', text: 'Saved. Use "Apply all & refresh" at the top to update the dashboard.' });
     } catch (e) { setStatus({ kind: 'err', text: errText(e) }); }
     setBusy(false);
   }

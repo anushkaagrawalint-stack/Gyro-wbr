@@ -1,50 +1,68 @@
 import { randomUUID } from 'node:crypto';
-import type { Storage } from '../storage';
 import type { Person, PublicPerson, Role } from '../types';
 import { hashPassword, openPassword, passwordProblem, sealPassword, verifyPassword } from './password';
+import { isUniqueViolation, pgPeopleStore, type PeopleStore } from './peopleStore';
+import { ROLES, canManageUsers, isLocationScoped } from './roles';
 
-const KEY = 'config/people.json';
-
+export type { PeopleStore } from './peopleStore';
 export class PeopleError extends Error {}
 
 export const toPublic = (p: Person): PublicPerson => ({ id: p.id, email: p.email, name: p.name, role: p.role, locations: p.locations });
 const norm = (e: string) => e.trim().toLowerCase();
 
-/** Our own team's mail domain: an owner never sees, adds or edits these logins. */
+/** Our own team's mail domain. @kutlerri.ai accounts, and every Kutlerri Admin, are visible only to a Kutlerri Admin. */
 export const INTERNAL_DOMAIN = 'kutlerri.ai';
 export const isInternalEmail = (e: string) => norm(e || '').endsWith('@' + INTERNAL_DOMAIN);
-/** What an owner (client login) may see and manage: not admins and not @kutlerri.ai logins. */
-export const ownerCanManage = (p: { email: string; role: Role }) => p.role !== 'admin' && !isInternalEmail(p.email);
 
-export async function listPeople(s: Storage): Promise<Person[]> {
-  return (await s.get<Person[]>(KEY)) ?? [];
+/** May `actor` see `target` in the People list? A Kutlerri Admin sees everyone; a Super Admin sees everyone but @kutlerri.ai / Kutlerri Admin accounts. */
+export function canSeeUser(actor: Role, target: { email: string; role: Role }): boolean {
+  if (!canManageUsers(actor)) return false;
+  if (actor === 'kutlerri_admin') return true;
+  return !isInternalEmail(target.email) && target.role !== 'kutlerri_admin';
 }
 
-/** Creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when nobody exists yet. */
-export async function ensureFirstAdmin(s: Storage, env: Record<string, string | undefined> = process.env): Promise<void> {
-  const people = await listPeople(s);
-  if (people.length > 0) return;
+export async function listPeople(store: PeopleStore = pgPeopleStore): Promise<Person[]> {
+  return store.list();
+}
+
+export async function getPerson(id: string, store: PeopleStore = pgPeopleStore): Promise<Person | null> {
+  return store.get(id);
+}
+
+/** People who can manage users (Kutlerri or Super Admin) - there must always be at least one. */
+async function managerCount(store: PeopleStore): Promise<number> {
+  return (await store.list()).filter((p) => canManageUsers(p.role)).length;
+}
+
+/** Creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when nobody exists yet: @kutlerri.ai -> Kutlerri Admin, else Super Admin. */
+export async function ensureFirstAdmin(env: Record<string, string | undefined> = process.env, store: PeopleStore = pgPeopleStore): Promise<void> {
+  if ((await store.list()).length > 0) return;
   const email = env.ADMIN_EMAIL, password = env.ADMIN_PASSWORD;
   if (!email || !password) return;
   if (passwordProblem(password)) throw new PeopleError('ADMIN_PASSWORD must be at least 8 characters.');
-  await s.put(KEY, [{ id: randomUUID(), email: norm(email), name: 'Admin', role: 'admin', locations: [], ...hashPassword(password), pw: sealPassword(password) } satisfies Person]);
+  const { salt, hash } = hashPassword(password);
+  const role: Role = isInternalEmail(email) ? 'kutlerri_admin' : 'super_admin';
+  const admin: Person = { id: randomUUID(), email: norm(email), name: 'Admin', role, locations: [], salt, hash, pw: sealPassword(password) };
+  try {
+    await store.put(admin);
+  } catch (e) {
+    if (!isUniqueViolation(e)) throw e; // another request created it first; fine
+  }
 }
 
-export async function authenticate(s: Storage, email: string, password: string): Promise<Person | null> {
-  await ensureFirstAdmin(s);
-  const p = (await listPeople(s)).find((x) => x.email === norm(email));
+export async function authenticate(email: string, password: string, store: PeopleStore = pgPeopleStore): Promise<Person | null> {
+  await ensureFirstAdmin(process.env, store);
+  const p = await store.getByEmail(norm(email));
   // verify against a dummy hash when the email is unknown so timing does not reveal which emails exist
   if (!p) { verifyPassword(password, '00', hashPassword('x', '00').hash); return null; }
-  return verifyPassword(password, p.salt, p.hash) ? p : null;
+  if (!verifyPassword(password, p.salt, p.hash)) return null;
+  void store.markLogin(p.id).catch(() => {}); // best-effort; never block the sign-in
+  return p;
 }
 
 /** The stored password of one person, or null when it was set before passwords were kept (reset it to make it viewable) or the key is missing. */
-export async function revealPassword(s: Storage, id: string): Promise<string | null> {
-  return openPassword((await getPerson(s, id))?.pw);
-}
-
-export async function getPerson(s: Storage, id: string): Promise<Person | null> {
-  return (await listPeople(s)).find((x) => x.id === id) ?? null;
+export async function revealPassword(id: string, store: PeopleStore = pgPeopleStore): Promise<string | null> {
+  return openPassword((await store.get(id))?.pw);
 }
 
 export interface PersonInput { email: string; name: string; role: Role; locations?: string[]; password?: string }
@@ -52,56 +70,79 @@ export interface PersonInput { email: string; name: string; role: Role; location
 function validate(i: PersonInput, knownLocations: string[]): void {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.email || '')) throw new PeopleError('Enter a valid email address.');
   if (!i.name?.trim()) throw new PeopleError('Enter a name.');
-  if (!['admin', 'client', 'location'].includes(i.role)) throw new PeopleError('Choose an access type.');
-  if (i.role === 'location') {
-    if (!i.locations?.length) throw new PeopleError('Choose at least one location for a Location person.');
+  if (!ROLES.includes(i.role)) throw new PeopleError('Choose an access type.');
+  if (isLocationScoped(i.role)) {
+    if (!i.locations?.length) throw new PeopleError('Choose at least one location for a location-scoped manager.');
     const bad = i.locations.filter((l) => !knownLocations.includes(l));
     if (bad.length) throw new PeopleError(`Unknown location: ${bad.join(', ')}`);
   }
 }
 
-export async function addPerson(s: Storage, i: PersonInput, knownLocations: string[]): Promise<PublicPerson> {
+export async function addPerson(i: PersonInput, knownLocations: string[], store: PeopleStore = pgPeopleStore): Promise<PublicPerson> {
   validate(i, knownLocations);
   const bad = passwordProblem(i.password ?? '');
   if (bad) throw new PeopleError(bad);
-  const people = await listPeople(s);
-  if (people.some((p) => p.email === norm(i.email))) throw new PeopleError('Someone with that email already exists.');
-  const p: Person = { id: randomUUID(), email: norm(i.email), name: i.name.trim(), role: i.role, locations: i.role === 'location' ? i.locations! : [], ...hashPassword(i.password!), pw: sealPassword(i.password!) };
-  await s.put(KEY, [...people, p]);
+  if (await store.getByEmail(norm(i.email))) throw new PeopleError('Someone with that email already exists.');
+  const { salt, hash } = hashPassword(i.password!);
+  const p: Person = { id: randomUUID(), email: norm(i.email), name: i.name.trim(), role: i.role, locations: isLocationScoped(i.role) ? i.locations! : [], salt, hash, pw: sealPassword(i.password!) };
+  try {
+    await store.put(p);
+  } catch (e) {
+    if (isUniqueViolation(e)) throw new PeopleError('Someone with that email already exists.');
+    throw e;
+  }
   return toPublic(p);
 }
 
-export async function updatePerson(s: Storage, id: string, i: Partial<PersonInput>, actorId: string, knownLocations: string[]): Promise<PublicPerson> {
-  const people = await listPeople(s);
-  const cur = people.find((p) => p.id === id);
+export async function updatePerson(id: string, i: Partial<PersonInput>, actorId: string, knownLocations: string[], store: PeopleStore = pgPeopleStore): Promise<PublicPerson> {
+  const cur = await store.get(id);
   if (!cur) throw new PeopleError('Person not found.');
   const next = { email: i.email ?? cur.email, name: i.name ?? cur.name, role: (i.role ?? cur.role) as Role, locations: i.locations ?? cur.locations };
   validate(next, knownLocations);
-  if (people.some((p) => p.id !== id && p.email === norm(next.email))) throw new PeopleError('Someone with that email already exists.');
-  if (cur.role === 'admin' && next.role !== 'admin') {
-    if (id === actorId) throw new PeopleError('You cannot remove your own admin access.');
-    if (people.filter((p) => p.role === 'admin').length <= 1) throw new PeopleError('There must always be at least one admin.');
+  const clash = await store.getByEmail(norm(next.email));
+  if (clash && clash.id !== id) throw new PeopleError('Someone with that email already exists.');
+  if (canManageUsers(cur.role) && !canManageUsers(next.role)) {
+    if (id === actorId) throw new PeopleError('You cannot remove your own user-management access.');
+    if (await managerCount(store) <= 1) throw new PeopleError('There must always be at least one admin who can manage users.');
   }
-  const upd: Person = { ...cur, email: norm(next.email), name: next.name.trim(), role: next.role, locations: next.role === 'location' ? next.locations : [] };
+  const upd: Person = { ...cur, email: norm(next.email), name: next.name.trim(), role: next.role, locations: isLocationScoped(next.role) ? next.locations : [] };
   if (i.password) {
     const bad = passwordProblem(i.password);
     if (bad) throw new PeopleError(bad);
     Object.assign(upd, hashPassword(i.password), { pw: sealPassword(i.password) });
   }
-  await s.put(KEY, people.map((p) => (p.id === id ? upd : p)));
+  await store.put(upd);
   return toPublic(upd);
 }
 
-export async function removePerson(s: Storage, id: string, actorId: string): Promise<void> {
-  const people = await listPeople(s);
-  const cur = people.find((p) => p.id === id);
+/**
+ * Sets one person's password, updating both the scrypt hash (for sign-in) and the AES vault copy
+ * (for the admin reveal). Shared by the admin edit form and the /forgot reset flow so the two never drift.
+ */
+export async function setPersonPassword(id: string, newPassword: string, store: PeopleStore = pgPeopleStore): Promise<void> {
+  const bad = passwordProblem(newPassword);
+  if (bad) throw new PeopleError(bad);
+  const cur = await store.get(id);
+  if (!cur) throw new PeopleError('Person not found.');
+  await store.put({ ...cur, ...hashPassword(newPassword), pw: sealPassword(newPassword) });
+}
+
+export async function removePerson(id: string, actorId: string, store: PeopleStore = pgPeopleStore): Promise<void> {
+  const cur = await store.get(id);
   if (!cur) throw new PeopleError('Person not found.');
   if (id === actorId) throw new PeopleError('You cannot remove yourself.');
-  if (cur.role === 'admin' && people.filter((p) => p.role === 'admin').length <= 1) throw new PeopleError('You cannot remove the last admin.');
-  await s.put(KEY, people.filter((p) => p.id !== id));
+  if (canManageUsers(cur.role) && (await managerCount(store)) <= 1) throw new PeopleError('You cannot remove the last admin who can manage users.');
+  await store.remove(id);
+}
+
+/** Replaces one person's location list (used when a location is renamed or removed). */
+export async function setPersonLocations(id: string, locations: string[], store: PeopleStore = pgPeopleStore): Promise<void> {
+  const cur = await store.get(id);
+  if (!cur) return;
+  await store.put({ ...cur, locations });
 }
 
 /** When a location is removed, strip it from every Location person; a Location person left with none is rejected by the caller. */
-export async function peopleUsingLocation(s: Storage, name: string): Promise<Person[]> {
-  return (await listPeople(s)).filter((p) => p.role === 'location' && p.locations.includes(name));
+export async function peopleUsingLocation(name: string, store: PeopleStore = pgPeopleStore): Promise<Person[]> {
+  return (await store.list()).filter((p) => isLocationScoped(p.role) && p.locations.includes(name));
 }

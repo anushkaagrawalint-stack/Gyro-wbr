@@ -1,4 +1,6 @@
-import { listPeople } from '../auth/people';
+import { listPeople, setPersonLocations, type PeopleStore } from '../auth/people';
+import { pgPeopleStore } from '../auth/peopleStore';
+import { isLocationScoped } from '../auth/roles';
 import type { Storage } from '../storage';
 import { ALL, type LocationConfig, type Person, type WeekData } from '../types';
 import { ConfigError, loadLocations, loadMapping, validateLocations } from './config';
@@ -94,7 +96,7 @@ function renameInWeek(w: WeekData, from: string, to: string): WeekData {
  * Saves the location list. `renames` ({old: new}) also renames the location in every stored week and in people's access,
  * so past weeks keep showing. A location that is removed is only dropped from the list: its data stays in the weeks.
  */
-export async function saveLocationsWithMigration(s: Storage, list: LocationConfig[], renames: Record<string, string> = {}): Promise<LocationConfig[]> {
+export async function saveLocationsWithMigration(s: Storage, list: LocationConfig[], renames: Record<string, string> = {}, peopleStore: PeopleStore = pgPeopleStore): Promise<LocationConfig[]> {
   const next = validateLocations(list);
   const before = await loadLocations(s);
   const names = new Set(next.map((l) => l.name));
@@ -104,9 +106,9 @@ export async function saveLocationsWithMigration(s: Storage, list: LocationConfi
   }
   const renamedFrom = new Set(Object.keys(renames));
   const removed = before.filter((l) => !names.has(l.name) && !renamedFrom.has(l.name)).map((l) => l.name);
-  const people = await listPeople(s);
+  const people = await listPeople(peopleStore);
   const afterNames = (p: Person) => p.locations.map((l) => renames[l] ?? l).filter((l) => names.has(l));
-  const stranded = people.filter((p) => p.role === 'location' && afterNames(p).length === 0);
+  const stranded = people.filter((p) => isLocationScoped(p.role) && afterNames(p).length === 0);
   if (stranded.length) throw new ConfigError(`${stranded.map((p) => p.email).join(', ')} would be left with no location. Change their access first.`);
 
   if (Object.keys(renames).length) {
@@ -119,7 +121,11 @@ export async function saveLocationsWithMigration(s: Storage, list: LocationConfi
     }
   }
   if (Object.keys(renames).length || removed.length) {
-    await s.put('config/people.json', people.map((p) => (p.role === 'location' ? { ...p, locations: afterNames(p) } : p)));
+    for (const p of people) {
+      if (!isLocationScoped(p.role)) continue;
+      const kept = afterNames(p);
+      if (kept.length !== p.locations.length || kept.some((l, i) => l !== p.locations[i])) await setPersonLocations(p.id, kept, peopleStore);
+    }
   }
   await s.put('config/locations.json', next);
   return next;
