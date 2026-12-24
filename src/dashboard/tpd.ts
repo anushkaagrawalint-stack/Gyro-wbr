@@ -188,7 +188,7 @@ export function renderTpd(){
         // Order #: nothing when no flagged order, the id when there is one, a dropdown of "id - issue" when there are several (wherever an order id is available)
         const ordCell = os => !os.length ? DASH : os.length === 1 ? esc(os[0].id) :
           `<select class="ezord">${os.map(x => `<option>${esc(x.id)}${x.issue ? ' - ' + esc(x.issue) : ''}</option>`).join('')}</select>`;
-        const oRow = (n, o, ord) => { const er = ord ? o.err / ord * 100 : null; return [n, er == null ? 'NA' : T_p1(er), er == null ? 'NA' : T_p1(100 - er), T_n(o.err), ordCell(o.orders), o.types.length ? esc(o.types.join('; ')) : '-']; };   // error rate = errors / orders of the location; accuracy = 100% - error rate
+        const oRow = (n, o, ord) => { const er = ord ? o.err / ord * 100 : null, all = n === 'All Stores'; return [n, er == null ? 'NA' : T_p1(er), er == null ? 'NA' : T_p1(100 - er), T_n(o.err), all ? DASH : ordCell(o.orders), all ? DASH : (o.types.length ? esc(o.types.join('; ')) : '-')]; };   // error rate = errors / orders of the location; accuracy = 100% - error rate; the All Stores row leaves Order # and Error Type blank (a company-wide list is not meaningful)
         html += tpTable('ezCater Operations', ['Location', 'Error Rate %', 'Accuracy', 'Orders With Error', 'Order #', 'Error Type'], Object.keys(op).map(l => oRow(l, op[l], by[l]?.orders)), oRow('All Stores', oT, T.orders));
       }
     }
