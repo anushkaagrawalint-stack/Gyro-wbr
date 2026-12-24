@@ -1,115 +1,115 @@
 {
  "Dine In": {
-  "netSales": 43715.14,
-  "lastWeek": "2026-12-07"
+  "netSales": 44780.47,
+  "lastWeek": "2026-12-14"
  },
  "Grubhub - Delivery": {
-  "netSales": 74.39,
-  "lastWeek": "2026-12-07"
+  "netSales": 188.85,
+  "lastWeek": "2026-12-14"
  },
  "DoorDash -  Delivery": {
-  "netSales": 10475.02,
-  "lastWeek": "2026-12-07"
+  "netSales": 11878.79,
+  "lastWeek": "2026-12-14"
  },
  "UberEats - Delivery": {
-  "netSales": 4754.91,
-  "lastWeek": "2026-12-07"
+  "netSales": 4911.29,
+  "lastWeek": "2026-12-14"
  },
  "App Pickup": {
-  "netSales": 7607.12,
-  "lastWeek": "2026-12-07"
+  "netSales": 8637.27,
+  "lastWeek": "2026-12-14"
  },
  "DoorDash - Takeout": {
-  "netSales": 1030.44,
-  "lastWeek": "2026-12-07"
+  "netSales": 1461.42,
+  "lastWeek": "2026-12-14"
  },
  "UberEats - Takeout": {
-  "netSales": 730.18,
-  "lastWeek": "2026-12-07"
+  "netSales": 1257.68,
+  "lastWeek": "2026-12-14"
  },
  "Grubhub - Takeout": {
-  "netSales": 78.91,
-  "lastWeek": "2026-12-07"
+  "netSales": 45.36,
+  "lastWeek": "2026-12-14"
  },
  "App Delivery": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "DoorDash - Delivery": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Doordash - Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "App Curbside": {
-  "netSales": 127.61,
-  "lastWeek": "2026-12-07"
+  "netSales": 191.04,
+  "lastWeek": "2026-12-14"
  },
  "Uber Eats - Delivery": {
-  "netSales": 1167.28,
-  "lastWeek": "2026-12-07"
+  "netSales": 1267.91,
+  "lastWeek": "2026-12-14"
  },
  "DeliverThat": {
-  "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "netSales": 741.9,
+  "lastWeek": "2026-12-14"
  },
  "UberEats Delivery": {
-  "netSales": 1201.05,
-  "lastWeek": "2026-12-07"
+  "netSales": 1128.81,
+  "lastWeek": "2026-12-14"
  },
  "Ubereats Delivery": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "DoorDash Delivery": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Ubereats Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Uber Eats - Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Doordash Delivery": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "App Catering": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Ez Cater": {
-  "netSales": 1144.3,
-  "lastWeek": "2026-12-07"
+  "netSales": 0,
+  "lastWeek": "2026-12-14"
  },
  "Take Out": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Phone Order": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Mobile App - Delivery": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "App Catering Pickup": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Dine In Guid": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "UberEats Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "No Dining Option": {
   "netSales": 0,
@@ -117,50 +117,50 @@
  },
  "Catering (Phone/In store)": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Catering Online Ordering - Pick Up": {
-  "netSales": 198,
-  "lastWeek": "2026-12-07"
+  "netSales": 203.99,
+  "lastWeek": "2026-12-14"
  },
  "Online Ordering - Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Mobile App - Pickup": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Online Ordering": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Pickup": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "DoorDash Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "App Pickup Lane": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Doordash Takeout": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Toast Delivery Services": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Curbside": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  },
  "Google Ordering": {
   "netSales": 0,
-  "lastWeek": "2026-12-07"
+  "lastWeek": "2026-12-14"
  }
 }
