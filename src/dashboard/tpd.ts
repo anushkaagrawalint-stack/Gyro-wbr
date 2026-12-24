@@ -170,11 +170,13 @@ export function renderTpd(){
       // Aggregated here (before the cards) so the issues feed both the Order Accuracy card and the Operations table.
       let op = null, oT = null;
       if (O) {
-        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), oL = ox('issue list');
+        const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'), oL = ox('issue list'), oN = ox('order #');
         op = {};
-        LOCATIONS.forEach(l => { op[l] = { err: 0, types: [] }; });
-        O.rows.forEach(x => { const o = op[x[oS]] ||= { err: 0, types: [] }, k = parseFloat(x[oI]) || 0, t = String(x[oL] ?? '').trim(); o.err += k; if (t && t !== '--' && !o.types.includes(t)) o.types.push(t); });
-        oT = Object.values(op).reduce((t, o) => ({ err: t.err + o.err, types: t.types.concat(o.types.filter(x => !t.types.includes(x))) }), { err: 0, types: [] });
+        LOCATIONS.forEach(l => { op[l] = { err: 0, types: [], orders: [] }; });
+        O.rows.forEach(x => { const o = op[x[oS]] ||= { err: 0, types: [], orders: [] }, k = parseFloat(x[oI]) || 0, t = String(x[oL] ?? '').trim(), no = oN >= 0 ? String(x[oN] ?? '').trim() : '';
+          o.err += k; if (t && t !== '--' && !o.types.includes(t)) o.types.push(t);
+          if (k > 0 && no) o.orders.push({ id: no, issue: t && t !== '--' ? t : '' }); });   // an order that had an issue, kept with its issue for the Order # cell
+        oT = Object.values(op).reduce((t, o) => ({ err: t.err + o.err, types: t.types.concat(o.types.filter(x => !t.types.includes(x))), orders: t.orders.concat(o.orders) }), { err: 0, types: [], orders: [] });
       }
       const ezAcc = oT && T.orders ? 100 - oT.err / T.orders * 100 : null;   // company order accuracy = 100% - (total issues / total orders); '-' when the week has no ezCater Ops tab
       const ezAov = div(T.sales, T.orders), fp = DATA.prev?.tpd?.ez ? ezTotals(DATA.prev.tpd.ez) : {};   // fp: last week's ezCater figures, when the week before is in the dashboard
@@ -183,8 +185,11 @@ export function renderTpd(){
       html = tpTable('ezCater Performance', ['Location', 'Sales', 'Order Volume', 'AOV', 'Rating'], names.map(l => row(l, by[l])), row('All Stores', T));
       if (O) {
         const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const oRow = (n, o, ord) => { const er = ord ? o.err / ord * 100 : null; return [n, er == null ? 'NA' : T_p1(er), er == null ? 'NA' : T_p1(100 - er), T_n(o.err), o.types.length ? esc(o.types.join('; ')) : '-']; };   // error rate = errors / orders of the location; accuracy = 100% - error rate
-        html += tpTable('ezCater Operations', ['Location', 'Error Rate %', 'Accuracy', 'Orders With Error', 'Error Type'], Object.keys(op).map(l => oRow(l, op[l], by[l]?.orders)), oRow('All Stores', oT, T.orders));
+        // Order #: nothing when no flagged order, the id when there is one, a dropdown of "id - issue" when there are several (wherever an order id is available)
+        const ordCell = os => !os.length ? DASH : os.length === 1 ? esc(os[0].id) :
+          `<select class="ezord">${os.map(x => `<option>${esc(x.id)}${x.issue ? ' - ' + esc(x.issue) : ''}</option>`).join('')}</select>`;
+        const oRow = (n, o, ord) => { const er = ord ? o.err / ord * 100 : null; return [n, er == null ? 'NA' : T_p1(er), er == null ? 'NA' : T_p1(100 - er), T_n(o.err), ordCell(o.orders), o.types.length ? esc(o.types.join('; ')) : '-']; };   // error rate = errors / orders of the location; accuracy = 100% - error rate
+        html += tpTable('ezCater Operations', ['Location', 'Error Rate %', 'Accuracy', 'Orders With Error', 'Order #', 'Error Type'], Object.keys(op).map(l => oRow(l, op[l], by[l]?.orders)), oRow('All Stores', oT, T.orders));
       }
     }
   } else if(tpMode==='ue'){
