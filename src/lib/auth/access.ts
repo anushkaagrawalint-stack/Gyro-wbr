@@ -15,8 +15,12 @@ export function tabsFor(role: Role): string[] {
  */
 export function allowedLocations(p: Pick<PublicPerson, 'role' | 'locations'>, visible: string[]): string[] {
   if (!isLocationScoped(p.role)) return visible;
-  const mine = new Set(p.locations);
-  return visible.filter((l) => mine.has(l));
+  // Match on a normalized key so a stored location whose spelling drifted from the config
+  // only by case or surrounding whitespace is not silently dropped. Returns the config's
+  // canonical names, in configured order, so everything downstream keys off the same strings.
+  const norm = (s: string) => s.trim().toLowerCase();
+  const mine = new Set(p.locations.map(norm));
+  return visible.filter((l) => mine.has(norm(l)));
 }
 
 /** A person who manages users (Kutlerri or Super Admin). */

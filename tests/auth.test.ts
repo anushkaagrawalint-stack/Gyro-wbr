@@ -56,6 +56,9 @@ describe('people', () => {
     const l = await addPerson({ email: 'l@x.com', name: 'Ell', role: 'general_mgr', locations: ['Katy'], password: 'password1' }, LOCS, s);
     const upd = await updatePerson(l.id, { locations: ['Katy', 'Spring'], password: 'newpassword9' }, 'someone', LOCS, s);
     expect(upd.locations).toEqual(['Katy', 'Spring']);
+    // a location typed with different case/whitespace is stored in its canonical config spelling, never a drifted copy
+    const drift = await updatePerson(l.id, { locations: [' katy ', 'SPRING'] }, 'someone', LOCS, s);
+    expect(drift.locations).toEqual(['Katy', 'Spring']);
     expect(await authenticate('l@x.com', 'password1', s)).toBeNull(); // reset password took effect
     expect((await authenticate('l@x.com', 'newpassword9', s))?.id).toBe(l.id);
   });
@@ -89,5 +92,7 @@ describe('access levels', () => {
     expect(allowedLocations({ role: 'corporate_admin', locations: [] }, LOCS)).toEqual(LOCS);
     expect(allowedLocations({ role: 'general_mgr', locations: ['Spring', 'Fondren'] }, LOCS)).toEqual(['Fondren', 'Spring']);
     expect(allowedLocations({ role: 'franchise_mgr', locations: ['Hidden one'] }, LOCS)).toEqual([]);
+    // a stored name that drifted only by case or whitespace still matches the config name
+    expect(allowedLocations({ role: 'general_mgr', locations: [' spring ', 'FONDREN'] }, LOCS)).toEqual(['Fondren', 'Spring']);
   });
 });
