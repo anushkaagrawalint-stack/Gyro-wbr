@@ -14,10 +14,12 @@ import { nfmt, pf1, usd0 } from './loyalty';
    delivery figures, the AppFront row of the location and the latest week of the Catering Location Wise sheet.
    "All Locations" = the company totals; a location = that location's row in each of those sources (same numbers as the other tabs).
    ========================================================================= */
-export let locSel = window.__BOOT__?.user?.role === 'location' ? LOCATIONS[0] : 'All Locations';   // a location login sees only their restaurant(s)
+const IS_LOC = window.__BOOT__?.user?.role === 'location';
+const MULTI = IS_LOC && LOCATIONS.length > 1;   // a manager with more than one store also gets a combined "All Locations" view (their own stores only)
+export let locSel = (IS_LOC && !MULTI) ? LOCATIONS[0] : 'All Locations';   // one restaurant: that store; several: their combined total by default
 export const locSelEl = document.getElementById('locSel');
-const CO = window.__BOOT__?.company || null;   // location logins: the company totals, sent as totals only
-const LOC_CHOICES = window.__BOOT__?.user?.role === 'location' ? [...LOCATIONS] : ['All Locations', ...LOCATIONS];
+const CO = window.__BOOT__?.company || null;   // location logins: the company totals, sent as totals only (for a multi-store manager, only their own stores)
+const LOC_CHOICES = (IS_LOC && !MULTI) ? [...LOCATIONS] : ['All Locations', ...LOCATIONS];
 locSelEl.innerHTML = LOC_CHOICES.map(l => `<option>${l}</option>`).join('');
 if (LOC_CHOICES.length === 1) locSelEl.style.display = 'none';   // one restaurant: nothing to choose
 locSelEl.value = locSel;

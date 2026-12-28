@@ -263,6 +263,11 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   const shown = (k: string) => (k === 'marketing' ? tier !== 'location' : k === 'catering' ? tabs.includes('Catering') : true);
   for (const k of Object.keys(asOf)) if (!shown(k)) delete asOf[k];
 
+  // A manager with more than one assigned store is shown their stores as a little company of their own:
+  // their "All Locations" totals only their stores, and they receive the mapping so the Revenue Channels and
+  // Discounts tabs work. They still get the full league (unchanged), so the GR Benchmark column keeps comparing
+  // against the week's #1 store across every location.
+  const multiLoc = tier === 'location' && allowed.length > 1;
   let company: Company | undefined, league: Boot['league'], prevLeague: Boot['prevLeague'];
   if (tier !== 'location' && prev) {
     // last week's figures of the week before: the Scorecard's rank arrows, and the "All KPIs" vs-last-week badges
@@ -280,9 +285,12 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
       league = { locations: all.boot.locations, integrations: all.boot.integrations, locData: all.boot.locData, sections: { ...sec, ...(loyalty ? { loyalty: { ...loyalty, campaigns: [], locCampaigns: undefined } } : {}) } };
       prevLeague = all.boot.prevLeague;
     }
-    company = companyTotals(visible, sections);
+    // a multi-store manager's "All Locations" totals only their own stores (never the whole company); a single-store
+    // manager keeps the company as their benchmark, exactly as before.
+    const coScope = multiLoc ? allowed : visible;
+    company = companyTotals(coScope, sections);
     // the Location tab's company comparison: the overall Toast sheet, kept apart from "All Locations" (the person's own total) used by the other tabs
-    const whole = buildLocData(week, { allowed: visible, mapping }).locData;
+    const whole = buildLocData(week, { allowed: coScope, mapping }).locData;
     for (const [p, kinds] of Object.entries(whole)) for (const [kind, byLoc] of Object.entries(kinds)) {
       if (byLoc['All Locations']) ((locData[p] ??= {})[kind] ??= {})[COMPANY_KEY] = byLoc['All Locations'];
     }
@@ -290,7 +298,7 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
   }
   const boot: Boot = {
     user, tabs, locations: allowed, channels: channelsFor(mapping, hasUnmapped), locData, integrations,
-    sections: filtered, company, ...(league ? { league } : {}), ...(prevLeague ? { prevLeague } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(tier === 'location' ? {} : { mapping }),
+    sections: filtered, company, ...(league ? { league } : {}), ...(prevLeague ? { prevLeague } : {}), week: { weekOf: weekOfLabel(ws), weekStart: ws }, asOf, formats, deliveryStatus, ...(tier === 'location' && !multiLoc ? {} : { mapping }),
   };
   return { boot, ...base, unmapped: unmappedOptions };
 }

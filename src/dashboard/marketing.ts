@@ -2,7 +2,7 @@
 /* eslint-disable */
 // Ported verbatim from reference/index.html (the source of truth for every number and layout).
 // DOM-string rendering, so the types are loose; the public entry is mount() in ./main.ts and the data contract is Boot in src/lib/data/boot.ts.
-import { Chart, DATA, css, grid } from './core';
+import { BOOT, Chart, DATA, css, grid } from './core';
 import { kcard, noEm } from './tpd';
 
 /* =========================================================================
@@ -13,9 +13,12 @@ import { kcard, noEm } from './tpd';
    Source: WBR Input 1.xlsx > Apollo tab: 7-day block C4:J9 (rows 6-8), 30-day block C12:J17 (rows 14-16); Total rows = sum of campaign rows (verified)
    Opened % = opened / delivered (reproduces RASA: 23/167 = 14%, total 52/418 = 12%).
    ========================================================================= */
-export let mkView = 'catering', mkDays = '30';
-document.getElementById('mkSeg').innerHTML = [['catering','Catering Marketing'],['loyalty','Loyalty Marketing']]
+// Catering Marketing (email & flows) is company-wide; a location manager only has their own stores' loyalty campaigns, so they see just that.
+const MK_LOC_ONLY = BOOT.user?.role === 'location';
+export let mkView = MK_LOC_ONLY ? 'loyalty' : 'catering', mkDays = '30';
+document.getElementById('mkSeg').innerHTML = (MK_LOC_ONLY ? [['loyalty','Loyalty Marketing']] : [['catering','Catering Marketing'],['loyalty','Loyalty Marketing']])
   .map(([k,l]) => `<button data-v="${k}" class="${k===mkView?'on':''}">${l}</button>`).join('');
+if (MK_LOC_ONLY) { document.getElementById('mk-catering').hidden = true; document.getElementById('mk-loyalty').hidden = false; }
 document.getElementById('mkDaysSeg').innerHTML = [['7','7 Days'],['30','30 Days']]
   .map(([k,l]) => `<button data-d="${k}" class="${k===mkDays?'on':''}">${l}</button>`).join('');
 document.getElementById('mkSeg').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; mkView=b.dataset.v;

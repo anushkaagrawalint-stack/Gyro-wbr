@@ -8,7 +8,7 @@ import { donutLabels } from './revenue';
    Weekly discount details per dining option. BOOT.sections.discounts[location] = [channel, line, discount name, amount, count][]
    (the dining option of each discount row is already put on the admin's mapping: channel -> line, "Unmapped" when not mapped).
    ========================================================================= */
-const DISC_LOCS = BOOT.user?.role === 'location' ? [...LOCATIONS] : ['All Locations', ...LOCATIONS];
+const DISC_LOCS = (BOOT.user?.role === 'location' && LOCATIONS.length <= 1) ? [...LOCATIONS] : ['All Locations', ...LOCATIONS];
 export let dscLoc = DISC_LOCS[0], dscFilter = 'All';
 const locEl = document.getElementById('dscLoc'), chEl = document.getElementById('dscFilter');
 if (locEl) {

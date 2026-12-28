@@ -70,7 +70,9 @@ export function renderLoyalty(){
   }
   if (lsel) { const keep = lsel.value || 'All'; lsel.innerHTML = '<option value="All">All Locations</option>' + LOCATIONS.map(l => `<option>${l}</option>`).join(''); lsel.value = [...lsel.options].some(o => o.value === keep) ? keep : 'All'; }
   const lyLocV = lsel ? lsel.value : 'All';
-  const camps = (lyLocV === 'All' ? (D.campaigns || []) : (LCamp?.[lyLocV] || [])).map(c => ({ ...c, name: noEm(c.name) }));
+  // "All Locations": the company campaign list when it was sent (owners); for a location manager it is stripped, so sum their own stores' campaigns by name.
+  const aggCamps = () => { if (!LCamp) return []; const m = new Map(); LOCATIONS.forEach(l => (LCamp[l] || []).forEach(c => { const e = m.get(c.name) || { name: c.name, generated: 0, redeemed: 0, discount: 0, sales: 0 }; ['generated', 'redeemed', 'discount', 'sales'].forEach(k => e[k] += c[k] || 0); m.set(c.name, e); })); return [...m.values()]; };
+  const camps = (lyLocV === 'All' ? ((D.campaigns && D.campaigns.length) ? D.campaigns : aggCamps()) : (LCamp?.[lyLocV] || [])).map(c => ({ ...c, name: noEm(c.name) }));
   const rows = LOCATIONS.map(l => [l, LC[l] || {}]);
   const tot = {}; rows.forEach(([,d]) => Object.entries(d).forEach(([k,v]) => { if(typeof v==='number') tot[k]=(tot[k]||0)+v; }));
   const prior = d => d.salesVar==null ? null : d.sales/(1+d.salesVar/100);

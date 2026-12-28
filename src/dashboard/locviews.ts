@@ -34,6 +34,10 @@ function clientCompany() {
   return c;
 }
 const IS_CLIENT = BOOT.user?.role === 'client' || BOOT.user?.role === 'admin';   // owners, and the admin who wants to see what an owner sees
+// A location-scoped manager with more than one store behaves like an owner over just their stores:
+// the same header store-toggle ("All Locations" + each of their stores) and the same view-switching.
+// (The GR Benchmark column still compares against the week's #1 store across every location.)
+const OWNERISH = IS_CLIENT || (BOOT.user?.role === 'location' && LOCATIONS.length > 1);
 const CO = BOOT.company || (IS_CLIENT ? clientCompany() : null);
 const PUR = '#9f7cef', GREY = '#9ca3af';
 
@@ -380,9 +384,12 @@ function renderMarketingLoc() {
 /* =============================== CATERING =============================== */
 // Catering outreach for this restaurant (calls, emails, MQLs) against all locations. Same structure as the other pages.
 function renderCateringLoc() {
-  const loc = locSel, h = host('catering'), b = benchName(), COL = BLABEL(b), CL = DATA.catering?.location || {}, mine = CL.locations?.[loc] || null, all = b ? benchLook(() => (DATA.catering?.location?.locations || {})[b] || null) : (CO?.catering?.total || null);
+  const loc = locSel, h = host('catering'), b = benchName(), COL = BLABEL(b), CL = DATA.catering?.location || {};
+  const CT_KEYS = ['calls', 'connected', 'over90', 'emails', 'opens', 'mqls', 'mqlFup'];
+  const sumMine = () => { const names = Object.keys(CL.locations || {}); if (!names.length) return null; const o = {}; CT_KEYS.forEach(k => o[k] = names.reduce((s, n) => s + (CL.locations[n][k] || 0), 0)); return o; };   // "All Locations": the sum of this person's own tracked stores
+  const allLoc = loc === 'All Locations', mine = allLoc ? sumMine() : (CL.locations?.[loc] || null), all = b ? benchLook(() => (DATA.catering?.location?.locations || {})[b] || null) : (CO?.catering?.total || null);
   const head = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Catering · ${loc}</span><span class="muted-line" style="margin:0">Outreach week of ${CL.week || '-'}</span></div>`;
-  if (!mine) { h.innerHTML = head + `<section class="card panel"><div class="lc-empty big">Catering outreach is not tracked at ${loc} in the outreach sheet.</div></section>`; return; }
+  if (!mine) { h.innerHTML = head + `<section class="card panel"><div class="lc-empty big">${allLoc ? 'Catering outreach is not tracked at any of your locations in the outreach sheet.' : `Catering outreach is not tracked at ${loc} in the outreach sheet.`}</div></section>`; return; }
   const pc = (x, y) => y ? x / y * 100 : null, ok = v => v != null && !isNaN(v) && isFinite(v);
   const share = (x, y) => ok(pc(x, y)) ? pc(x, y).toFixed(1) + '%' : '-';
   const rates = d => d ? { conn: pc(d.connected, d.calls), o90: pc(d.over90, d.connected), open: pc(d.opens, d.emails), fup: pc(d.mqlFup, d.mqls) } : {};
@@ -406,7 +413,7 @@ function renderCateringLoc() {
   const wks = DATA.catering?.locationWeeks || [];
   h.innerHTML = head + kpis + `<div class="ov-two">${chartCard('Calls by Week', 'lvCtCalls')}${chartCard('MQLs by Week', 'lvCtMqls')}</div>` + table;
   wireDownloads(h);
-  const line = (id, key, label) => chart(id, { type: 'line', data: { labels: wks.map(b => b.week), datasets: [{ label, data: wks.map(b => b.locations?.[loc]?.[key] ?? null), borderColor: LOC_COL, backgroundColor: 'rgba(159,124,239,0.12)', fill: true, tension: .3, pointRadius: 4, borderWidth: 2.5, spanGaps: true }] },
+  const line = (id, key, label) => chart(id, { type: 'line', data: { labels: wks.map(b => b.week), datasets: [{ label, data: wks.map(w => allLoc ? Object.keys(CL.locations || {}).reduce((s, n) => s + (w.locations?.[n]?.[key] || 0), 0) : (w.locations?.[loc]?.[key] ?? null)), borderColor: LOC_COL, backgroundColor: 'rgba(159,124,239,0.12)', fill: true, tension: .3, pointRadius: 4, borderWidth: 2.5, spanGaps: true }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${label}: ${nfmt(c.parsed.y)}` } } },
       scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), precision: 0 } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
   line('lvCtCalls', 'calls', 'Calls'); line('lvCtMqls', 'mqls', 'MQLs');
@@ -510,11 +517,12 @@ function renderOverviewLoc() {
 
 const STORE_VIEWS = [['overview', renderOverviewLoc], ['reviews', renderReviews], ['tpd', renderTpdLoc], ['loyalty', renderLoyaltyLoc], ['marketing', renderMarketingLoc], ['catering', renderCateringLoc]];
 export function renderLocationViews() {
-  if (IS_CLIENT) {   // an owner: "All Locations" shows the shared tabs; one store shows that store's pages, like a location login
+  if (OWNERISH) {   // an owner (or a multi-store manager): "All Locations" shows the shared tabs; one store shows that store's pages, like a location login
     STORE_VIEWS.forEach(([id, fn]) => {
       const v = document.getElementById('view-' + id);
       if (!v) return;
-      if (locSel === 'All Locations') { v.classList.remove('locmode'); v.querySelector(':scope > .lv')?.remove(); } else fn();
+      // A multi-store manager's Catering "All Locations" keeps the single-store layout but sums their stores (renderCateringLoc handles it); every other tab reveals the shared view.
+      if (locSel === 'All Locations' && !(id === 'catering' && BOOT.user?.role === 'location')) { v.classList.remove('locmode'); v.querySelector(':scope > .lv')?.remove(); } else fn();
     });
     const store = locSel !== 'All Locations';
     view.store = store ? locSel : null;   // Revenue Channels draws its Sales and Growth cards for one store, as for a location login
@@ -532,8 +540,8 @@ export function renderLocationViews() {
   renderOverviewLoc(); renderReviews(); renderTpdLoc(); renderLoyaltyLoc(); renderMarketingLoc(); renderCateringLoc();
 }
 if (BOOT.user?.role === 'location') document.getElementById('locSel')?.addEventListener('change', () => setTimeout(renderLocationViews, 0));
-// owner login: a store toggle in the top bar
-if (IS_CLIENT && LOCATIONS.length > 1) {
+// owner login (or a multi-store manager): a store toggle in the top bar
+if (OWNERISH && LOCATIONS.length > 1) {
   const pills = document.querySelector('.hdr .pills');
   if (pills) {
     const w = document.createElement('span'); w.className = 'pillsel';
