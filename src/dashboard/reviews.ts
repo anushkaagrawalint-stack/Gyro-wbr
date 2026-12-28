@@ -56,6 +56,33 @@ export function rwStats(rows, plats, loc){
 export const f2 = v => v==null ? 'NA' : v.toFixed(2);
 export const fr = v => v==null ? "NA" : `<span class="vp">${v.toFixed(2)}</span>`;   // a rating inside a table cell: a plain pill the colour rules (Admin, Formatting) can paint
 
+// Rich rating KPI card, matching the store-view Overview Google Rating card:
+// header (title + "{n} reviews") over two columns - rating + stars + optional "vs LW" pill + optional benchmark line | star-distribution bars.
+// opts: { showLw, lwRating, benchRating, benchLabel }. benchRating undefined -> no benchmark line (e.g. the company aggregate).
+const RW_STAR_COL = { 5:'#22c55e', 4:'#22c55e', 3:'#f5a623', 2:'#ef4444', 1:'#ef4444' };   // green 5-4, amber 3, red 2-1
+export function ratingCard(title, rating, n, s, opts = {}) {
+  const { showLw = false, lwRating = null, benchRating = undefined, benchLabel = 'GR Benchmark' } = opts;
+  const starsSpan = r => `<span class="lc-stars" title="${r == null ? 'No rating' : r.toFixed(2) + ' out of 5 stars'}" style="--p:${r == null ? 0 : r / 5 * 100}%">★★★★★</span>`;
+  const rPill = dd => `<span class="vp ${dd < 0 ? 'neg' : dd > 0 ? 'pos' : 'flat'}">${dd < 0 ? `(${Math.abs(dd).toFixed(2)})` : dd.toFixed(2)}</span>`;
+  const starRow = lvl => {
+    const cnt = s ? (s[5 - lvl] || 0) : 0, pc = n ? cnt / n * 100 : 0, zero = !cnt;   // 5★ -> index 0 ... 1★ -> index 4
+    return `<div style="display:grid;grid-template-columns:28px 1fr 56px;align-items:center;gap:8px;height:16px">`
+      + `<span style="color:#6b7280;font-size:12px;white-space:nowrap">${lvl}★</span>`
+      + `<div style="height:6px;border-radius:999px;background:#eef0f3;overflow:hidden"><div style="width:${pc}%;height:100%;border-radius:999px;background:${RW_STAR_COL[lvl]}"></div></div>`
+      + `<span style="text-align:right;font-size:12px;white-space:nowrap;color:${zero ? '#9ca3af' : '#374151'}">${zero ? '0' : `${cnt} (${Math.round(pc)}%)`}</span></div>`;
+  };
+  const nRev = n ?? 0, revLabel = nRev === 1 ? '1 review' : `${nRev} reviews`, noRev = !(nRev > 0);
+  const lwLine = showLw ? `<div>${lwRating != null && rating != null ? rPill(rating - lwRating) : '<span class="empty">-</span>'} vs LW</div>` : '';
+  const benchLine = benchRating !== undefined ? `<div style="margin-top:6px">${benchLabel} ${benchRating != null ? benchRating.toFixed(2) : '-'}</div>` : '';
+  const left = noRev
+    ? `<div style="flex:1 1 158px;min-width:0;display:flex;flex-direction:column;justify-content:center"><span class="v" style="margin:0">–</span><div class="d" style="margin-top:8px">No reviews</div></div>`
+    : `<div style="flex:1 1 158px;min-width:0;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:10px"><span class="v" style="margin:0">${rating == null ? 'NA' : rating.toFixed(2)}</span>${starsSpan(rating)}</div>`
+      + `<div class="d" style="margin-top:10px">${lwLine}${benchLine}</div></div>`;
+  const right = noRev ? '' : `<div class="lc-starbox" style="flex:1 1 158px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px">${[5, 4, 3, 2, 1].map(starRow).join('')}</div>`;
+  return `<div class="card kpi"><div class="k">${title}<span style="float:right;text-transform:none;letter-spacing:normal;font-weight:600;color:var(--muted)">${revLabel}</span></div>`
+    + `<div class="ov-grbody" style="margin-top:14px;display:flex;gap:24px;align-items:stretch;flex-wrap:wrap">${left}${right}</div></div>`;
+}
+
 export const rwBar = new Chart(document.getElementById('rwBar'), {
   type:'bar', data:{ labels:LOCATIONS, datasets:[{ label:'Avg Rating', data:[], backgroundColor:'#9f7cef', borderRadius:4 }] },
   options:{ maintainAspectRatio:false, plugins:{ legend:{ display:false } },
@@ -82,26 +109,35 @@ export function renderReviews(){
     `<span class="${a-b>=0?'pos':'neg'}" style="color:${a-b>=0?'#1c9a4c':'#d33'}">${a-b>=0 ? '+'+(a-b).toFixed(2) : '('+Math.abs(a-b).toFixed(2)+')'} vs LW</span>`;   // negative change in brackets
   const sub = (...p) => p.filter(Boolean).join('<br>');
   const card = (k,v,sub) => `<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
-  const platCard = p => { const c = rwStats(cur,[p]), pv = prev ? rwStats(prev,[p]) : null; return card(`${p} Avg Rating`, f2(c.rating), sub(delta(c.rating, pv?.rating), `${c.n} reviews`)); };
-  document.getElementById('rwKpis').innerHTML = overall
+  const platCard = p => { const c = rwStats(cur,[p]), pv = prev ? rwStats(prev,[p]) : null;   // rich card: rating + stars + "vs LW" (7 Days) and the star-distribution histogram
+    return ratingCard(`${p} Rating (${D})`, c.rating, c.n, c.s, { showLw: lw, lwRating: pv?.rating ?? null }); };
+  const rwKpisEl = document.getElementById('rwKpis');
+  rwKpisEl.style.gridTemplateColumns = overall ? 'repeat(auto-fit,minmax(360px,1fr))' : 'repeat(auto-fit,minmax(240px,1fr))';   // the rich platform cards are two columns wide
+  rwKpisEl.innerHTML = overall
     ? RW_ORDER.map(platCard).join('')                                           // Overall: one card per platform
     : card(`${pn} Avg Rating`, f2(all.rating), sub(delta(all.rating, allPrev?.rating), `${all.n} reviews`)) +
       card('5-Star Reviews', all.s[0].toLocaleString('en-US'), (() => { const p5 = allPrev ? allPrev.s[0] : null, d5 = p5 == null ? null : all.s[0] - p5;     // 5-star count, change vs last week (7 Days only) and share of all reviews
         const dl = !lw ? '' : d5 == null ? '<span>- vs LW</span>' : `<span style="color:${d5>=0?'#1c9a4c':'#d33'}">${d5>=0 ? '+'+d5 : '('+Math.abs(d5)+')'} vs LW</span>`;
         return sub(dl, all.n ? (all.s[0]/all.n*100).toFixed(1)+'% of reviews' : '-'); })());
 
+  // RYG on a store's Google review count, 30 Days view only: >=35 green (good), <=14 red (bad), 15-34 amber (watch)
+  const gCount = n => {
+    if (rwDays !== '30' || n == null) return `${n}`;
+    const [bg, fg] = n >= 35 ? ['#dcfce7', '#15803d'] : n <= 14 ? ['#fee2e2', '#b91c1c'] : ['#fef3c7', '#b45309'];
+    return `<span style="display:inline-block;min-width:30px;padding:2px 9px;border-radius:999px;background:${bg};color:${fg};font-weight:600">${n}</span>`;
+  };
   const head = document.getElementById('rwHead'), body = document.getElementById('rwBody');
   document.getElementById('rwTableTitle').textContent = overall ? `Reviews & Ratings by Platform (${D})` : (rwMode==='google'||rwMode==='yelp') ? `In-Store Reviews - ${pn} (${D})` : `${pn} Reviews (${D})`;
   if (overall) {                                                               // location x platform: rating and number of reviews, with a divider between platforms
     head.innerHTML = `<tr><th rowspan="2">Location</th>${[...RW_ORDER, 'All Platforms'].map(p => `<th colspan="2" class="grp gstart">${p}</th>`).join('')}</tr>` +
                      `<tr>${[...RW_ORDER, 'All'].map(() => '<th class="gstart">Rating</th><th># Reviews</th>').join('')}</tr>`;
     const prow = (name, loc, cls) => `<tr class="${cls||''}"><td>${name}</td>${RW_ORDER.map(p => { const t = rwStats(cur,[p],loc);
-        return (!loc || RW_INTEG[p].includes(loc)) ? `<td class="gstart">${p === 'Uber Eats' || p === 'DoorDash' ? rwTrophy(p, loc) : ''}${fr(t.rating)}</td><td>${t.n}</td>` : '<td class="gstart">NA</td><td>NA</td>'; }).join('')}${(t => `<td class="gstart">${fr(t.rating)}</td><td>${t.n}</td>`)(rwStats(cur, plats, loc))}</tr>`;
+        return (!loc || RW_INTEG[p].includes(loc)) ? `<td class="gstart">${p === 'Uber Eats' || p === 'DoorDash' ? rwTrophy(p, loc) : ''}${fr(t.rating)}</td><td>${p === 'Google' && loc ? gCount(t.n) : t.n}</td>` : '<td class="gstart">NA</td><td>NA</td>'; }).join('')}${(t => `<td class="gstart">${fr(t.rating)}</td><td>${t.n}</td>`)(rwStats(cur, plats, loc))}</tr>`;
     body.innerHTML = LOCATIONS.map(l => prow(l,l)).join('') + prow('Total',null,'tot');
   } else {
     head.innerHTML = '<tr><th>Location</th><th># Reviews</th><th>Rating</th><th>5★</th><th>4★</th><th>3★</th><th>2★</th><th>1★</th></tr>';
     const row = (name, loc, cls) => { const t = rwStats(cur, plats, loc), s = t.s;
-      return `<tr class="${cls||''}"><td>${rwMode === 'ue' ? rwTrophy('Uber Eats', loc) : rwMode === 'dd' ? rwTrophy('DoorDash', loc) : ''}${name}</td><td>${t.n}</td><td>${fr(t.rating)}</td>${s.map(v=>`<td>${v}</td>`).join('')}</tr>`; };
+      return `<tr class="${cls||''}"><td>${rwMode === 'ue' ? rwTrophy('Uber Eats', loc) : rwMode === 'dd' ? rwTrophy('DoorDash', loc) : ''}${name}</td><td>${rwMode === 'google' && loc ? gCount(t.n) : t.n}</td><td>${fr(t.rating)}</td>${s.map(v=>`<td>${v}</td>`).join('')}</tr>`; };
     body.innerHTML = locs.map(l => row(l,l)).join('') + row('Total',null,'tot');
   }
 

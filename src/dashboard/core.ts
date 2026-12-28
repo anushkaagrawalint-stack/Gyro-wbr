@@ -31,6 +31,9 @@ export const LIVE_TABS = { 'Overview':'overview', 'Revenue Channels':'revenue', 
 export const DATA = { weekly: { meta: BOOT.week } };
 Object.assign(DATA, BOOT.sections || {});          // reviews, tpd, loyalty, marketing, catering (already cut to what this person may see)
 export const view = { period: 'weekly' };                       // the period filter (shared by Overview and Revenue)
+// registry so modules can share a helper without importing each other (avoids import cycles).
+// scorecard.ts fills `forPeriod(period)` with the GR Benchmark (#1 store) lookup; revenue.ts reads it.
+export const benchRegistry: { forPeriod?: (period: string) => { name: string | null; sales: number | null; orders: number | null } } = {};
 
 /* ---------- formatting ---------- */
 /* header: week number (ISO week of the year) + date range, derived from the week's Monday, e.g. 2026-10-12 -> "Week 42" and "12–18 Oct" */

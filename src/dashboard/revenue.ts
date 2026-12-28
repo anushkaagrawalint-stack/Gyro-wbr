@@ -2,7 +2,7 @@
 /* eslint-disable */
 // Ported verbatim from reference/index.html (the source of truth for every number and layout).
 // DOM-string rendering, so the types are loose; the public entry is mount() in ./main.ts and the data contract is Boot in src/lib/data/boot.ts.
-import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, PERIODS, css, grid, money, pct, pill, usdTip, varPct, view } from './core';
+import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, PERIODS, benchRegistry, css, grid, money, pct, pill, usdTip, varPct, view } from './core';
 
 /* =========================================================================
    REVENUE CHANNELS
@@ -89,17 +89,38 @@ export function renderRevenue(){
   const chVals = c => ({ a:chSum('actual',c), l:chSum('ly',c), b:chSum('bud',c), w:chSum('lw',c) });
   const dlr = (a,b) => (a==null||b==null) ? '-' : money(a-b);
   const ipill = v => v == null ? '<span class="empty">-</span>' : `<span class="vp ${v > 0 ? 'neg' : 'pos'}">${pct(v)}</span>`;   // Discounts: more than last week / last year is bad (red), less is good (green)
-  const cells = (v, inv) => { const pl = inv ? ipill : pill; return `<td>${money(v.a)}</td><td>${money(v.w)}</td><td>${pl(varPct(v.a,v.w))}</td><td>${money(v.l)}</td><td>${dlr(v.a,v.l)}</td><td>${pl(varPct(v.a,v.l))}</td><td>${money(v.b)}</td><td>${dlr(v.a,v.b)}</td><td>${pill(varPct(v.a,v.b))}</td>`; };
+  const totActual = tot('actual');                                                  // denominator for the Mix % column: the view's total net sales
+  const mixPct = a => (a == null || !totActual) ? '-' : `${(a / totActual * 100).toFixed(1)}%`;
+  const cells = (v, inv) => { const pl = inv ? ipill : pill; return `<td>${money(v.a)}</td><td>${mixPct(v.a)}</td><td>${money(v.w)}</td><td>${pl(varPct(v.a,v.w))}</td><td>${money(v.l)}</td><td>${dlr(v.a,v.l)}</td><td>${pl(varPct(v.a,v.l))}</td><td>${money(v.b)}</td><td>${dlr(v.a,v.b)}</td><td>${pill(varPct(v.a,v.b))}</td>`; };
 
-  if (BOOT.user?.role === 'location' || view.store) {                                // a restaurant login (or an owner looking at one store): Sales and Growth cards above the charts
+  {                                                                                  // KPI cards above the charts, for both All Locations and a single store
     const ta = tot('actual'), tl = tot('ly'), tw = tot('lw');
+    const O = DATA[view.period]?.ord?.[revLoc] || {}, oa = O.actual, ol = O.ly, ow = O.lw;   // order counts (transactions) for this view
+    const isStore = BOOT.user?.role === 'location' || view.store;                     // benchmark is only meaningful for one store (vs the #1 store)
+    // the "GR Benchmark" (#1 store) and its sales/orders for this period; computed in scorecard.ts and exposed via core's registry to avoid an import cycle
+    const bench = isStore ? (benchRegistry.forPeriod?.(view.period) || {}) : {};
+    const b = bench.name ?? null, benchSales = bench.sales ?? null, benchOrders = bench.orders ?? null;
+    const cnt = v => v == null || isNaN(v) ? '-' : Math.round(v).toLocaleString('en-US');
+    const dMoney = (c, p) => c == null || p == null ? '-' : money(c - p), dCnt = (c, p) => c == null || p == null ? '-' : cnt(c - p);
+    // the revenue channel whose sales moved the most against last week, by % change
+    const mv = CHANNELS.map(c => { const aw = chSum('actual', c), ww = chSum('lw', c); return { name: c.name, a: aw, w: ww, pc: (aw != null && ww) ? varPct(aw, ww) : null }; })
+      .filter(x => x.pc != null && isFinite(x.pc)).sort((x, y) => Math.abs(y.pc) - Math.abs(x.pc))[0];
     let k = document.getElementById('revKpis');
     if (!k) { k = document.createElement('section'); k.id = 'revKpis'; k.className = 'kpis'; k.style.gridTemplateColumns = 'repeat(auto-fit,minmax(240px,1fr))';
       document.querySelector('#view-revenue > .filters').after(k); }
     const card = (t, v, d) => `<div class="card kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-    k.innerHTML = card(P.title, money(ta), `Var%: ${pill(varPct(ta, tw))} vs LW`) +
-      card('Growth vs Last Year', money(tl), `Var%: ${pill(varPct(ta, tl))}<br>Var $:${ta == null || tl == null ? '-' : money(ta - tl)}`);
-  } else document.getElementById('revKpis')?.remove();   // back to All Locations: no store cards
+    // Average Order Value, with LW variance and (store view) the GR Benchmark store's AOV
+    const aov = (ta != null && oa) ? ta / oa : null, aovW = (tw != null && ow) ? tw / ow : null;
+    const benchAov = (benchSales != null && benchOrders) ? benchSales / benchOrders : null;
+    // third card depends on the period: Weekly shows the biggest channel move vs LW; MTD/PTD/QTD/YTD show AOV instead
+    const thirdCard = view.period === 'weekly'
+      ? card('Biggest Channel Move (vs LW)', mv ? mv.name : '-', mv ? `Var $: ${dMoney(mv.a, mv.w)}<br>Var%: ${pill(mv.pc)} vs LW` : '-')
+      : card('Average Order Value (AOV)', money(aov), `Var $: ${dMoney(aov, aovW)}<br>Var%: ${pill(varPct(aov, aovW))} vs LW${b ? `<br>GR Benchmark: ${money(benchAov)}` : ''}`);
+    k.innerHTML =
+      card(P.title, money(ta), `Var $: ${dMoney(ta, tw)}<br>Var%: ${pill(varPct(ta, tw))} vs LW<br>Var $: ${dMoney(ta, tl)}<br>Var%: ${pill(varPct(ta, tl))} vs LY${b ? `<br>GR Benchmark: ${money(benchSales)}` : ''}`) +
+      card('Number of Orders', cnt(oa), `Var: ${dCnt(oa, ow)}<br>Var%: ${pill(varPct(oa, ow))} vs LW<br>Var: ${dCnt(oa, ol)}<br>Var%: ${pill(varPct(oa, ol))} vs LY${b ? `<br>GR Benchmark: ${cnt(benchOrders)}` : ''}`) +
+      thirdCard;
+  }
   document.getElementById('revBarTitle').textContent = `Revenue by Channel - ${P.label} vs LY & Budget`;
   document.getElementById('revMixTitle').textContent = `Actual Revenue Mix - ${P.label}`;
 
