@@ -19,6 +19,7 @@ const RULES = [
   [/^sales growth vs ly/, 'How much sales grew against the same period last year. It is this year divided by last year, minus 1.', 'Last year\'s sales of the same period.'],
   [/avg rating/, 'The average star rating (1 to 5) of the reviews in the window shown. The number of reviews is under it.', 'The number of reviews: total stars divided by the number of reviews.'],
   [/^guest rating/, 'The average star rating (1 to 5) given by guests across Google, Yelp, Uber Eats and DoorDash. The number of reviews is under it.', 'The number of reviews: total stars divided by the number of reviews.'],
+  [/^google rating/, 'The average star rating (1 to 5) given by guests on Google only. The number of Google reviews is under it.', 'The number of Google reviews: total Google stars divided by the number of Google reviews.'],
   [/^5-star reviews$/, 'How many reviews gave 5 stars. The percentage under it is the share of all reviews that were 5 stars.', 'All reviews of the same window.'],
   [/^1 and 2 star reviews$/, 'How many reviews gave only 1 or 2 stars (unhappy guests). The percentage under it is their share of all reviews.', 'All reviews of the same window.'],
   [/^total sales$/, 'The sales of the orders placed through this platform in the week, before the platform takes its fees. "Var%" is the change from last week.'],

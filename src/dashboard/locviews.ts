@@ -353,7 +353,9 @@ function renderOverviewLoc() {
   const vLY = varPct(a, l), vLW = varPct(a, w), cV = varPct(ca, cl);
   const wl = weekLabels(DATA.weekly?.meta?.weekStart);
   const dot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
-  const rr = c.rAll.rating, dvr = rr != null && c.rAllPv?.rating != null ? rr - c.rAllPv.rating : null;
+  // single-location overview shows the Google rating (not the all-platform Guest Rating); both are computed per location in c.rv
+  const g = c.rv?.find(x => x.p === 'Google') || {}, cog = co.rv?.find(x => x.p === 'Google') || {};
+  const rr = g.rating, dvr = rr != null && g.pv?.rating != null ? rr - g.pv.rating : null;
   const dRate = dvr == null ? '' : `<span style="color:${dvr >= 0 ? '#16a34a' : '#dc2626'}">${dvr >= 0 ? '+' + dvr.toFixed(2) : '(' + Math.abs(dvr).toFixed(2) + ')'} vs LW</span><br>`;
   const L = c.ly, ce = c.cat;
   const ok = v => v != null && !isNaN(v) && isFinite(v);
@@ -362,7 +364,7 @@ function renderOverviewLoc() {
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
     ${kcard(P.title, money(a), `Var%: ${pill(vLW)} vs LW`)}
     ${kcard('Growth vs Last Year', money(l), `Var%: ${pill(vLY)}<br><span style="color:var(--muted)">All Locations ${pct(cV)}</span>`)}
-    ${kcard('Guest Rating (7 Days)', f2n(rr), `<span class="lc-stars" title="${rr == null ? 'No rating' : rr.toFixed(2) + ' out of 5 stars'}" style="--p:${rr == null ? 0 : rr / 5 * 100}%">★★★★★</span><br>${dRate}${c.rAll.n} reviews<br>All Locations ${f2n(co.rAll.rating)}`)}
+    ${kcard('Google Rating (7 Days)', f2n(rr), `<span class="lc-stars" title="${rr == null ? 'No rating' : rr.toFixed(2) + ' out of 5 stars'}" style="--p:${rr == null ? 0 : rr / 5 * 100}%">★★★★★</span><br>${dRate}${g.n ?? 0} reviews<br>All Locations ${f2n(cog.rating)}`)}
     ${kcard('Delivery App Sales (Week)', money(c.deliv), `${dot(UE_COL)}Uber Eats ${money(c.ue.sales)}<br>${dot(DD_COL)}DoorDash ${money(c.dd.sales)}`)}
     ${kcard('New Loyalty Members (Week)', nfmt(L.newMembers), `${dot(LY_C.app)}App ${nfmt(L.newApp)}<br>${dot(LY_C.web)}Web ${nfmt(L.newWeb)}`)}
     ${ce ? kcard('Catering MQLs (Week)', nfmt(ce.mqls), `${nfmt(ce.calls)} calls<br>${nfmt(ce.emails)} emails`) : ''}
@@ -372,7 +374,7 @@ function renderOverviewLoc() {
   const cmp = (a, b, fmt, best) => ok(a) && ok(b) ? vp(fmt(a), (best === 'high' ? a >= b : a <= b) ? 'pos' : 'neg') : fmt(a);
   const rows = [
     [`Sales Growth vs LY (${P.label})`, cmp(vLY, cV, pct, 'high'), pct(cV)],
-    ['Guest Rating (7 Days)', cmp(rr, co.rAll.rating, f2n, 'high'), f2n(co.rAll.rating)],
+    ['Google Rating (7 Days)', cmp(rr, cog.rating, f2n, 'high'), f2n(cog.rating)],
     ['Uber Eats Avoidable Wait', cmp(c.ue.avoid, co.ue.avoid, wait, 'low'), wait(co.ue.avoid)], ['DoorDash Avoidable Wait', cmp(c.dd.avoid, co.dd.avoid, wait, 'low'), wait(co.dd.avoid)],
     ['Uber Eats Order Errors', cmp(c.ue.err, co.ue.err, p1, 'low'), p1(co.ue.err)], ['DoorDash Order Errors', cmp(c.dd.err, co.dd.err, p1, 'low'), p1(co.dd.err)],
     ['Loyalty % (Members / Users)', cmp(L.loyaltyPct, co.ly.loyaltyPct, pf1, 'high'), pf1(co.ly.loyaltyPct)]];

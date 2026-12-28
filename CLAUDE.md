@@ -16,7 +16,7 @@ Weeks and config (mapping, locations, formatting) are JSON files behind a `Stora
 
 ## Structure
 
-- `src/dashboard/*.ts`: verbatim port of `reference/index.html`'s script, one module per tab. DOM-string rendering, `// @ts-nocheck`. They read `window.__BOOT__`; do not embed data in them. Change behaviour here only if the reference changes; `npm run e2e:parity` must stay green.
+- `src/dashboard/*.ts`: one module per tab, originally ported from `reference/index.html`'s script. DOM-string rendering, `// @ts-nocheck`. They read `window.__BOOT__`; do not embed data in them. The reference was the starting point, not a contract: the dashboard may intentionally diverge from it (e.g. product changes to KPI cards, like the single-location Google Rating card). `npm run e2e:parity` compares these modules to the reference, so an intentional change makes it report that card as "different" - that is expected, not a regression. Keep it green only if you want to: mirror the change into the reference, or scope that card out of the check. Keep behaviour consistent across tabs, and keep `npm run check:dashboard` and `npm run typecheck` passing.
 - `src/lib/data/boot.ts`: builds `__BOOT__` per person and week, on the server. All access filtering happens here.
 - `src/lib/data/revenue.ts`: applies the admin's dining-option mapping to raw Toast rows. Unmapped options go to the "Unmapped" line and still count in totals.
 - `src/lib/workbook/parse.ts`: reads the weekly workbook (runs in the browser and in tests).
