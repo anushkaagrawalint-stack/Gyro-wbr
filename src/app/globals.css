@@ -356,7 +356,7 @@ table.ctr td:first-child{font-size:17px}
 
 /* period to date, month to date, quarter to date and year to date have no Var vs LW column */
 .lwoff th:nth-child(3), .lwoff td:nth-child(3) { display: none; }
-.lwoff2 th:nth-child(3), .lwoff2 td:nth-child(3), .lwoff2 th:nth-child(4), .lwoff2 td:nth-child(4) { display: none; }   /* the Revenue Channel table has two last-week columns */
+.lwoff2 th:nth-child(4), .lwoff2 td:nth-child(4), .lwoff2 th:nth-child(5), .lwoff2 td:nth-child(5) { display: none; }   /* the Revenue Channel table has two last-week columns (after the Actual and Mix % columns) */
 
 /* the "i" button on KPI cards and the box it opens */
 .kpi{position:relative}
@@ -451,3 +451,44 @@ td:first-child{font-size:17px}
 .eyebrow{font-size:14px}
 .muted-line,.mut{font-size:14px}
 .hdr .pill{font-size:14px}
+
+/* =========================================================================
+   Overview KPI cards (location view): layout only. Scoped to .ov-kpis so the
+   Scorecard's cloned cards (in a different section) are untouched.
+   Row 1: Total Sales, Total Orders, Average Order - span 3 each (9-col grid).
+   Row 2: Google Rating span 3; Delivery, Order Accuracy, Avoidable Wait span 2 each.
+   ========================================================================= */
+.ov-kpis{grid-template-columns:repeat(9,minmax(0,1fr));align-items:stretch}
+.ov-kpis>.kpi{grid-column:span 3;display:flex;flex-direction:column}
+.ov-kpis>.kpi:nth-child(5),
+.ov-kpis>.kpi:nth-child(6),
+.ov-kpis>.kpi:nth-child(7){grid-column:span 2}
+/* each card's body fills the remaining height so all cards in a row match */
+.ov-kpis>.kpi>:last-child{flex:1 1 auto}
+/* Delivery App Sales (5th): main value stays up top, Uber Eats / DoorDash sink to the bottom */
+.ov-kpis>.kpi:nth-child(5)>.d{display:flex;flex-direction:column;justify-content:flex-end}
+/* Order Accuracy (6th) & Avoidable Wait (7th): spread the breakdown and the divider block over the height */
+.ov-kpis>.kpi:nth-child(6)>.d,
+.ov-kpis>.kpi:nth-child(7)>.d{display:flex;flex-direction:column;justify-content:space-between}
+/* Google Rating (4th): the two-column body fills the height; the star column spreads over it */
+.ov-kpis>.kpi:nth-child(4)>.ov-grbody{flex:1 1 auto}
+.ov-kpis>.kpi:nth-child(4) .lc-starbox{flex:1 1 auto}
+/* Row 1 variance lines: vs LW (left) and vs LY (right) in two equal columns */
+.ov-kpis .ov-var{display:flex;gap:16px}
+.ov-kpis .ov-var>div{flex:1 1 0;min-width:0}
+
+/* Below 1100px: two cards per row; a lone last card takes the full row */
+@media (max-width:1100px){
+  .ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov-kpis>.kpi,
+  .ov-kpis>.kpi:nth-child(5),
+  .ov-kpis>.kpi:nth-child(6),
+  .ov-kpis>.kpi:nth-child(7){grid-column:span 1}
+  .ov-kpis>.kpi:last-child:nth-child(odd){grid-column:1 / -1}
+}
+/* Below 640px: one card per row; row-1 variance columns stack again */
+@media (max-width:640px){
+  .ov-kpis{grid-template-columns:1fr}
+  .ov-kpis>.kpi{grid-column:1 / -1}
+  .ov-kpis .ov-var{flex-direction:column;gap:0}
+}

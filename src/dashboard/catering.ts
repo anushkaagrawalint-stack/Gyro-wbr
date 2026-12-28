@@ -51,6 +51,13 @@ export let ctMode = 'weekly';                                                   
 document.getElementById('ctSeg').innerHTML = '<button data-m="weekly" class="on">Weekly</button><button data-m="periodic">Periodic</button>';
 document.getElementById('ctSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ctMode = b.dataset.m;
   document.querySelectorAll('#ctSeg button').forEach(x => x.classList.toggle('on', x===b)); renderCatering(); });
+
+// sub-tabs: Catering Ops (the outbound metrics, trends and location-wise tables) and ezCater (content added later)
+document.getElementById('ctSubSeg').innerHTML = '<button data-s="ops" class="on">Catering Ops</button><button data-s="ezcater">ezCater</button>';
+document.getElementById('ctSubSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#ctSubSeg button').forEach(x => x.classList.toggle('on', x===b));
+  document.getElementById('ct-ops').hidden = b.dataset.s !== 'ops';
+  document.getElementById('ct-ezcater').hidden = b.dataset.s !== 'ezcater'; });
 export const ctIso = label => `${(DATA.weekly?.meta?.weekStart || '2026').slice(0,4)}-${String(MONTHS.indexOf(label.slice(0,3)) + 1).padStart(2,'0')}-${String(parseInt(label.slice(4),10)).padStart(2,'0')}`;      // 'Sep 28' -> 2026-09-28
 export let ctLocPer = null;                                                           // fiscal period shown in the periodic Location Wise table (default: the latest one)
 document.getElementById('ctLoc').addEventListener('change', e => { if(e.target.id !== 'ctLocPer') return; ctLocPer = e.target.value; renderCatering(); });

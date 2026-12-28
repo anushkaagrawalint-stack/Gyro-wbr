@@ -8,14 +8,14 @@
    Admin and Client logins never reach this file's output.
    ========================================================================= */
 import { BOOT, Chart, DATA, DONUT_COLS, LOCATIONS, MONTHS, PERIODS, css, grid, money, pct, pill, sum, varPct, view, weekLabels } from './core';
-import { RW_COL, RW_INTEG, RW_ORDER, fr, rwRows, rwStats } from './reviews';
+import { RW_COL, RW_INTEG, RW_ORDER, fr, ratingCard, rwRows, rwStats } from './reviews';
 import { DASH, ezBy, tpExt, vsLW, vsLY, T_m0, T_ms, T_n, T_p1, WAIT_BAD, WAIT_GOOD, div, noEm, noOther, note, tpTable, vp } from './tpd';
 import { LY_C, nfmt, pf1, rtnPill, usd0, usd2 } from './loyalty';
 import { CHANNELS, donutLabels, renderRevenue } from './revenue';
 import { render as renderShared } from './overview';
 import { locCalc, locSel } from './location';
 import { NEW_FROM, scoreLocations, scoreLocationsOld } from './scorecard';
-import { withLeague } from './league';
+import { withLeague, withPrevWeek } from './league';
 
 // the company totals the one-store pages compare against: sent by the server to location logins; an owner (client) login already has every store's data, so they are added up here
 function clientCompany() {
@@ -124,8 +124,8 @@ function renderReviews() {
   const Ccur = bm ? bRev.cur : C.cur;   // benchmark: the week's #1 store's rows for this window; else the company aggregate
   const delta = (a, b) => !lw ? '' : (a == null || b == null) ? '<span>- vs LW</span>' : `<span style="color:${a - b >= 0 ? '#16a34a' : '#dc2626'}">${a - b >= 0 ? '+' + (a - b).toFixed(2) : '(' + Math.abs(a - b).toFixed(2) + ')'} vs LW</span>`;
   const sub = (...p) => p.filter(Boolean).join('<br>');
-  const platKpi = p => { const x = rwStats(cur, [p], loc), pv = prev ? rwStats(prev, [p], loc) : null, c = rwStats(Ccur, [p], null);
-    return kcard(`${p} Avg Rating`, f2n(x.rating), sub(delta(x.rating, pv?.rating), `${x.n} review${x.n === 1 ? '' : 's'}`, `${COL} ${f2n(c.rating)}`)); };
+  const platKpi = p => { const x = rwStats(cur, [p], loc), pv = prev ? rwStats(prev, [p], loc) : null, c = rwStats(Ccur, [p], null);   // rich card: rating + stars + "vs LW" (7 Days) + benchmark, and the star-distribution histogram
+    return ratingCard(`${p} Rating (${D})`, x.rating, x.n, x.s, { showLw: lw, lwRating: pv?.rating ?? null, benchRating: c.rating, benchLabel: COL }); };
   const all = rwStats(cur, plats, loc), co = rwStats(Ccur, plats, null);
   const share = (a, n) => n ? (a / n * 100).toFixed(1) + '%' : '-';
   const kpis = overall ? plats.map(platKpi).join('') :
@@ -137,12 +137,18 @@ function renderReviews() {
   const mineAll = (DATA.reviews?.so7_90 || []).filter(r => r[1] === loc), coAll = bm ? bRev.all : (CO?.reviews?.so7_90 || []);
   const weeks = [...new Set(mineAll.map(r => r[2]))].sort().slice(-RV_WEEKS[rvDays]);
   const starCells = s => s.map(v => `<td>${v}</td>`).join('');
+  // RYG on the store's Google review count, 30 Days view only: >=35 green (good), <=14 red (bad), 15-34 amber (watch)
+  const gCount = n => {
+    if (rvDays !== '30' || n == null) return `${n}`;
+    const [bg, fg] = n >= 35 ? ['#dcfce7', '#15803d'] : n <= 14 ? ['#fee2e2', '#b91c1c'] : ['#fef3c7', '#b45309'];
+    return `<span style="display:inline-block;min-width:30px;padding:2px 9px;border-radius:999px;background:${bg};color:${fg};font-weight:600">${n}</span>`;
+  };
   let head, body, title;
   if (overall) {
     title = `Reviews & Ratings by Platform (${D})`;
     head = `<tr><th>Platform</th><th># Reviews</th>${lw ? '<th>vs LW</th>' : ''}<th>5★</th><th>4★</th><th>3★</th><th>2★</th><th>1★</th><th>${loc} Rating</th><th>${COL} Rating</th></tr>`;
     const row = (name, x, pv, c, cls) => { const d = lw && x.rating != null && pv?.rating != null ? x.rating - pv.rating : null;
-      return `<tr class="${cls || ''}"><td>${name}</td><td>${x.n}</td>${lw ? `<td>${d == null ? '-' : d >= 0 ? '+' + d.toFixed(2) : '(' + Math.abs(d).toFixed(2) + ')'}</td>` : ''}${starCells(x.s)}<td>${fr(x.rating)}</td><td>${f2n(c.rating)}</td></tr>`; };
+      return `<tr class="${cls || ''}"><td>${name}</td><td>${name === 'Google' ? gCount(x.n) : x.n}</td>${lw ? `<td>${d == null ? '-' : d >= 0 ? '+' + d.toFixed(2) : '(' + Math.abs(d).toFixed(2) + ')'}</td>` : ''}${starCells(x.s)}<td>${fr(x.rating)}</td><td>${f2n(c.rating)}</td></tr>`; };
     body = connected.map(p => row(p, rwStats(cur, [p], loc), prev ? rwStats(prev, [p], loc) : null, rwStats(Ccur, [p], null))).join('') + row('All Platforms', rwStats(cur, connected, loc), prev ? rwStats(prev, connected, loc) : null, rwStats(Ccur, connected, null), 'tot');
   } else {
     title = `${rvMode} Reviews by Week`;
@@ -154,7 +160,7 @@ function renderReviews() {
   const showTrend = overall && rvDays !== '7';   // a trend needs more than the current week
   const trendCard = showTrend ? `<section class="card panel"><div class="panel-h"><h3>Rating Trend by Week (last ${RV_WEEKS[rvDays]} weeks)</h3>${dlBtn('lvRvTrend', 'chart')}</div><div class="chartbox"><canvas id="lvRvTrend"></canvas></div></section>` : '';
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Reviews · ${loc}</span><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end">${segHtml('lvRvDays', [['7', '7 Days'], ['30', '30 Days'], ['90', '90 Days']], rvDays, 'data-d')}</div></div>` +
-    `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${kpis}</section>` +
+    `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">${kpis}</section>` +
     `<div class="ov-two">${chartCard(overall ? `Avg Rating by Platform (${D})` : `${rvMode} Avg Rating by Week`, 'lvRvAvg')}${chartCard(overall ? `Star Distribution by Platform (${D})` : `Star Distribution - ${rvMode} (${D})`, 'lvRvStars')}</div>` + trendCard +
     `<section class="card panel"><div class="panel-h"><span class="t-title">${title}</span>${dlBtn(null, 'table')}</div><div class="tablewrap"><table class="ctr"><thead>${head}</thead><tbody>${body}</tbody></table></div></section>` ;
   h.querySelector('#lvRvDays').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rvDays = b.dataset.d; renderReviews(); });
@@ -211,13 +217,18 @@ function renderTpdLoc() {
   const ok = v => v != null && !isNaN(v) && isFinite(v);
   const cell = (a, b, fmt, best) => ok(a) && ok(b) && best ? vp(fmt(a), (best === 'high' ? a >= b : a <= b) ? 'pos' : 'neg') : fmt(a);
   // one small table per app (3 columns each) instead of one wide 5-column table
-  const rowsFor = (a, A, withRoas) => {
+  const allLoc = b ? locCalc('All Locations') : co;   // the all-stores totals for the "% of All Stores" row (co already is this when there is no benchmark)
+  const rowsFor = (a, A, withRoas, total) => {
     const r = (label, key, fmt, best) => [label, cell(a[key], A[key], fmt, best), fmt(A[key])];
-    return [r('Sales', 'sales', mon), r('Orders', 'orders', cnt), r('Average Order', 'aov', mon, 'high'),
-      r('Avoidable Wait', 'avoid', wait, 'low'), r('Courier Wait', 'wait', wait, 'low'), r('Order Errors', 'err', pc, 'low'), r('Store Uptime', 'up', pc, 'high'),
+    const accM = ok(a.err) ? 100 - a.err : null, accA = ok(A.err) ? 100 - A.err : null;   // order accuracy = 100% - order error rate (higher is better)
+    const accRow = ['Order Accuracy', accM == null ? '-' : cell(accM, accA, pc, 'high'), accA == null ? '-' : pc(accA)];
+    const shM = ok(a.sales) && total ? a.sales / total * 100 : null, shA = ok(A.sales) && total ? A.sales / total * 100 : null;   // this store's share of the platform's all-stores sales
+    const shareRow = ['% of All Stores', shM == null ? '-' : pc(shM), shA == null ? '-' : pc(shA)];
+    return [r('Sales', 'sales', mon), shareRow, r('Orders', 'orders', cnt), r('Average Order', 'aov', mon, 'high'),
+      r('Avoidable Wait', 'avoid', wait, 'low'), accRow, r('Store Uptime', 'up', pc, 'high'),
       ...(withRoas ? [r('Promo ROAS', 'promo', x2, 'high'), r('Sponsor ROAS', 'spons', x2, 'high')] : (ok(a.ads) ? [r('Ads ROAS', 'ads', x2, 'high')] : []))];
   };
-  const table = `<div class="ov-two">${tpTable(`${dot(UE_COL)}Uber Eats: ${loc} vs ${COL}`, ['Metric', loc, COL], rowsFor(ue, co.ue, false), null)}${tpTable(`${dot(DD_COL)}DoorDash: ${loc} vs ${COL}`, ['Metric', loc, COL], rowsFor(dd, co.dd, true), null)}</div>`;
+  const table = `<div class="ov-two">${tpTable(`${dot(UE_COL)}Uber Eats: ${loc} vs ${COL}`, ['Metric', loc, COL], rowsFor(ue, co.ue, false, allLoc.ue.sales), null)}${tpTable(`${dot(DD_COL)}DoorDash: ${loc} vs ${COL}`, ['Metric', loc, COL], rowsFor(dd, co.dd, true, allLoc.dd.sales), null)}</div>`;
 
   // ezCater, presented like the two apps: sales / orders / AOV / rating of this store against all locations (from the Performance and Reviews tabs)
   const EZ = DATA.tpd?.ez || {}, ezP = EZ.perf, EZ_COL = '#f9a8d4';
@@ -228,14 +239,49 @@ function renderTpdLoc() {
     ezM = stat(by[loc]); ezA = b ? stat(benchLook(() => ezBy(DATA.tpd?.ez || {})[b])) : (BOOT.user?.role === 'location' ? null : stat(Object.values(by).reduce((t, o) => ({ sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }), { sales: 0, orders: 0, rs: 0, rn: 0 })));   // benchmark: the #1 store's ezCater (from the league for a location login); owner with no benchmark: all locations; a restaurant login: none
     const r2 = (label, k, fmt, best) => [label, ezA && ok(ezM[k]) && ok(ezA[k]) && best ? vp(fmt(ezM[k]), (ezM[k] >= ezA[k]) ? 'pos' : 'neg') : fmt(ezM[k]), ezA ? fmt(ezA[k]) : '-'];
     const rt = v => ok(v) ? v.toFixed(2) : '-';
-    ezHtml = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs ${COL}`, ['Metric', loc, COL], [r2('Sales', 'sales', mon), r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), r2('Rating', 'rating', rt, 'high')], null);
+    // ezCater order accuracy = 100% - error rate (issues / orders, from the ezCater Ops tab), this store and the benchmark
+    const ezErrOf = (name, ord) => { const O = DATA.tpd?.ez?.ops; if (!O || !ord) return null; const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'); if (oS < 0 || oI < 0) return null; let iss = 0; O.rows.forEach(x => { if (name == null || x[oS] === name) iss += parseFloat(x[oI]) || 0; }); return iss / ord * 100; };
+    const ezAccM = (() => { const e = ezErrOf(loc, ezM.orders); return e == null ? null : 100 - e; })();
+    const ezAccA = (() => { if (!ezA) return null; const e = b ? ezErrOf(b, ezA.orders) : ezErrOf(null, ezA.orders); return e == null ? null : 100 - e; })();
+    const ezAccRow = ['Order Accuracy', ezAccM == null ? '-' : (ok(ezAccA) ? vp(pc(ezAccM), ezAccM >= ezAccA ? 'pos' : 'neg') : pc(ezAccM)), ezAccA == null ? '-' : pc(ezAccA)];
+    const allEz = Object.values(by).reduce((t, o) => t + (o.sales || 0), 0);   // ezCater all-stores sales total
+    const ezShM = ok(ezM.sales) && allEz ? ezM.sales / allEz * 100 : null, ezShA = ezA && ok(ezA.sales) && allEz ? ezA.sales / allEz * 100 : null;
+    const ezShareRow = ['% of All Stores', ezShM == null ? '-' : pc(ezShM), ezShA == null ? '-' : pc(ezShA)];
+    ezHtml = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs ${COL}`, ['Metric', loc, COL], [r2('Sales', 'sales', mon), ezShareRow, r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), ezAccRow, r2('Rating', 'rating', rt, 'high')], null);
   }
 
-  const ezRow = v => ezM ? `<div style="margin-top:2px">${dot(EZ_COL)}ezCater ${v}</div>` : '';   // ezCater on the cards, under the two apps (its figures are not part of the app totals)
+  const ezRow = v => ezM ? `<div style="margin-top:2px">${dot(EZ_COL)}ezCater ${v}</div>` : '';   // ezCater on the cards, under the two apps
+  const benchRow = v => `<div style="margin-top:2px">${COL} ${v}</div>`;   // the GR Benchmark line on a card
+  // ezCater now folds into the headline Sales / Orders / AOV (the breakdown sub-lines still show each app separately)
+  const ezS = ezM?.sales || 0, ezO = ezM?.orders || 0;
+  const salesAll = sales + ezS, ordersAll = orders + ezO, aovAll = ordersAll ? salesAll / ordersAll : null;
+  const pEz = ezBy(DATA.prev?.tpd?.ez || {})[loc] || null;   // last week's ezCater for this store, so vs LW stays on the same basis
+  const lwSalesAll = lwSales == null ? null : lwSales + (pEz?.sales || 0), lwOrdersAll = lwOrders == null ? null : lwOrders + (pEz?.orders || 0);
+  // ezCater order error rate for this store (issues / orders), from the ezCater Ops tab
+  const ezErr = (() => { const O = DATA.tpd?.ez?.ops; if (!O || !ezO) return null; const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'); if (oS < 0 || oI < 0) return null; let iss = 0; O.rows.forEach(x => { if (x[oS] === loc) iss += parseFloat(x[oI]) || 0; }); return iss / ezO * 100; })();
+  const wmean = parts => { const f = parts.filter(([v, n]) => v != null && isFinite(v) && n); const w = f.reduce((t, [, n]) => t + n, 0); return w ? f.reduce((t, [v, n]) => t + v * n, 0) / w : null; };   // weighted by order count
+  // overall order accuracy = 100% - error rate, weighted by orders across Uber Eats, DoorDash and ezCater
+  const accAll = (() => { const e = wmean([[ue.err, ue.orders], [dd.err, dd.orders], [ezErr, ezO]]); return e == null ? null : 100 - e; })();
+  const accOne = e => e == null || !isFinite(e) ? '-' : T_p1(100 - e);
+  // avoidable wait, weighted by orders - Uber Eats and DoorDash only (ezCater has no wait data; noted in the card's info button)
+  const avoidW = wmean([[ue.avoid, ue.orders], [dd.avoid, dd.orders]]);
+  const wms = v => v == null || isNaN(v) ? '-' : T_ms(v);
+  // Order Accuracy and Avoidable Wait, Uber Eats + DoorDash only, with the benchmark (COL) and the previous week for comparison
+  const accUeDd = (() => { const e = wmean([[ue.err, ue.orders], [dd.err, dd.orders]]); return e == null ? null : 100 - e; })();
+  const coAcc = (() => { const e = wmean([[co.ue.err, co.ue.orders], [co.dd.err, co.dd.orders]]); return e == null ? null : 100 - e; })();
+  const coAvoid = wmean([[co.ue.avoid, co.ue.orders], [co.dd.avoid, co.dd.orders]]);
+  const pw = withPrevWeek(() => locCalc(loc));   // this store's figures a week ago (null when there is no prior week)
+  const lwAcc = pw ? (() => { const e = wmean([[pw.ue.err, pw.ue.orders], [pw.dd.err, pw.dd.orders]]); return e == null ? null : 100 - e; })() : null;
+  const lwAvoid = pw ? wmean([[pw.ue.avoid, pw.ue.orders], [pw.dd.avoid, pw.dd.orders]]) : null;
+  // vs-LW lines: accuracy is "higher is better" (green when up), avoidable wait is "lower is better" (green when down); negatives bracketed
+  const accDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var%: - vs LW'; const dv = cur - prev; return `Var: ${vp((dv < 0 ? `(${Math.abs(dv).toFixed(1)})` : dv.toFixed(1)) + ' pts', dv >= 0 ? 'pos' : 'neg')} vs LW`; };
+  const waitDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var: - vs LW'; const dv = cur - prev; return `Var: ${vp(dv < 0 ? `(${wms(Math.abs(dv))})` : wms(dv), dv <= 0 ? 'pos' : 'neg')} vs LW`; };
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-    ${kcard('Delivery App Sales', money(sales), split(ue.sales, dd.sales, money) + ezRow(ezM && money(ezM.sales)) + cmpBox(vsLW('m', sales, lwSales) + '<br>' + vsLY(sales, lySales)))}
-    ${kcard('Orders', nfmt(orders), split(ue.orders, dd.orders, nfmt) + ezRow(ezM && nfmt(ezM.orders)) + cmpBox(vsLW('n', orders, lwOrders)))}
-    ${kcard('Average Order', money(aov), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>${dot(EZ_COL)}ezCater ${ezM && ezM.aov != null ? money(ezM.aov) : '-'}<br>${COL} ${money(coAov)}`)}
+    ${kcard('Delivery App Sales', money(salesAll), split(ue.sales, dd.sales, money) + ezRow(ezM && money(ezM.sales)) + benchRow(money(coSales + (ezA?.sales || 0))) + cmpBox(vsLW('m', salesAll, lwSalesAll) + '<br>' + vsLY(salesAll, lySales)))}
+    ${kcard('Orders', nfmt(ordersAll), split(ue.orders, dd.orders, nfmt) + ezRow(ezM && nfmt(ezM.orders)) + benchRow(nfmt(coOrders + (ezA?.orders || 0))) + cmpBox(vsLW('n', ordersAll, lwOrdersAll)))}
+    ${kcard('Average Order', money(aovAll), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>${dot(EZ_COL)}ezCater ${ezM && ezM.aov != null ? money(ezM.aov) : '-'}<br>${COL} ${money(coAov)}`)}
+    ${kcard('Order Accuracy', accUeDd == null ? '-' : T_p1(accUeDd), `${dot(UE_COL)}Uber Eats ${accOne(ue.err)}<br>${dot(DD_COL)}DoorDash ${accOne(dd.err)}<br>${COL} ${coAcc == null ? '-' : T_p1(coAcc)}` + cmpBox(accDelta(accUeDd, lwAcc)))}
+    ${kcard('Avoidable Wait Time', wms(avoidW), `${dot(UE_COL)}Uber Eats ${wms(ue.avoid)}<br>${dot(DD_COL)}DoorDash ${wms(dd.avoid)}<br>${COL} ${wms(coAvoid)}` + cmpBox(waitDelta(avoidW, lwAvoid)))}
   </section>`;
 
   const tags = d => { const l = (d.top || '').split(',').map(x => x.trim()).filter(Boolean); return l.length ? `<div class="lc-tags" style="margin-top:0">${l.map(x => `<span class="lc-tag">${x}</span>`).join('')}</div>` : '<span class="mut" style="font-size:12px">No complaint themes this week</span>'; };
@@ -375,30 +421,74 @@ function renderOverviewLoc() {
   const wl = weekLabels(DATA.weekly?.meta?.weekStart);
   const dot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
   // single-location overview shows the Google rating (not the all-platform Guest Rating); both are computed per location in c.rv
-  const g = c.rv?.find(x => x.p === 'Google') || {}, cog = co.rv?.find(x => x.p === 'Google') || {};
-  const rr = g.rating, dvr = rr != null && g.pv?.rating != null ? rr - g.pv.rating : null;
-  const dRate = dvr == null ? '' : `<span style="color:${dvr >= 0 ? '#16a34a' : '#dc2626'}">${dvr >= 0 ? '+' + dvr.toFixed(2) : '(' + Math.abs(dvr).toFixed(2) + ')'} vs LW</span><br>`;
+  const g = c.rv?.find(x => x.p === 'Google') || {}, cog = co.rv?.find(x => x.p === 'Google') || {};   // g.s = [5★,4★,3★,2★,1★] counts, g.n = total
+  const rr = g.rating, lwVal = g.pv?.rating, bench = cog.rating;
   const L = c.ly, ce = c.cat;
   const ok = v => v != null && !isNaN(v) && isFinite(v);
   const wait = v => ok(v) ? T_ms(v).replace(/<.*?>/g, '') : '-', p1 = v => ok(v) ? v.toFixed(1) + '%' : '-';
+  // ---- Google Rating card (redesigned): header row (title + info + "{n} reviews") over two columns: rating/pills | star-distribution bars ----
+  const STAR_COL = { 5: '#22c55e', 4: '#22c55e', 3: '#f5a623', 2: '#ef4444', 1: '#ef4444' };   // green 5-4, amber 3, red 2-1
+  const starRow = lvl => {
+    const cnt = g.s ? (g.s[5 - lvl] || 0) : 0, pc = g.n ? cnt / g.n * 100 : 0, zero = !cnt;   // 5★ -> index 0 ... 1★ -> index 4
+    return `<div style="display:grid;grid-template-columns:28px 1fr 56px;align-items:center;gap:8px;height:16px">`
+      + `<span style="color:#6b7280;font-size:12px;white-space:nowrap">${lvl}★</span>`
+      + `<div style="height:6px;border-radius:999px;background:#eef0f3;overflow:hidden"><div style="width:${pc}%;height:100%;border-radius:999px;background:${STAR_COL[lvl]}"></div></div>`
+      + `<span style="text-align:right;font-size:12px;white-space:nowrap;color:${zero ? '#9ca3af' : '#374151'}">${zero ? '0' : `${cnt} (${Math.round(pc)}%)`}</span></div>`;
+  };
+  const nRev = g.n ?? 0, revLabel = nRev === 1 ? '1 review' : `${nRev} reviews`, noRev = !(nRev > 0);
+  // rating-delta pill: green up, red down, grey flat; negatives in brackets like the other cards
+  const rPill = dd => vp(dd < 0 ? `(${Math.abs(dd).toFixed(2)})` : dd.toFixed(2), dd < 0 ? 'neg' : dd > 0 ? 'pos' : 'flat');
+  const grLeft = noRev
+    ? `<div style="flex:1 1 158px;min-width:0;display:flex;flex-direction:column;justify-content:center"><span class="v" style="margin:0">–</span><div class="d" style="margin-top:8px">No reviews this week</div></div>`
+    : `<div style="flex:1 1 158px;min-width:0;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:10px"><span class="v" style="margin:0">${f2n(rr)}</span>${stars(rr)}</div>`
+      + `<div class="d" style="margin-top:10px"><div>${lwVal != null ? rPill(rr - lwVal) : '<span class="empty">-</span>'} vs LW</div>`
+      + `<div style="margin-top:6px">GR Benchmark ${bench != null ? f2n(bench) : '-'}</div></div></div>`;
+  const grRight = noRev ? '' : `<div class="lc-starbox" style="flex:1 1 158px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px">${[5, 4, 3, 2, 1].map(starRow).join('')}</div>`;
+  const gRatingCard = `<div class="card kpi"><div class="k">Google Rating (7 Days)<span style="float:right;text-transform:none;letter-spacing:normal;font-weight:600;color:var(--muted)">${revLabel}</span></div>`
+    + `<div class="ov-grbody" style="margin-top:14px;display:flex;gap:24px;align-items:stretch;flex-wrap:wrap">${grLeft}${grRight}</div></div>`;
 
-  const kpis = `<section class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-    ${kcard(P.title, money(a), `Var%: ${pill(vLW)} vs LW`)}
-    ${kcard('Growth vs Last Year', money(l), `Var%: ${pill(vLY)}<br><span style="color:var(--muted)">${COL} ${pct(cV)}</span>`)}
-    ${kcard('Google Rating (7 Days)', f2n(rr), `<span class="lc-stars" title="${rr == null ? 'No rating' : rr.toFixed(2) + ' out of 5 stars'}" style="--p:${rr == null ? 0 : rr / 5 * 100}%">★★★★★</span><br>${dRate}${g.n ?? 0} reviews<br>${COL} ${f2n(cog.rating)}`)}
+  const oA = d.ord?.[loc]?.actual, oL = d.ord?.[loc]?.ly, oW = d.ord?.[loc]?.lw;   // transaction counts for this store
+  const aov = oA ? a / oA : null, aovW = oW ? w / oW : null, aovL = oL ? l / oL : null;   // average order = sales / orders
+  const nSgn = x => x == null ? '-' : x < 0 ? '(' + nfmt(-x) + ')' : nfmt(x);
+  const ordLY = (cc, pp) => cc == null || pp == null || !pp ? 'Var: -<br>Var%: - vs LY' : `Var: ${nSgn(cc - pp)}<br>Var%: ${pill(varPct(cc, pp))} vs LY`;
+  // Order Accuracy and Avoidable Wait (Uber Eats + DoorDash, weighted by orders), with the benchmark (COL) and the previous week - same as the 3rd Party Delivery tab
+  const wmean = parts => { const f = parts.filter(([v, n]) => v != null && isFinite(v) && n); const wt = f.reduce((t, [, n]) => t + n, 0); return wt ? f.reduce((t, [v, n]) => t + v * n, 0) / wt : null; };
+  const wms = v => v == null || isNaN(v) ? '-' : T_ms(v), accOne = e => e == null || !isFinite(e) ? '-' : T_p1(100 - e);
+  const accUeDd = (() => { const e = wmean([[c.ue.err, c.ue.orders], [c.dd.err, c.dd.orders]]); return e == null ? null : 100 - e; })();
+  const avoidW = wmean([[c.ue.avoid, c.ue.orders], [c.dd.avoid, c.dd.orders]]);
+  const coAcc = (() => { const e = wmean([[co.ue.err, co.ue.orders], [co.dd.err, co.dd.orders]]); return e == null ? null : 100 - e; })();
+  const coAvoidW = wmean([[co.ue.avoid, co.ue.orders], [co.dd.avoid, co.dd.orders]]);
+  const pw = withPrevWeek(() => locCalc(loc));   // this store's figures a week ago (null when there is no prior week)
+  const lwAcc = pw ? (() => { const e = wmean([[pw.ue.err, pw.ue.orders], [pw.dd.err, pw.dd.orders]]); return e == null ? null : 100 - e; })() : null;
+  const lwAvoid = pw ? wmean([[pw.ue.avoid, pw.ue.orders], [pw.dd.avoid, pw.dd.orders]]) : null;
+  const cmpBox = x => `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${x}</div>`;   // FIX 3: 8px above/below the divider
+  const vcols = (lw, ly) => `<div class="ov-var"><div>${lw}</div><div>${ly}</div></div>`;   // FIX 2: vs LW lines (left) and vs LY lines (right), same text, side by side
+  const accDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var%: - vs LW'; const dv = cur - prev; return `Var: ${vp((dv < 0 ? `(${Math.abs(dv).toFixed(1)})` : dv.toFixed(1)) + ' pts', dv >= 0 ? 'pos' : 'neg')} vs LW`; };
+  const waitDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var: - vs LW'; const dv = cur - prev; return `Var: ${vp(dv < 0 ? `(${wms(Math.abs(dv))})` : wms(dv), dv <= 0 ? 'pos' : 'neg')} vs LW`; };
+  const kpis = `<section class="kpis ov-kpis">
+    ${kcard(P.title, money(a), vcols(vsLW('m', a, w), vsLY(a, l)))}
+    ${kcard('Total Orders (Week)', nfmt(oA), vcols(vsLW('n', oA, oW), ordLY(oA, oL)))}
+    ${kcard('Average Order (AOV)', money(aov), vcols(vsLW('m', aov, aovW), vsLY(aov, aovL)))}
+    ${gRatingCard}
     ${kcard('Delivery App Sales (Week)', money(c.deliv), `${dot(UE_COL)}Uber Eats ${money(c.ue.sales)}<br>${dot(DD_COL)}DoorDash ${money(c.dd.sales)}`)}
-    ${kcard('New Loyalty Members (Week)', nfmt(L.newMembers), `${dot(LY_C.app)}App ${nfmt(L.newApp)}<br>${dot(LY_C.web)}Web ${nfmt(L.newWeb)}`)}
-    ${ce ? kcard('Catering MQLs (Week)', nfmt(ce.mqls), `${nfmt(ce.calls)} calls<br>${nfmt(ce.emails)} emails`) : ''}
+    ${kcard('Order Accuracy', accUeDd == null ? '-' : T_p1(accUeDd), `${dot(UE_COL)}Uber Eats ${accOne(c.ue.err)}<br>${dot(DD_COL)}DoorDash ${accOne(c.dd.err)}<br>${COL} ${coAcc == null ? '-' : T_p1(coAcc)}` + cmpBox(accDelta(accUeDd, lwAcc)))}
+    ${kcard('Avoidable Wait Time', wms(avoidW), `${dot(UE_COL)}Uber Eats ${wms(c.ue.avoid)}<br>${dot(DD_COL)}DoorDash ${wms(c.dd.avoid)}<br>${COL} ${wms(coAvoidW)}` + cmpBox(waitDelta(avoidW, lwAvoid)))}
   </section>`;
 
   // this restaurant against the GR Benchmark (the week's #1 store; company average for a location login): green when better, red when worse
   const cmp = (a, b, fmt, best) => ok(a) && ok(b) ? vp(fmt(a), (best === 'high' ? a >= b : a <= b) ? 'pos' : 'neg') : fmt(a);
+  const accOf = e => ok(e) ? 100 - e : null;   // order accuracy = 100% - error rate
+  const pctOf = (a, bb) => ok(a) && ok(bb) && bb ? a / bb * 100 : null;
+  const sign = DATA.scoreInputs?.[loc]?.signup ?? null, coSign = b ? benchLook(() => DATA.scoreInputs?.[b]?.signup ?? null) : null;   // loyalty signup rate (share of orders with a new signup); benchmark from the league
+  const newPct = pctOf(L.newMembers, L.activeMembers), coNewPct = pctOf(co.ly.newMembers, co.ly.activeMembers);   // new members as a share of active members
   const rows = [
     [`Sales Growth vs LY (${P.label})`, cmp(vLY, cV, pct, 'high'), pct(cV)],
     ['Google Rating (7 Days)', cmp(rr, cog.rating, f2n, 'high'), f2n(cog.rating)],
     ['Uber Eats Avoidable Wait', cmp(c.ue.avoid, co.ue.avoid, wait, 'low'), wait(co.ue.avoid)], ['DoorDash Avoidable Wait', cmp(c.dd.avoid, co.dd.avoid, wait, 'low'), wait(co.dd.avoid)],
-    ['Uber Eats Order Errors', cmp(c.ue.err, co.ue.err, p1, 'low'), p1(co.ue.err)], ['DoorDash Order Errors', cmp(c.dd.err, co.dd.err, p1, 'low'), p1(co.dd.err)],
-    ['Loyalty % (Members / Users)', cmp(L.loyaltyPct, co.ly.loyaltyPct, pf1, 'high'), pf1(co.ly.loyaltyPct)]];
+    ['Uber Eats Order Accuracy', cmp(accOf(c.ue.err), accOf(co.ue.err), p1, 'high'), p1(accOf(co.ue.err))], ['DoorDash Order Accuracy', cmp(accOf(c.dd.err), accOf(co.dd.err), p1, 'high'), p1(accOf(co.dd.err))],
+    ['Loyalty % (Members / Users)', cmp(L.loyaltyPct, co.ly.loyaltyPct, pf1, 'high'), pf1(co.ly.loyaltyPct)],
+    ['Loyalty Signup %', cmp(sign, coSign, p1, 'high'), p1(coSign)],
+    ['New Loyalty Members %', cmp(newPct, coNewPct, p1, 'high'), p1(coNewPct)]];
   const table = tpTable(`${loc} vs ${COL}`, ['Metric', loc, COL], rows, null);
 
   // sales by channel, for the chosen period

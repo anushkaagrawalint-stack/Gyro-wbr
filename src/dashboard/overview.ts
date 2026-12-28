@@ -35,11 +35,22 @@ export function render(){
 
   document.getElementById('kTotalLabel').textContent = P.title;
   document.getElementById('kTotal').textContent = money(tA);
-  document.getElementById('kTotalD').innerHTML = `Var%: ${pill(varPct(tA,tW))} vs LW`;
-  document.getElementById('kLy').textContent  = money(tL);
-  document.getElementById('kLyD').innerHTML  = `Var $: ${tA==null||tL==null?'-':money(tA-tL)}<br>Var%: ${pill(varPct(tA,tL))}`;
-  document.getElementById('kBud').textContent = money(tB);
-  document.getElementById('kBudD').innerHTML = `Var $: ${tA==null||tB==null?'-':money(tA-tB)}<br>Var%: ${pill(varPct(tA,tB))}`;
+  // all sales comparisons live under the one Total Sales card now (vs LW, then vs LY), like the 3rd Party Delivery card
+  document.getElementById('kTotalD').innerHTML = `Var $: ${tA==null||tW==null?'-':money(tA-tW)}<br>Var%: ${pill(varPct(tA,tW))} vs LW<br>Var $: ${tA==null||tL==null?'-':money(tA-tL)}<br>Var%: ${pill(varPct(tA,tL))} vs LY`;
+
+  // total orders (transactions) and average order value (sales / orders), with the same vs LW / vs LY comparisons
+  const tOrd = kind => { let s = null; for (const loc of LOCATIONS) { const v = d.ord?.[loc]?.[kind]; if (v != null) s = (s || 0) + v; } return s; };
+  const oA = tOrd('actual'), oL = tOrd('ly'), oW = tOrd('lw');
+  const nf = v => v == null || !isFinite(v) ? '-' : Math.round(v).toLocaleString('en-US');
+  const nSgn = x => x < 0 ? '(' + nf(-x) + ')' : nf(x);
+  const ordCmp = (c, p, lab) => c == null || p == null ? `Var: -<br>Var%: - vs ${lab}` : `Var: ${nSgn(c - p)}<br>Var%: ${pill(varPct(c, p))} vs ${lab}`;
+  document.getElementById('kOrdLabel').textContent = P.title.replace('Sales', 'Orders');
+  document.getElementById('kOrd').textContent = nf(oA);
+  document.getElementById('kOrdD').innerHTML = `${ordCmp(oA, oW, 'LW')}<br>${ordCmp(oA, oL, 'LY')}`;
+  const aov = oA ? tA / oA : null, aovW = oW ? tW / oW : null, aovL = oL ? tL / oL : null;
+  const aovCmp = (c, p, lab) => c == null || p == null ? `Var $: -<br>Var%: - vs ${lab}` : `Var $: ${money(c - p)}<br>Var%: ${pill(varPct(c, p))} vs ${lab}`;
+  document.getElementById('kAov').textContent = money(aov);
+  document.getElementById('kAovD').innerHTML = `${aovCmp(aov, aovW, 'LW')}<br>${aovCmp(aov, aovL, 'LY')}`;
 
   const m = DATA.weekly?.meta || {};   // header is the same for every period filter
   document.getElementById('weekOf').textContent    = `Week of ${m.weekOf || '-'}`;

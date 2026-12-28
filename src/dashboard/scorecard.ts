@@ -10,8 +10,8 @@
    The company row uses the average of the locations' values for each metric, scored the same way.
    Metrics marked live: false have no data source yet; they are listed in "How the Score Works" and are added as their sources are set.
    ========================================================================= */
-import { BOOT, Chart, DATA, LOCATIONS, css, grid, pct, pill, weekLabels } from './core';
-import { T_ms, T_p1, kcard, renderTpd, tpTable } from './tpd';
+import { BOOT, Chart, DATA, LOCATIONS, benchRegistry, css, grid, pct, pill, weekLabels } from './core';
+import { T_m0, T_ms, T_n, T_p1, ezBy, ezTotals, kcard, renderTpd, tpTable, vsLW } from './tpd';
 import { locCalc, locSel } from './location';
 import { withLeague, withPrevWeek } from './league';
 import { RW_ORDER, renderReviews, rwRows, rwStats } from './reviews';
@@ -100,6 +100,16 @@ export function scoreLocationsOld(locs, calc = locCalc) {
   return rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 }
 
+// GR Benchmark (#1 store) and its sales/orders for a given period, for the Revenue Channels cards.
+// Lives here (it already has the scoring) and is registered on core's benchRegistry so revenue.ts can use it without importing this module (no cycle).
+export function benchForPeriod(period) {
+  const oldW = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM;
+  const name = withLeague(() => (oldW ? scoreLocationsOld : scoreLocations)(LOCATIONS)).filter(r => r.score != null)[0]?.loc ?? null;
+  if (!name) return { name: null, sales: null, orders: null };
+  return { name, sales: withLeague(() => DATA[period]?.actual?.[name] ?? null), orders: withLeague(() => DATA[period]?.ord?.[name]?.actual ?? null) };
+}
+benchRegistry.forPeriod = benchForPeriod;
+
 /** The company: each metric is the average of the locations' values, then scored like a location. */
 export function scoreCompany(rows) {
   const v = Object.fromEntries(LIVE.map(m => { const xs = rows.map(r => r.v[m.key]).filter(ok); return [m.key, xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null]; }));
@@ -107,9 +117,44 @@ export function scoreCompany(rows) {
 }
 
 // every KPI card the other tabs show, copied as they stand now (the copies carry no ids, so the tabs' own cards are never confused with them)
-// order chosen so the panels pair two to a row like the compact layout: (Overview, 3rd Party Delivery), (Loyalty Members & Sales, Loyalty App vs Web), (Reviews, Marketing Loyalty), (Marketing Catering, Catering)
-const KPI_VIEWS = [['Overview', 'overview'], ['3rd Party Delivery', 'tpd'], ['Loyalty', 'loyalty'], ['Reviews & Ratings', 'reviews'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
+// order chosen so the panels pair two to a row like the compact layout: (Overview, 3rd Party Delivery), (Reviews & Ratings, Loyalty Members & Sales), then Marketing and Catering
+const KPI_VIEWS = [['Overview', 'overview'], ['3rd Party Delivery', 'tpd'], ['Reviews & Ratings', 'reviews'], ['Loyalty', 'loyalty'], ['Marketing', 'marketing'], ['Catering', 'catering'], ['Summary', 'location']];
 const storeOf = () => (BOOT.user?.role === 'client' || BOOT.user?.role === 'admin' || BOOT.user?.role === 'location') && locSel !== 'All Locations' ? locSel : null;   // an owner who picked one store in the top bar
+
+// Scorecard 3rd Party Delivery panel: combined Uber Eats + DoorDash only (ezCater is shown on the Catering panel instead).
+// loc = 'All Locations' for the company view or a store name for the single-store view; lastCard picks the 5th card.
+const UE_COL = '#9f7cef', DD_COL = '#93c5fd';
+const scDot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
+function scTpdCards(loc, lastCard) {
+  const c = locCalc(loc), ue = c.ue, dd = c.dd;
+  const sales = (ue.sales || 0) + (dd.sales || 0), orders = (ue.orders || 0) + (dd.orders || 0), aov = orders ? sales / orders : null;
+  const payout = (ue.payout || 0) + (dd.payout || 0);
+  const prev = withPrevWeek(() => { const p = locCalc(loc); return { s: (p.ue.sales || 0) + (p.dd.sales || 0), o: (p.ue.orders || 0) + (p.dd.orders || 0), p: (p.ue.payout || 0) + (p.dd.payout || 0) }; });   // last week (every store), for the vs LW lines; null when there is no week before
+  const wmean = parts => { const f = parts.filter(([v, n]) => v != null && isFinite(v) && n); const w = f.reduce((t, [, n]) => t + n, 0); return w ? f.reduce((t, [v, n]) => t + v * n, 0) / w : null; };   // weighted by order count
+  const acc = (() => { const e = wmean([[ue.err, ue.orders], [dd.err, dd.orders]]); return e == null ? null : 100 - e; })();   // order accuracy = 100% - error, UE + DD
+  const accOne = e => e == null || !isFinite(e) ? '-' : T_p1(100 - e);
+  const wms = v => v == null || isNaN(v) ? '-' : T_ms(v);
+  const avoidW = wmean([[ue.avoid, ue.orders], [dd.avoid, dd.orders]]);   // avoidable wait, weighted by orders (UE + DD)
+  const two = (u, d, fmt) => `${scDot(UE_COL)}Uber Eats ${fmt(u)}<br>${scDot(DD_COL)}DoorDash ${fmt(d)}`;
+  const last = lastCard === 'payout'
+    ? kcard('Total Payout', T_m0(payout), two(ue.payout, dd.payout, T_m0) + (prev ? '<br>' + vsLW('m', payout, prev.p) : ''))
+    : kcard('Avoidable Wait Time', wms(avoidW), `${scDot(UE_COL)}Uber Eats ${wms(ue.avoid)}<br>${scDot(DD_COL)}DoorDash ${wms(dd.avoid)}`);
+  return kcard('Delivery App Sales', T_m0(sales), two(ue.sales, dd.sales, T_m0) + (prev ? '<br>' + vsLW('m', sales, prev.s) : ''))
+    + kcard('Orders', T_n(orders), two(ue.orders, dd.orders, T_n) + (prev ? '<br>' + vsLW('n', orders, prev.o) : ''))
+    + kcard('Average Order', T_m0(aov), two(ue.aov, dd.aov, T_m0))
+    + kcard('Order Accuracy', acc == null ? '-' : T_p1(acc), `${scDot(UE_COL)}Uber Eats ${accOne(ue.err)}<br>${scDot(DD_COL)}DoorDash ${accOne(dd.err)}`)
+    + last;
+}
+// ezCater Sales + Orders, shown on the Scorecard Catering panel (moved off the 3rd Party Delivery card). loc = store name, or null for All Locations.
+function ezCards(loc) {
+  const cur = loc ? ezBy(DATA.tpd?.ez || {})[loc] : ezTotals(DATA.tpd?.ez || {});
+  const prv = loc ? ezBy(DATA.prev?.tpd?.ez || {})[loc] : ezTotals(DATA.prev?.tpd?.ez || {});
+  const sales = cur ? (cur.sales ?? null) : null, orders = cur ? ((loc ? cur.orders : cur.ord) ?? null) : null;
+  const pSales = prv ? (prv.sales ?? null) : null, pOrders = prv ? ((loc ? prv.orders : prv.ord) ?? null) : null;
+  if (sales == null && orders == null) return '';   // no ezCater this week: no cards
+  return kcard('ezCater Sales', T_m0(sales), pSales != null ? vsLW('m', sales, pSales) : '&nbsp;')
+    + kcard('ezCater Orders', T_n(orders), pOrders != null ? vsLW('n', orders, pOrders) : '&nbsp;');
+}
 function fillKpis() {
   const box = document.getElementById('scKpiAll');
   if (!box) return;
@@ -141,18 +186,55 @@ function fillKpis() {
   box.appendChild(wrap);
   const panels = [];
   KPI_VIEWS.forEach(([label, id]) => {
-    if (store && (id === 'marketing' || id === 'location')) return;   // not specific to a store
+    if (store && id === 'location') return;   // the Summary tab is not shown per store; Marketing for a store is its own loyalty campaigns (below)
+    if (id === 'tpd') {   // build the combined Uber Eats + DoorDash panel (ezCater lives on the Catering panel now); per store or All Locations
+      const panel = document.createElement('div'); panel.className = 'sc-sec';
+      const inner = document.createElement('section'); inner.className = 'kpis';
+      inner.innerHTML = store ? scTpdCards(store, 'avoid') : scTpdCards('All Locations', 'payout');
+      const n = inner.querySelectorAll('.kpi').length;
+      if (!n) return;
+      panel.style.flex = `${n} 1 0`;
+      const h = document.createElement('div'); h.className = 'sc-sec-h'; h.textContent = '3rd Party Delivery'; panel.appendChild(h);
+      inner.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+      panel.appendChild(inner); panels.push(panel);
+      return;
+    }
     const v = document.getElementById('view-' + id), lv = v?.querySelector(':scope > .lv');
     const secs = [...((store && lv ? lv : v)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi'));   // one store: that store's own cards
+    if (id === 'catering' && !secs.length) {   // no catering-outreach cards, but ezCater may still have numbers to show
+      const extra = ezCards(store || null);
+      if (!extra) return;
+      const panel = document.createElement('div'); panel.className = 'sc-sec';
+      const inner = document.createElement('section'); inner.className = 'kpis'; inner.innerHTML = extra;
+      const n = inner.querySelectorAll('.kpi').length;
+      panel.style.flex = `${n} 1 0`;
+      const h = document.createElement('div'); h.className = 'sc-sec-h'; h.textContent = 'Catering'; panel.appendChild(h);
+      inner.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+      panel.appendChild(inner); panels.push(panel);
+      return;
+    }
     secs.forEach((x, si) => {
       const sub = Object.keys(SUB).find(k => x.closest('#' + k));
-      const name = sub ? `${label} · ${SUB[sub]}` : id === 'tpd' && !(store && lv) ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}` : label;
-      const n = x.querySelectorAll('.kpi').length;
+      if (sub === 'ly-channel') return;   // Scorecard-only: drop the "Loyalty · App vs Web" card group (origin Loyalty tab keeps it)
+      const name = sub ? `${label} · ${SUB[sub]}`
+        : store && id === 'marketing' ? 'Marketing · Loyalty Marketing'   // a store's Marketing view is its own AppFront loyalty campaigns
+        : id === 'tpd' && !(store && lv) ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}`
+        : label;
+      const cp = x.cloneNode(true); cp.removeAttribute('id'); cp.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      cp.classList.remove('ov-kpis');   // the location Overview's grid/column layout is scoped to this class; drop it so the Scorecard keeps its own panel layout (and the vs LW / vs LY lines stay stacked here)
+      // Scorecard-only KPI edits (the origin/location tab is left untouched): from the Overview panel drop the Delivery App Sales card, and
+      // the location-view-only star-distribution block inside the Google Rating card (it stays unique to the location Overview, per the current rule)
+      if (id === 'overview') {
+        cp.querySelectorAll('.kpi').forEach(c => { if (/delivery app sales|order accuracy|avoidable wait/i.test(c.querySelector('.k')?.textContent || '')) c.remove(); });
+        cp.querySelectorAll('.lc-starbox').forEach(e => e.remove());
+      }
+      if (id === 'catering') { const extra = ezCards(store || null); if (extra) cp.insertAdjacentHTML('beforeend', extra); }   // Scorecard-only: ezCater Sales + Orders, moved here from the 3rd Party Delivery card
+      const n = cp.querySelectorAll('.kpi').length;
+      if (!n) return;   // nothing left to show in this panel
       const panel = document.createElement('div');
       panel.className = 'sc-sec';
       panel.style.flex = `${n} 1 0`;   // within its row the panel takes a share of the width equal to its card count
       const h = document.createElement('div'); h.className = 'sc-sec-h'; h.textContent = name; panel.appendChild(h);
-      const cp = x.cloneNode(true); cp.removeAttribute('id'); cp.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
       cp.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
       // the "i" info button is already on each cloned card (cardinfo.ts adds it to every KPI card and the Scorecard copies); nothing to add here
       const pv = prevVals?.[id]?.[si];   // last week's values for this section, in card order
