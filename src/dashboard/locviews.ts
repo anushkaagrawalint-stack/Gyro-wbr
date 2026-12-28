@@ -15,6 +15,7 @@ import { CHANNELS, donutLabels, renderRevenue } from './revenue';
 import { render as renderShared } from './overview';
 import { locCalc, locSel } from './location';
 import { NEW_FROM, scoreLocations, scoreLocationsOld } from './scorecard';
+import { withLeague } from './league';
 
 // the company totals the one-store pages compare against: sent by the server to location logins; an owner (client) login already has every store's data, so they are added up here
 function clientCompany() {
@@ -37,15 +38,19 @@ const CO = BOOT.company || (IS_CLIENT ? clientCompany() : null);
 const PUR = '#9f7cef', GREY = '#9ca3af';
 
 // GR Benchmark: one store is compared against that week's #1-ranked scorecard location, not the company average.
-// Owner/admin have every store's data, so the #1 is found here. A location login only has its own data, so it keeps
-// the company baseline until the server sends a benchmark (handled separately). When the chosen store IS the #1, the
-// benchmark is itself and every comparison reads equal. The label becomes "GR Benchmark" (else "All Locations").
+// The #1 is found by scoring every store exactly as the Scorecard tab does. withLeague() runs the scoring on all
+// stores' figures: for an owner/admin that is just their data, and for a location login it is BOOT.league (the
+// all-stores figures the server already sends for the Scorecard). benchLookup() likewise reads the #1 store's own
+// figures from the league. When the chosen store IS the #1, the benchmark is itself and every comparison reads equal.
+// The label becomes "GR Benchmark" (or "All Locations" only when no store is scored yet).
 function benchName() {
-  if (!IS_CLIENT) return null;
   const oldW = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM;
-  const rows = (oldW ? scoreLocationsOld : scoreLocations)(LOCATIONS);
+  const rows = withLeague(() => (oldW ? scoreLocationsOld : scoreLocations)(LOCATIONS));
   return rows.filter(r => r.score != null)[0]?.loc ?? null;
 }
+// read the benchmark store's own figures (from the league for a location login; a no-op for an owner): the fn must
+// return a plain snapshot, because the league data is swapped back out as soon as withLeague returns.
+const benchLook = fn => withLeague(fn);
 const BLABEL = b => b ? 'GR Benchmark' : 'All Locations';
 const STAR_COL = ['#86efac', '#bbf7d0', '#fde68a', '#fdba74', '#fca5a5'];        // 5 stars (green) ... 1 star (red)
 const f2n = v => v == null ? 'NA' : v.toFixed(2);
@@ -115,7 +120,8 @@ function renderReviews() {
   const overall = rvMode === 'overall', plats = overall ? connected : [rvMode];
   const bm = benchName(), COL = BLABEL(bm);
   const R = rwRows(rvDays), cur = R.cur.filter(r => r[1] === loc), prev = R.prev ? R.prev.filter(r => r[1] === loc) : null, C = coRows(rvDays);
-  const Ccur = bm ? R.cur.filter(r => r[1] === bm) : C.cur;   // benchmark: the week's #1 store's rows for this window; else the company aggregate
+  const bRev = bm ? benchLook(() => ({ cur: rwRows(rvDays).cur.filter(r => r[1] === bm), all: (DATA.reviews?.so7_90 || []).filter(r => r[1] === bm) })) : null;   // the #1 store's review rows (from the league for a location login)
+  const Ccur = bm ? bRev.cur : C.cur;   // benchmark: the week's #1 store's rows for this window; else the company aggregate
   const delta = (a, b) => !lw ? '' : (a == null || b == null) ? '<span>- vs LW</span>' : `<span style="color:${a - b >= 0 ? '#16a34a' : '#dc2626'}">${a - b >= 0 ? '+' + (a - b).toFixed(2) : '(' + Math.abs(a - b).toFixed(2) + ')'} vs LW</span>`;
   const sub = (...p) => p.filter(Boolean).join('<br>');
   const platKpi = p => { const x = rwStats(cur, [p], loc), pv = prev ? rwStats(prev, [p], loc) : null, c = rwStats(Ccur, [p], null);
@@ -128,7 +134,7 @@ function renderReviews() {
     kcard('1 and 2 Star Reviews', String(all.s[3] + all.s[4]), sub(`${share(all.s[3] + all.s[4], all.n)} of ${loc}'s reviews`, `${COL} ${share(co.s[3] + co.s[4], co.n)}`));
 
   // table: one row per platform (Overall) or one row per week (single platform)
-  const mineAll = (DATA.reviews?.so7_90 || []).filter(r => r[1] === loc), coAll = bm ? (DATA.reviews?.so7_90 || []).filter(r => r[1] === bm) : (CO?.reviews?.so7_90 || []);
+  const mineAll = (DATA.reviews?.so7_90 || []).filter(r => r[1] === loc), coAll = bm ? bRev.all : (CO?.reviews?.so7_90 || []);
   const weeks = [...new Set(mineAll.map(r => r[2]))].sort().slice(-RV_WEEKS[rvDays]);
   const starCells = s => s.map(v => `<td>${v}</td>`).join('');
   let head, body, title;
@@ -182,7 +188,7 @@ function renderReviews() {
 // Uber Eats is purple and DoorDash is blue on this whole page. Layout like the shared tabs: KPI cards, chart cards, table cards.
 const UE_COL = '#9f7cef', DD_COL = '#93c5fd';
 function renderTpdLoc() {
-  const loc = locSel, h = host('tpd'), b = benchName(), c = locCalc(loc), co = b ? locCalc(b) : locCalc('All Locations'), COL = BLABEL(b), ue = c.ue, dd = c.dd;
+  const loc = locSel, h = host('tpd'), b = benchName(), c = locCalc(loc), co = b ? benchLook(() => locCalc(b)) : locCalc('All Locations'), COL = BLABEL(b), ue = c.ue, dd = c.dd;
   const sales = (ue.sales || 0) + (dd.sales || 0), orders = (ue.orders || 0) + (dd.orders || 0);
   const coSales = (co.ue.sales || 0) + (co.dd.sales || 0), aov = orders ? sales / orders : null;
   const coOrders = (co.ue.orders || 0) + (co.dd.orders || 0), coAov = coOrders ? coSales / coOrders : null;
@@ -219,7 +225,7 @@ function renderTpdLoc() {
   if (ezP) {
     const by = ezBy(EZ);
     const stat = o => { o = o || { sales: 0, orders: 0, rs: 0, rn: 0 }; return { sales: o.sales, orders: o.orders, aov: o.orders ? o.sales / o.orders : null, rating: o.rn ? o.rs / o.rn : null }; };
-    ezM = stat(by[loc]); ezA = b ? stat(by[b]) : (BOOT.user?.role === 'location' ? null : stat(Object.values(by).reduce((t, o) => ({ sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }), { sales: 0, orders: 0, rs: 0, rn: 0 })));   // benchmark: that store's ezCater; owner otherwise: all locations; a restaurant login: no all-locations figure
+    ezM = stat(by[loc]); ezA = b ? stat(benchLook(() => ezBy(DATA.tpd?.ez || {})[b])) : (BOOT.user?.role === 'location' ? null : stat(Object.values(by).reduce((t, o) => ({ sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }), { sales: 0, orders: 0, rs: 0, rn: 0 })));   // benchmark: the #1 store's ezCater (from the league for a location login); owner with no benchmark: all locations; a restaurant login: none
     const r2 = (label, k, fmt, best) => [label, ezA && ok(ezM[k]) && ok(ezA[k]) && best ? vp(fmt(ezM[k]), (ezM[k] >= ezA[k]) ? 'pos' : 'neg') : fmt(ezM[k]), ezA ? fmt(ezA[k]) : '-'];
     const rt = v => ok(v) ? v.toFixed(2) : '-';
     ezHtml = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs ${COL}`, ['Metric', loc, COL], [r2('Sales', 'sales', mon), r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), r2('Rating', 'rating', rt, 'high')], null);
@@ -252,8 +258,8 @@ function renderTpdLoc() {
 /* =============================== LOYALTY =============================== */
 // App is purple and Web is blue, as on the shared Loyalty tab. Layout like the shared tabs: KPI cards, chart cards, table card.
 function renderLoyaltyLoc() {
-  const loc = locSel, h = host('loyalty'), b = benchName(), c = locCalc(loc), co = b ? locCalc(b) : locCalc('All Locations'), COL = BLABEL(b), L = c.ly, K = co.ly;
-  const raw = DATA.loyalty?.locations?.[loc] || {}, craw = b ? (DATA.loyalty?.locations?.[b] || {}) : (CO?.loyalty || {});
+  const loc = locSel, h = host('loyalty'), b = benchName(), c = locCalc(loc), co = b ? benchLook(() => locCalc(b)) : locCalc('All Locations'), COL = BLABEL(b), L = c.ly, K = co.ly;
+  const raw = DATA.loyalty?.locations?.[loc] || {}, craw = b ? benchLook(() => DATA.loyalty?.locations?.[b] || {}) : (CO?.loyalty || {});
   const app = L.newApp || 0, web = L.newWeb || 0, nm = L.newMembers || 0, oth = Math.max(0, nm - app - web);
   const pa = nm ? app / nm * 100 : null, pw = nm ? web / nm * 100 : null, cApp = craw.newMembers ? (craw.newApp || 0) / craw.newMembers * 100 : null, cWeb = craw.newMembers ? (craw.newWeb || 0) / craw.newMembers * 100 : null;
   const act = raw.totalMembers ? raw.activeMembers / raw.totalMembers * 100 : null, cAct = craw.totalMembers ? craw.activeMembers / craw.totalMembers * 100 : null;
@@ -328,7 +334,7 @@ function renderMarketingLoc() {
 /* =============================== CATERING =============================== */
 // Catering outreach for this restaurant (calls, emails, MQLs) against all locations. Same structure as the other pages.
 function renderCateringLoc() {
-  const loc = locSel, h = host('catering'), b = benchName(), COL = BLABEL(b), CL = DATA.catering?.location || {}, mine = CL.locations?.[loc] || null, all = b ? (CL.locations?.[b] || null) : (CO?.catering?.total || null);
+  const loc = locSel, h = host('catering'), b = benchName(), COL = BLABEL(b), CL = DATA.catering?.location || {}, mine = CL.locations?.[loc] || null, all = b ? benchLook(() => (DATA.catering?.location?.locations || {})[b] || null) : (CO?.catering?.total || null);
   const head = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Catering · ${loc}</span><span class="muted-line" style="margin:0">Outreach week of ${CL.week || '-'}</span></div>`;
   if (!mine) { h.innerHTML = head + `<section class="card panel"><div class="lc-empty big">Catering outreach is not tracked at ${loc} in the outreach sheet.</div></section>`; return; }
   const pc = (x, y) => y ? x / y * 100 : null, ok = v => v != null && !isNaN(v) && isFinite(v);
@@ -363,7 +369,7 @@ function renderCateringLoc() {
 /* =============================== OVERVIEW =============================== */
 // Overview for a location login: the restaurant's own scorecard. Sales follow the period filter; the other figures are this week's.
 function renderOverviewLoc() {
-  const loc = locSel, h = host('overview'), P = PERIODS.weekly, d = DATA.weekly || {}, c = locCalc(loc), b = benchName(), co = b ? locCalc(b) : locCalc('All Locations'), COL = BLABEL(b);
+  const loc = locSel, h = host('overview'), P = PERIODS.weekly, d = DATA.weekly || {}, c = locCalc(loc), b = benchName(), co = b ? benchLook(() => locCalc(b)) : locCalc('All Locations'), COL = BLABEL(b);
   const a = d.actual?.[loc], l = d.ly?.[loc], w = d.lw?.[loc];
   const vLY = varPct(a, l), vLW = varPct(a, w), cV = co.sales.v;   // benchmark (or company) growth vs LY
   const wl = weekLabels(DATA.weekly?.meta?.weekStart);
