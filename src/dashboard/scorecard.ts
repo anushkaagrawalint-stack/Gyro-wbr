@@ -264,14 +264,18 @@ let scChart = null;
 export function renderScorecard() {
   const host = document.getElementById('view-scorecard');
   if (!host) return;
+  // A location-scoped manager's Scorecard ranks only their own stores. The GR Benchmark column in the other tabs
+  // still compares against the week's #1 store across every location (benchForPeriod above is untouched).
+  const MINE = BOOT.user?.role === 'location' ? [...LOCATIONS] : null;
+  const onlyMine = r => !MINE || MINE.includes(r.loc);
   // last week's ranking (scored the way that week was scored), worked out before this week's so the Service Speed target left behind is this week's
-  const prevRows = withPrevWeek(() => { const o = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM; return (o ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)); });
+  const prevRows = (() => { const p = withPrevWeek(() => { const o = (DATA.weekly?.meta?.weekStart || '9') < NEW_FROM; return (o ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)); }); return p ? p.filter(onlyMine) : p; })();
   const prevRanked = (prevRows || []).filter(x => x.score != null);
   const prevOrder = prevRows ? prevRanked.map(x => x.loc) : null;
   const prevRank = prevOrder ? Object.fromEntries(prevOrder.map((l, i) => [l, i + 1])) : {};
   const prevScore = Object.fromEntries(prevRanked.map(r => [r.loc, r.score]));   // last week's score per location
   const mv = (loc, rank) => { const p = prevRank[loc], d = p && rank ? p - rank : 0; return d > 0 ? ` <span style="color:#16a34a;font-weight:700;white-space:nowrap" title="Up ${d} since last week's scorecard">▲ ${d}</span>` : d < 0 ? ` <span style="color:#dc2626;font-weight:700;white-space:nowrap" title="Down ${-d} since last week's scorecard">▼ ${-d}</span>` : ''; };   // green arrow: moved up since last week; red: dropped
-  const wl = weekLabels(DATA.weekly?.meta?.weekStart), old =(DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = withLeague(() => old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : SC_METRICS, store = storeOf(), mine = store ? rows.find(r => r.loc === store) : null, myRank = mine && mine.score != null ? rows.indexOf(mine) + 1 : null;   // the new scorecard shows every metric, Prime Cost too (empty until its sheet is in)
+  const wl = weekLabels(DATA.weekly?.meta?.weekStart), old =(DATA.weekly?.meta?.weekStart || '9') < NEW_FROM, rows = withLeague(() => old ? scoreLocationsOld(LOCATIONS) : scoreLocations(LOCATIONS)).filter(onlyMine), ranked = rows.filter(r => r.score != null), co = old ? null : scoreCompany(rows), MS = old ? SC_OLD : SC_METRICS, store = storeOf(), mine = store ? rows.find(r => r.loc === store) : null, myRank = mine && mine.score != null ? rows.indexOf(mine) + 1 : null;   // the new scorecard shows every metric, Prime Cost too (empty until its sheet is in)
   const f1 = v => v == null ? '-' : v.toFixed(1);
   const head = ['Rank', 'Location', 'Score (out of 100)', ...MS.map(m => `${m.label} (${m.w} pts)`)];
   const body = rows.map((r, i) => [r.score == null ? '-' : String(i + 1) + mv(r.loc, i + 1),!old && r.loc === NON_COMP ? r.loc + ' (non-comp)' : r.loc, `<b>${f1(r.score)}</b>`,
@@ -288,7 +292,7 @@ export function renderScorecard() {
     ['Total', '', `${SC_METRICS.reduce((t, m) => t + m.w, 0)} pts`, '', '']);
   const top = ranked[0], low = ranked[ranked.length - 1];
   const avgScore = ranked.length ? ranked.reduce((t, x) => t + x.score, 0) / ranked.length : null;
-  const prevCo = (!old && prevRows) ? withPrevWeek(() => scoreCompany(scoreLocations(LOCATIONS)).score) : null;   // last week's company score
+  const prevCo = (!old && prevRows) ? withPrevWeek(() => scoreCompany(scoreLocations(LOCATIONS).filter(onlyMine)).score) : null;   // last week's company score (the manager's own stores)
   // a small coloured up/down arrow for a score change
   const arrow = (d, u = '') => (d == null || Math.abs(d) < 0.05) ? '' : d > 0
     ? `<span style="color:#16a34a;font-weight:700;font-size:13px">\u25b2 ${Math.abs(d).toFixed(1)}${u}</span>`
