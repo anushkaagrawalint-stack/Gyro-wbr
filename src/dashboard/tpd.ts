@@ -157,6 +157,10 @@ export function ezTotals(EZ){
 }
 export function renderTpd(){
   const SHEET = DATA.tpd?.sheet;
+  // a scoped location-role login (a multi-store manager viewing their stores): use the computed tables, not the
+  // uploaded sheet. The sheet's "All Stores" row is the whole company (all 7) and is stripped server-side when the
+  // person cannot see every store, so it would otherwise leave no total row; the computed total sums only their stores.
+  const useSheet = BOOT.user?.role !== 'location';
   const S = DATA.tpd?.[tpMode] || {}, tot = tpSum(S), L = LOCATIONS.map(l => [l, tpExt(S[l]||{}), S[l]||{}]);
   let kp = '', html = '';
   if(tpMode==='ue'){
@@ -170,14 +174,14 @@ export function renderTpd(){
          kcard('ROAS', T_x2(fc.roas), vsLW('x', fc.roas, fp.roas));   // Uber Eats ads: ad sales / ad spend over every campaign
     // when the week has the "UBER EATS-DOOR DASH" tab, its tables are shown as they are; the Avg Rating column comes from the Uber Eats ratings of Reviews & Ratings (7 Days)
     const ue7 = rwRows('7').cur.filter(r => r[0]==='Uber Eats');
-    html += SHEET?.uePerf ? sheetTable('UE Performance by Location', payPct(lyCols(SHEET.uePerf)), (r, c, h) => /^var % vs ly/i.test(h) ? (c === '' ? DASH : pill(parseFloat(c))) : /^avg rating/i.test(h) ? T_rp(rwStats(ue7, ['Uber Eats'], r[0]==='All Stores' ? null : r[0]).rating) : /complaint/i.test(h) ? note(c) : c, l => trophy('ue', l)) :
+    html += SHEET?.uePerf && useSheet ? sheetTable('UE Performance by Location', payPct(lyCols(SHEET.uePerf)), (r, c, h) => /^var % vs ly/i.test(h) ? (c === '' ? DASH : pill(parseFloat(c))) : /^avg rating/i.test(h) ? T_rp(rwStats(ue7, ['Uber Eats'], r[0]==='All Stores' ? null : r[0]).rating) : /complaint/i.test(h) ? note(c) : c, l => trophy('ue', l)) :
     tpTable('UE Performance by Location',
       ['Location','Total Sales','Net Payout','% of Net Payout','Order Volume','AOV','Avg Rating - Weekly','Top Complaint'],
       L.map(([l,d,raw]) => [trophy('ue',l), T_m0(d.sales), T_m0(d.payout), T_p1(div(d.payout,d.sales)*100), T_n(d.orders), T_m0(div(d.sales,d.orders)), T_rp(div(d.ratSum,d.ratN)), note(noOther(raw.topComplaint))]),
       ['All Stores', T_m0(tot.sales), T_m0(tot.payout), T_p1(div(tot.payout,tot.sales)*100), T_n(tot.orders), T_m0(div(tot.sales,tot.orders)), T_rp(div(tot.ratSum,tot.ratN)), DASH]);
     const ops = d => [errPill(err(d)), T_n(d.missing||0), T_n(d.wrong||0), waitPill(div(d.avoidSum,d.avoidN)), T_p1(100 - err(d)),
                       T_n(d.avoidOrders||0), T_p1(div(d.avoidCancels||0,d.orders)*100), T_p1(div(d.upSum,d.upN))];
-    html += SHEET?.ueOps ? sheetTable('UE Operations by Location', opsAcc(dropCol(SHEET.ueOps, /courier wait/i)), (r, c, h) => {   // same colour pills as the rest of the table, from the numbers (never the sheet's colours); courier wait removed
+    html += SHEET?.ueOps && useSheet ? sheetTable('UE Operations by Location', opsAcc(dropCol(SHEET.ueOps, /courier wait/i)), (r, c, h) => {   // same colour pills as the rest of the table, from the numbers (never the sheet's colours); courier wait removed
       const x = parseFloat(String(c).replace(/[^0-9.]/g, ''));
       if (/^order error rate/i.test(h)) return isNaN(x) ? c : vp(c, x>=2?'neg':x>=.5?'flat':'pos');
       if (/^avoidable wait time/i.test(h)) { const m = /(\d+)\s*min\s*(\d+)\s*sec/i.exec(c), v = m ? +m[1] + +m[2]/60 : NaN; return isNaN(v) ? c : vp(c, v>=WAIT_BAD?'neg':v>=WAIT_GOOD?'flat':'pos'); }
@@ -216,7 +220,7 @@ export function renderTpd(){
       return { ratN:s.n, loved:sum(DD_MAP.love), like:sum(DD_MAP.like), dislike:sum(DD_MAP.dislike) }; };
     const rate = d => { const n=d.ratN;
       return [n? vp(T_p1(d.loved/n*100), d.loved/n>=.5?'pos':'neg') : DASH, n? vp(T_p1(d.like/n*100),'pos') : DASH, n? vp(T_p1(d.dislike/n*100), d.dislike? 'neg':'pos') : DASH, T_n(n)]; };
-    html += SHEET?.ddRating ? sheetTable('DD Rating Distribution by Location', SHEET.ddRating, (r, c, h) => {   // same colour pills as before: Love green from 50%, Like green, Dislike red when above 0
+    html += SHEET?.ddRating && useSheet ? sheetTable('DD Rating Distribution by Location', SHEET.ddRating, (r, c, h) => {   // same colour pills as before: Love green from 50%, Like green, Dislike red when above 0
       const x = parseFloat(String(c).replace(/[^0-9.]/g, ''));
       if (isNaN(x)) return c;
       if (/^love/i.test(h)) return vp(c, x>=50?'pos':'neg');

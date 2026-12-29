@@ -606,3 +606,12 @@ if (OWNERISH && LOCATIONS.length > 1) {
     });
   }
 }
+// a single-store manager: a static store pill in the top bar, matching the multi-store store toggle's look (there is nothing to switch to, so it is not a dropdown)
+else if (BOOT.user?.role === 'location' && LOCATIONS.length === 1) {
+  const pills = document.querySelector('.hdr .pills');
+  if (pills) {
+    const w = document.createElement('span'); w.className = 'pillsel';
+    w.innerHTML = `<span class="pill" id="pillOwnerLoc" title="Your store">${LOCATIONS[0]}</span>`;
+    pills.appendChild(w);
+  }
+}
