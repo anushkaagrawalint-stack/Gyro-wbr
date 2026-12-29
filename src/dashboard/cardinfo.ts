@@ -59,6 +59,7 @@ const RULES = [
   [/^top location$/, 'The location with the highest Scorecard score this week (out of 100).'],
   [/^lowest score$/, 'The location with the lowest Scorecard score this week (out of 100).'],
   [/^company score$/, 'The Scorecard score of the whole company (out of 100): each metric is the average of the locations\' values, scored the same way as a location.', 'Points earned divided by the points available for the metrics that have a figure.'],
+  [/^all locations score$/, '"All Locations" here does not mean all 7 company locations - it means the locations you have been granted access to. This is their combined Scorecard score (out of 100): each metric is the average of your locations\' values, scored the same way as a single location.', 'Points earned divided by the points available for the metrics that have a figure.'],
   [/^average score$/, 'The average Scorecard score of the ranked locations.', 'The number of locations ranked.'],
   [/^net sales$/, 'The location\'s sales for the week after discounts. "Var% vs LY" compares it with the same week last year.', 'Last year\'s sales of the same week: this year divided by last year, minus 1.'],
   [/^delivery app sales$/, 'Sales through Uber Eats and DoorDash for the week, split between the two apps.'],

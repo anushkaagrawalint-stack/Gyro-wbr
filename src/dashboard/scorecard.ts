@@ -308,14 +308,16 @@ export function renderScorecard() {
   const mover = moves.length ? moves.reduce((a, b) => Math.abs(b.d) > Math.abs(a.d) ? b : a) : null;
   const coA = arrow(coDelta), topA = arrow(topDelta), moverA = arrow(mover?.d);
   const sub = t => `<span>${t}</span>`;
-  // single-store view keeps its three cards; All Locations shows the five-card summary row (Company Score, Top, Lowest, Spread, Biggest Mover)
+  // a location manager's aggregate is only their own stores, so it is "All Locations Score" (their granted locations), not "Company Score" (the whole company)
+  const SCORE_LABEL = BOOT.user?.role === 'location' ? 'All Locations Score' : 'Company Score';
+  // single-store view keeps its three cards; All Locations shows the five-card summary row (score, Top, Lowest, Spread, Biggest Mover)
   const topCardsHtml = store
-    ? kcard(store + ' Score', f1(mine?.score), sub(`out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}`)) + kcard('Rank', myRank ? '#' + myRank + mv(store, myRank) : '-', sub(`of ${ranked.length} location${ranked.length === 1 ? '' : 's'}`)) + (old ? kcard('Average Score', f1(avgScore), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`)) : kcard('Company Score', f1(co.score), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`)))
+    ? kcard(store + ' Score', f1(mine?.score), sub(`out of 100${old ? '' : `<br>All Locations ${f1(co.score)}`}`)) + kcard('Rank', myRank ? '#' + myRank + mv(store, myRank) : '-', sub(`of ${ranked.length} location${ranked.length === 1 ? '' : 's'}`)) + (old ? kcard('Average Score', f1(avgScore), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`)) : kcard(SCORE_LABEL, f1(co.score), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`)))
     : old
       ? kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? sub(`Score ${f1(top.score)} out of 100`) : sub('-')) + kcard('Lowest Score', low && low !== top ? low.loc : '-', low && low !== top ? sub(`Score ${f1(low.score)} out of 100`) : sub('-')) + kcard('Average Score', f1(avgScore), sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`))
-      : kcard('Company Score', `${f1(co.score)}${coA ? ' ' + coA : ''}`, sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`))
+      : kcard(SCORE_LABEL, `${f1(co.score)}${coA ? ' ' + coA : ''}`, sub(`${ranked.length} location${ranked.length === 1 ? '' : 's'} ranked`))
         + kcard('Top Location', top ? '🏆 ' + top.loc : '-', top ? sub(`${f1(top.score)}${topA ? ' · ' + topA + ' vs last wk' : ' out of 100'}`) : sub('-'))
-        + kcard('Lowest Location', low && low !== top ? low.loc : '-', low && low !== top ? sub(`${f1(low.score)}${belowCo != null ? ` · <span style="color:#dc2626">${f1(belowCo)} below company</span>` : ''}`) : sub('-'))
+        + kcard('Lowest Location', low && low !== top ? low.loc : '-', low && low !== top ? sub(`${f1(low.score)}${belowCo != null ? ` · <span style="color:#dc2626">${f1(belowCo)} below ${BOOT.user?.role === 'location' ? 'all locations' : 'company'}</span>` : ''}`) : sub('-'))
         + kcard('Spread (Top \u2013 Lowest)', spread != null ? f1(spread) : '-', sub(`pts${prevSpread != null ? ` · was ${f1(prevSpread)} last wk` : ''}`))
         + kcard('Biggest Mover', mover ? mover.loc : '-', mover ? sub(moverA ? `${moverA} vs last wk` : 'steady vs last wk') : sub('-'));
   const chartPanel = `<section class="card panel"><div class="panel-h"><h3>Score by Location</h3></div><div class="chartbox"><canvas id="scBar"></canvas></div></section>`;
