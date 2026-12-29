@@ -289,12 +289,13 @@ function renderLoyaltyLoc() {
   const pa = nm ? app / nm * 100 : null, pw = nm ? web / nm * 100 : null, cApp = craw.newMembers ? (craw.newApp || 0) / craw.newMembers * 100 : null, cWeb = craw.newMembers ? (craw.newWeb || 0) / craw.newMembers * 100 : null;
   const act = raw.totalMembers ? raw.activeMembers / raw.totalMembers * 100 : null, cAct = craw.totalMembers ? craw.activeMembers / craw.totalMembers * 100 : null;
   const per1k = raw.totalMembers ? nm / raw.totalMembers * 1000 : null, cPer1k = craw.totalMembers ? craw.newMembers / craw.totalMembers * 1000 : null;
+  const newPct = raw.activeMembers ? nm / raw.activeMembers * 100 : null, coNewPct = craw.activeMembers ? (craw.newMembers || 0) / craw.activeMembers * 100 : null;   // new loyalty members as a share of active members
   const dot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
   const vTxt = L.v == null ? '- vs prior week' : `<span style="color:${L.v >= 0 ? '#16a34a' : '#dc2626'}">${pf1(L.v)} vs prior week</span>`;
 
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
     ${kcard('AppFront Sales', usd0(L.sales), `${vTxt}<br>${L.share == null ? '-' : L.share.toFixed(1) + '% of net sales'}<br>${COL} ${usd0(K.sales)}`)}
-    ${kcard('New Members', nfmt(nm), `${dot(LY_C.app)}App ${nfmt(app)}<br>${dot(LY_C.web)}Web ${nfmt(web)}<br>${COL} ${nfmt(craw.newMembers)}`)}
+    ${kcard('New Loyalty Members %', pf1(newPct), `${nfmt(nm)} new members<br>${pf1(coNewPct)} ${COL}`)}
     ${kcard('Total Members', nfmt(raw.totalMembers), `${raw.totalUsers ? nfmt(raw.totalUsers) + ' app users<br>' : ''}${pf1(L.loyaltyPct)} of users are members<br>${COL} ${nfmt(craw.totalMembers)}`)}
     ${kcard('Active Members', nfmt(raw.activeMembers), `${act == null ? '-' : act.toFixed(1) + '% of members'}<br>${COL} ${cAct == null ? '-' : cAct.toFixed(1) + '%'}`)}
   </section>`;
@@ -313,7 +314,8 @@ function renderLoyaltyLoc() {
     ['New Members', nfmt(nm), nfmt(craw.newMembers)],
     ['New via App', `${nfmt(app)} (${pf1(pa)})`, `${nfmt(craw.newApp)} (${pf1(cApp)})`],
     ['New via Web', `${nfmt(web)} (${pf1(pw)})`, `${nfmt(craw.newWeb)} (${pf1(cWeb)})`],
-    ['New Members per 1,000 Members', good(per1k, cPer1k, one), one(cPer1k)]];
+    ['New Members per 1,000 Members', good(per1k, cPer1k, one), one(cPer1k)],
+    ['New Loyalty Members %', good(newPct, coNewPct, pf1), pf1(coNewPct)]];
   const table = tpTable(`${loc} vs ${COL}`, ['Metric', loc, COL], rows, null);
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Loyalty · ${loc}</span></div>` + kpis +
     `<div class="ov-two">${chartCard('How New Members Joined', 'lvLyMix')}${chartCard(`Rates vs ${COL}`, 'lvLyBase')}</div>` + table;
