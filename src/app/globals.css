@@ -417,21 +417,21 @@ td:first-child{font-size:17px}
 
 /* Scorecard ranking table: keep Rank, Location and Score in view while the metric columns scroll
    sideways. Scoped with :has() to the wide ranking table (8+ header cells) so the narrow
-   "How the Score Works" table is untouched. Fixed column widths (border-box) so the three frozen
-   columns' left offsets line up exactly. border-collapse:separate so the frozen cells keep their
-   opaque background - with collapse, Chrome lets the scrolled columns show through them. */
+   "How the Score Works" table is untouched. The three frozen columns size to their content (no fixed
+   widths, so no dead gap); freezeRankCols() in scorecard.ts measures each one and sets its sticky
+   `left` to the exact sum of the columns before it, so they sit flush with no gap between them.
+   border-collapse:separate so the frozen cells keep their opaque background - with collapse, Chrome
+   lets the scrolled columns show through them. */
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table{border-collapse:separate;border-spacing:0}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(-n+3),
-#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(-n+3){position:sticky;background:var(--card)}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(-n+3){position:sticky;background:var(--card);white-space:nowrap}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(-n+3){background:var(--bg);z-index:3}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(-n+3){z-index:2}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table tr.tot td:nth-child(-n+3){background:#f5f3ff}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(1),
-#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(1){left:0;width:70px}
-#view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(2),
-#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(2){left:70px;width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(1){left:0}
 #view-scorecard .tablewrap:has(thead th:nth-child(8)) table th:nth-child(3),
-#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(3){left:280px;width:130px;box-shadow:2px 0 0 var(--line)}
+#view-scorecard .tablewrap:has(thead th:nth-child(8)) table td:nth-child(3){box-shadow:2px 0 0 var(--line)}
 
 /* "All KPIs" compact view: each section is a bordered panel (accent top border, uppercase header)
    holding its real KPI cards side by side, split by dividers. Panels are laid exactly two to a row

@@ -349,7 +349,27 @@ export function renderScorecard() {
     data: { labels: ranked.map(r => r.loc), datasets: [{ label: 'Score', data: ranked.map(r => +r.score.toFixed(1)), backgroundColor: ranked.map(r => store && r.loc !== store ? '#d1d5db' : '#9f7cef'), borderRadius: 4 }] },
     options: { indexAxis: 'y', animation: false, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Score: ${c.parsed.x.toFixed(1)}` } } },
       scales: { x: { min: 0, max: 100, grid: grid(), ticks: { color: css('--muted') } }, y: { grid: grid(), ticks: { color: css('--muted') } } } } });
+  requestAnimationFrame(freezeRankCols);   // the ranking table's frozen columns, sized to content
 }
+// The ranking table freezes its first three columns (Rank, Location, Score). Instead of hardcoded widths and offsets
+// (which leave a gap when the content is narrower than the column), measure each column's real rendered width and set
+// each frozen column's sticky `left` to the exact sum of the columns before it, so they hug their content with no gap.
+// Must run while the tab is visible - a hidden view has zero-width cells.
+function freezeRankCols(){
+  const host = document.getElementById('view-scorecard');
+  if (!host || host.hidden) return;
+  host.querySelectorAll('.tablewrap table').forEach(table => {
+    const head = table.querySelector('thead tr:last-child');
+    if (!head || head.children.length < 8 || !table.getClientRects().length) return;   // only the wide ranking table, and only when laid out
+    let left = 0;
+    for (let i = 0; i < Math.min(3, head.children.length); i++){
+      const L = Math.round(left) + 'px';
+      table.querySelectorAll(`thead th:nth-child(${i + 1}),tbody td:nth-child(${i + 1})`).forEach(c => { c.style.left = L; });
+      left += head.children[i].getBoundingClientRect().width;
+    }
+  });
+}
+window.addEventListener('resize', () => requestAnimationFrame(freezeRankCols));   // column widths change with the window
 document.addEventListener('storechange', () => renderScorecard());   // an owner picked another store in the top bar
 // the chart is drawn while its tab is hidden (zero size): redraw it at its real size when the tab opens
-document.addEventListener('click', e => { if (e.target.closest?.('.tab[data-view="scorecard"]')) setTimeout(() => { fillKpis(); if (scChart) { scChart.resize(); scChart.update('none'); } }, 0); });
+document.addEventListener('click', e => { if (e.target.closest?.('.tab[data-view="scorecard"]')) setTimeout(() => { fillKpis(); freezeRankCols(); if (scChart) { scChart.resize(); scChart.update('none'); } }, 0); });
