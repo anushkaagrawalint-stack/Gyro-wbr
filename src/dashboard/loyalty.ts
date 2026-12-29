@@ -80,13 +80,18 @@ export function renderLoyalty(){
   const salesVarTot = priorTot ? (tot.sales/priorTot-1)*100 : null;
   const other = d => (d.newMembers||0)-(d.newApp||0)-(d.newWeb||0);
   const hasLoc = Object.keys(LC).length>0;
+  // New Loyalty Members % = new members as a share of active members, with last week (from the prior week's loyalty, now shipped in boot's prev payload)
+  const PLC = DATA.prev?.loyalty?.locations || {};
+  const ptot = {}; LOCATIONS.forEach(l => { const d = PLC[l]; if (d) Object.entries(d).forEach(([k,v]) => { if (typeof v === 'number') ptot[k] = (ptot[k]||0)+v; }); });
+  const newPctTot = tot.activeMembers ? tot.newMembers/tot.activeMembers*100 : null;
+  const pNewPct = (Object.keys(PLC).length && ptot.activeMembers) ? ptot.newMembers/ptot.activeMembers*100 : null;
 
   /* ---- Members & Sales ---- */
   document.getElementById('lyKpis1').innerHTML =
     lyCard('AppFront Sales', hasLoc?usd0(tot.sales):'-', `<span>Var%: ${pill(salesVarTot)} vs prior week</span>`) +
     lyCard('Total Members', nfmt(tot.totalMembers), `<span>${pf1(div(tot.totalMembers,tot.totalUsers)*100)} of ${nfmt(tot.totalUsers)} users</span>`) +
     lyCard('Active Members', nfmt(tot.activeMembers), `<span>${pf1(div(tot.activeMembers,tot.totalMembers)*100)} of members active</span>`) +
-    lyCard('New Members', nfmt(tot.newMembers), `<span>${nfmt(tot.newApp)} app · ${nfmt(tot.newWeb)} web</span>`);
+    lyCard('New Loyalty Members %', pf1(newPctTot), `<span>${nfmt(tot.newMembers)} new members${pNewPct != null ? `<br>Var%: ${pill(varPct(newPctTot, pNewPct))} vs LW` : ''}</span>`);
   lySales.data.datasets[0].data = LOCATIONS.map(l => LC[l]?.sales ?? null); lySales.update();
   const wkSales = DATA.weekly?.actual || {}, wkTotal = LOCATIONS.reduce((t, l) => t + (wkSales[l] || 0), 0);   // the week's total (Toast) sales: the loyalty share is out of this
   const t1 = (d,isTot,loc) => { const v = isTot ? salesVarTot : d.salesVar;
