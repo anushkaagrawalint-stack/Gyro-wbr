@@ -117,10 +117,17 @@ export function renderLoyalty(){
   /* ---- Campaigns ---- */
   const ct = camps.reduce((a,c) => { ['generated','redeemed','discount','sales'].forEach(k => a[k]=(a[k]||0)+c[k]); return a; }, {});
   const hasC = camps.length>0;
+  // last week's campaign totals, matched to the same selection (company totals, or the chosen location), for the vs-LW line
+  const P = DATA.prev?.loyalty;
+  const pAgg = () => { if (!P?.locCampaigns) return []; const m = new Map(); LOCATIONS.forEach(l => (P.locCampaigns[l] || []).forEach(c => { const e = m.get(c.name) || { name: c.name, generated: 0, redeemed: 0, discount: 0, sales: 0 }; ['generated','redeemed','discount','sales'].forEach(k => e[k] += c[k] || 0); m.set(c.name, e); })); return [...m.values()]; };
+  const pcamps = P ? (lyLocV === 'All' ? ((P.campaigns && P.campaigns.length) ? P.campaigns : pAgg()) : (P.locCampaigns?.[lyLocV] || [])) : [];
+  const pct = pcamps.reduce((a,c) => { ['generated','redeemed','discount','sales'].forEach(k => a[k]=(a[k]||0)+c[k]); return a; }, {});
+  const hasP = pcamps.length>0;
+  const lw = (cur, prev) => hasP && prev ? `<span>Var%: ${pill(varPct(cur, prev))} vs LW</span>` : '';
   document.getElementById('lyKpis3').innerHTML =
-    lyCard('Offers Generated', nfmt(ct.generated), '&nbsp;') + lyCard('Redeemed', nfmt(ct.redeemed), `<span>${pf1(div(ct.redeemed,ct.generated)*100)} redemption</span>`) +
-    lyCard('Discount Given', hasC?usd0(ct.discount):'-', '&nbsp;') + lyCard('Sales Generated', hasC?usd0(ct.sales):'-', '&nbsp;') +
-    lyCard('Sales per $1 Discount', hasC? (ct.sales/ct.discount).toFixed(2)+'×' : '-', '&nbsp;');
+    lyCard('Offers Generated', nfmt(ct.generated), lw(ct.generated, pct.generated) || '&nbsp;') + lyCard('Redeemed', nfmt(ct.redeemed), `<span>${pf1(div(ct.redeemed,ct.generated)*100)} redemption${hasP && pct.redeemed ? `<br>Var%: ${pill(varPct(ct.redeemed, pct.redeemed))} vs LW` : ''}</span>`) +
+    lyCard('Discount Given', hasC?usd0(ct.discount):'-', lw(ct.discount, pct.discount) || '&nbsp;') + lyCard('Sales Generated', hasC?usd0(ct.sales):'-', lw(ct.sales, pct.sales) || '&nbsp;') +
+    lyCard('Sales per $1 Discount', hasC? (ct.sales/ct.discount).toFixed(2)+'×' : '-', (hasC && hasP && pct.discount) ? `<span>Var%: ${pill(varPct(ct.sales/ct.discount, pct.sales/pct.discount))} vs LW</span>` : '&nbsp;');
   const sorted = [...camps].sort((a,b) => b.sales-a.sales), top = sorted.slice(0,8);
   lyCamp.data.labels = top.map(c => c.name.length>38 ? c.name.slice(0,36)+'…' : c.name);
   lyCamp.data.datasets[0].data = top.map(c => c.sales); lyCamp.data.datasets[1].data = top.map(c => c.discount); lyCamp.update();

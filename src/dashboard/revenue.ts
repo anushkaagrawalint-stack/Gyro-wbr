@@ -33,6 +33,7 @@ Object.entries(LOC_DATA).forEach(([p, kinds]) => {
     DATA[p].gross = DATA[p].gross || {}; (DATA[p].gross[loc] = DATA[p].gross[loc] || {})[kind] = v.gross;   // gross sales per line (the Revenue tab shows these)
     DATA[p].ref = DATA[p].ref || {}; (DATA[p].ref[loc] = DATA[p].ref[loc] || {})[kind] = v.ref;   // refund amount per line
     DATA[p].ord = DATA[p].ord || {}; (DATA[p].ord[loc] = DATA[p].ord[loc] || {})[kind] = v.orders;   // number of orders (transactions)
+    DATA[p].ordLines = DATA[p].ordLines || {}; (DATA[p].ordLines[loc] = DATA[p].ordLines[loc] || {})[kind] = v.ordLines;   // orders per line, for per-channel order counts
     DATA[p].disc = DATA[p].disc || {}; (DATA[p].disc[loc] = DATA[p].disc[loc] || {})[kind] = v.disc;   // discount amount per line
     DATA[p].cats = DATA[p].cats || {}; (DATA[p].cats[loc] = DATA[p].cats[loc] || {})[kind] = v.cats || {};   // sales categories under each line
   }));
@@ -110,16 +111,42 @@ export function renderRevenue(){
       document.querySelector('#view-revenue > .filters').after(k); }
     const card = (t, v, d) => `<div class="card kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
     // Average Order Value, with LW variance and (store view) the GR Benchmark store's AOV
-    const aov = (ta != null && oa) ? ta / oa : null, aovW = (tw != null && ow) ? tw / ow : null;
+    const wk = view.period === 'weekly';   // vs-LW only makes sense in the Weekly view; MTD/PTD/QTD/YTD compare vs LY only
+    const aov = (ta != null && oa) ? ta / oa : null, aovW = (tw != null && ow) ? tw / ow : null, aovY = (tl != null && ol) ? tl / ol : null;
     const benchAov = (benchSales != null && benchOrders) ? benchSales / benchOrders : null;
-    // third card depends on the period: Weekly shows the biggest channel move vs LW; MTD/PTD/QTD/YTD show AOV instead
-    const thirdCard = view.period === 'weekly'
+    // third card depends on the period: Weekly shows the biggest channel move vs LW; MTD/PTD/QTD/YTD show AOV (vs LY) instead
+    const thirdCard = wk
       ? card('Biggest Channel Move (vs LW)', mv ? mv.name : '-', mv ? `Var $: ${dMoney(mv.a, mv.w)}<br>Var%: ${pill(mv.pc)} vs LW` : '-')
-      : card('Average Order Value (AOV)', money(aov), `Var $: ${dMoney(aov, aovW)}<br>Var%: ${pill(varPct(aov, aovW))} vs LW${b ? `<br>GR Benchmark: ${money(benchAov)}` : ''}`);
-    k.innerHTML =
-      card(P.title, money(ta), `Var $: ${dMoney(ta, tw)}<br>Var%: ${pill(varPct(ta, tw))} vs LW<br>Var $: ${dMoney(ta, tl)}<br>Var%: ${pill(varPct(ta, tl))} vs LY${b ? `<br>GR Benchmark: ${money(benchSales)}` : ''}`) +
-      card('Number of Orders', cnt(oa), `Var: ${dCnt(oa, ow)}<br>Var%: ${pill(varPct(oa, ow))} vs LW<br>Var: ${dCnt(oa, ol)}<br>Var%: ${pill(varPct(oa, ol))} vs LY${b ? `<br>GR Benchmark: ${cnt(benchOrders)}` : ''}`) +
-      thirdCard;
+      : card('Average Order Value (AOV)', money(aov), `Var $: ${dMoney(aov, aovY)}<br>Var%: ${pill(varPct(aov, aovY))} vs LY${b ? `<br>GR Benchmark: ${money(benchAov)}` : ''}`);
+    const selCh = revFilter !== 'All' ? CHANNELS.find(c => c.name === revFilter) : null;   // a channel picked in the dropdown: the cards describe that channel instead of all channels
+    if (selCh) {
+      const csA = net('actual', selCh), csL = net('ly', selCh), csW = net('lw', selCh);   // the channel's net sales
+      const chOrd = kind => { const OL = DATA[view.period]?.ordLines?.[revLoc]?.[kind]; return OL ? selCh.lines.reduce((s, l) => s + (OL[l] || 0), 0) : null; };   // the channel's orders = the order counts of its dining-option lines
+      const coA = chOrd('actual'), coL = chOrd('ly'), coW = chOrd('lw');
+      const lwSales = wk ? `Var $: ${dMoney(csA, csW)}<br>Var%: ${pill(varPct(csA, csW))} vs LW<br>` : '';
+      const lwOrders = wk ? `Var: ${dCnt(coA, coW)}<br>Var%: ${pill(varPct(coA, coW))} vs LW<br>` : '';
+      // third card: Weekly shows the channel's biggest-moving line vs LW; MTD/PTD/QTD/YTD show the channel's AOV instead
+      let thirdChCard;
+      if (wk) {
+        const mvL = selCh.lines.map(l => { const aw = get('actual', l), ww = get('lw', l); return { name: l, a: aw, w: ww, pc: (aw != null && ww) ? varPct(aw, ww) : null }; })
+          .filter(x => x.pc != null && isFinite(x.pc)).sort((x, y) => Math.abs(y.pc) - Math.abs(x.pc))[0];
+        thirdChCard = card(`${selCh.name} - Biggest Mover (vs LW)`, mvL ? mvL.name : '-', mvL ? `Var $: ${dMoney(mvL.a, mvL.w)}<br>Var%: ${pill(mvL.pc)} vs LW` : '-');
+      } else {
+        const aovCh = (csA != null && coA) ? csA / coA : null, aovChL = (csL != null && coL) ? csL / coL : null;
+        thirdChCard = card(`${selCh.name} AOV`, money(aovCh), `Var $: ${dMoney(aovCh, aovChL)}<br>Var%: ${pill(varPct(aovCh, aovChL))} vs LY`);
+      }
+      k.innerHTML =
+        card(`${selCh.name} Sales`, money(csA), `${lwSales}Var $: ${dMoney(csA, csL)}<br>Var%: ${pill(varPct(csA, csL))} vs LY`) +
+        card(`${selCh.name} Orders`, cnt(coA), `${lwOrders}Var: ${dCnt(coA, coL)}<br>Var%: ${pill(varPct(coA, coL))} vs LY`) +
+        thirdChCard;
+    } else {
+      const lwTot = wk ? `Var $: ${dMoney(ta, tw)}<br>Var%: ${pill(varPct(ta, tw))} vs LW<br>` : '';
+      const lwOrd = wk ? `Var: ${dCnt(oa, ow)}<br>Var%: ${pill(varPct(oa, ow))} vs LW<br>` : '';
+      k.innerHTML =
+        card(P.title, money(ta), `${lwTot}Var $: ${dMoney(ta, tl)}<br>Var%: ${pill(varPct(ta, tl))} vs LY${b ? `<br>GR Benchmark: ${money(benchSales)}` : ''}`) +
+        card('Number of Orders', cnt(oa), `${lwOrd}Var: ${dCnt(oa, ol)}<br>Var%: ${pill(varPct(oa, ol))} vs LY${b ? `<br>GR Benchmark: ${cnt(benchOrders)}` : ''}`) +
+        thirdCard;
+    }
   }
   document.getElementById('revBarTitle').textContent = `Revenue by Channel - ${P.label} vs LY & Budget`;
   document.getElementById('revMixTitle').textContent = `Actual Revenue Mix - ${P.label}`;

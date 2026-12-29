@@ -15,6 +15,8 @@ export interface LocEntry {
   ref?: Record<string, number>;
   /** number of orders (transactions) of the week, from the Toast order count */
   orders?: number;
+  /** number of orders per line (the Toast order count split by dining-option line), so the Revenue tab can show per-channel orders */
+  ordLines?: Record<string, number>;
 }
 export type LocData = Record<string, Record<string, Record<string, LocEntry>>>; // period -> kind -> location -> entry
 export interface Channel { name: string; color: string; lines: string[] }
@@ -31,8 +33,8 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
   for (const c of m.categories) for (const l of c.lines) lines[l.name] = 0; // every mapped line is present (as 0) like the reference
   const cats: Record<string, Record<string, number>> = {};
   const unmapped: Record<string, number> = {};
-  const disc: Record<string, number> = {}, gross: Record<string, number> = {}, ref: Record<string, number> = {};
-  for (const c of m.categories) for (const l of c.lines) { gross[l.name] = 0; ref[l.name] = 0; }
+  const disc: Record<string, number> = {}, gross: Record<string, number> = {}, ref: Record<string, number> = {}, ordLines: Record<string, number> = {};
+  for (const c of m.categories) for (const l of c.lines) { gross[l.name] = 0; ref[l.name] = 0; ordLines[l.name] = 0; }
   let total = 0, orders = 0;
   for (const [opt, cat, net, d, g, rf, oc] of rows) {
     const line = idx.get(opt)?.line ?? UNMAPPED;
@@ -43,6 +45,7 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
       gross[line] = (gross[line] ?? 0) + (g ?? net + (d ?? 0));
       if (rf) ref[line] = (ref[line] ?? 0) + rf;
       orders += oc ?? 0;
+      ordLines[line] = (ordLines[line] ?? 0) + (oc ?? 0);
       total += net;
     } else {
       const c = (cats[line] ??= {});
@@ -52,12 +55,13 @@ export function applyMapping(rows: ToastRow[], m: Mapping, tab = ''): LocEntry &
   for (const k of Object.keys(lines)) lines[k] = r2(lines[k]);
   for (const l of Object.values(cats)) for (const k of Object.keys(l)) l[k] = r2(l[k]);
   for (const o of [disc, gross, ref]) for (const k of Object.keys(o)) o[k] = r2(o[k]);
-  return { total: r2(total), lines, tab, cats, disc, gross, ref, orders, unmapped };
+  return { total: r2(total), lines, tab, cats, disc, gross, ref, orders, ordLines, unmapped };
 }
 
 function addInto(a: LocEntry, b: LocEntry): void {
   a.total = r2(a.total + b.total);
   if (b.orders != null) a.orders = (a.orders ?? 0) + b.orders;
+  for (const [k, v] of Object.entries(b.ordLines ?? {})) (a.ordLines ??= {})[k] = (a.ordLines[k] ?? 0) + v;
   for (const [k, v] of Object.entries(b.lines)) a.lines[k] = r2((a.lines[k] ?? 0) + v);
   for (const [k, v] of Object.entries(b.disc ?? {})) (a.disc ??= {})[k] = r2((a.disc[k] ?? 0) + v);
   for (const [k, v] of Object.entries(b.gross ?? {})) (a.gross ??= {})[k] = r2((a.gross[k] ?? 0) + v);

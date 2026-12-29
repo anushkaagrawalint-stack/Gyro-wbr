@@ -19,6 +19,7 @@ function weeklyFrom(locData) {   // the same shaping revenue.ts gives BOOT.locDa
       DATA[p].gross = DATA[p].gross || {}; (DATA[p].gross[loc] = DATA[p].gross[loc] || {})[kind] = v.gross;
       DATA[p].ref = DATA[p].ref || {}; (DATA[p].ref[loc] = DATA[p].ref[loc] || {})[kind] = v.ref;
       DATA[p].ord = DATA[p].ord || {}; (DATA[p].ord[loc] = DATA[p].ord[loc] || {})[kind] = v.orders;
+      DATA[p].ordLines = DATA[p].ordLines || {}; (DATA[p].ordLines[loc] = DATA[p].ordLines[loc] || {})[kind] = v.ordLines;
       DATA[p].disc = DATA[p].disc || {}; (DATA[p].disc[loc] = DATA[p].disc[loc] || {})[kind] = v.disc;
       DATA[p].cats = DATA[p].cats || {}; (DATA[p].cats[loc] = DATA[p].cats[loc] || {})[kind] = v.cats || {};
     }));
