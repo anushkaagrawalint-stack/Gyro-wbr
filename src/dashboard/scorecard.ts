@@ -216,6 +216,7 @@ function fillKpis() {
     secs.forEach((x, si) => {
       const sub = Object.keys(SUB).find(k => x.closest('#' + k));
       if (sub === 'ly-channel') return;   // Scorecard-only: drop the "Loyalty · App vs Web" card group (origin Loyalty tab keeps it)
+      if (sub === 'mk-catering' && BOOT.user?.role === 'location') return;   // Catering Marketing (company-wide email) is not shown to a location manager, only to a full-access login
       const name = sub ? `${label} · ${SUB[sub]}`
         : store && id === 'marketing' ? 'Marketing · Loyalty Marketing'   // a store's Marketing view is its own AppFront loyalty campaigns
         : id === 'tpd' && !(store && lv) ? `${label} · ${document.querySelector('#tpSeg button.on')?.textContent ?? ''}`
