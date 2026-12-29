@@ -97,6 +97,7 @@ const vsKey = () => `<u class="a"></u>${locSel}<u class="co"></u>All Locations`;
 /* =============================== REVIEWS & RATINGS =============================== */
 // Same page structure as the shared Reviews tab: filter row, one KPI card per platform, table card, chart cards.
 let rvDays = '7', rvMode = 'overall';
+let ctSub = 'ops';   // store-view Catering sub-tab: 'ops' (outreach) or 'ezcater'
 const RV_MODES = [['overall', 'Overall'], ['Google', 'Google'], ['Yelp', 'Yelp'], ['Uber Eats', 'Uber Eats'], ['DoorDash', 'DoorDash']];
 const RV_WEEKS = { '7': 4, '30': 5, '90': 13 };
 const LOC_COL = '#9f7cef', ALL_COL = 'rgba(209,213,219,0.7)';
@@ -152,7 +153,7 @@ function renderReviews() {
     title = `Reviews & Ratings by Platform (${D})`;
     head = `<tr><th>Platform</th><th># Reviews</th>${lw ? '<th>vs LW</th>' : ''}<th>5★</th><th>4★</th><th>3★</th><th>2★</th><th>1★</th><th>${loc} Rating</th><th>${COL} Rating</th></tr>`;
     const row = (name, x, pv, c, cls) => { const d = lw && x.rating != null && pv?.rating != null ? x.rating - pv.rating : null;
-      return `<tr class="${cls || ''}"><td>${name}</td><td>${name === 'Google' ? gCount(x.n) : x.n}</td>${lw ? `<td>${d == null ? '-' : d >= 0 ? '+' + d.toFixed(2) : '(' + Math.abs(d).toFixed(2) + ')'}</td>` : ''}${starCells(x.s)}<td>${fr(x.rating)}</td><td>${f2n(c.rating)}</td></tr>`; };
+      return `<tr class="${cls || ''}"><td>${name}</td><td>${name === 'Google' ? gCount(x.n) : x.n}</td>${lw ? `<td>${d == null ? '-' : vp(d > 0 ? '+' + d.toFixed(2) : d < 0 ? '(' + Math.abs(d).toFixed(2) + ')' : d.toFixed(2), d > 0 ? 'pos' : d < 0 ? 'neg' : 'flat')}</td>` : ''}${starCells(x.s)}<td>${fr(x.rating)}</td><td>${f2n(c.rating)}</td></tr>`; };
     body = connected.map(p => row(p, rwStats(cur, [p], loc), prev ? rwStats(prev, [p], loc) : null, rwStats(Ccur, [p], null))).join('') + row('All Platforms', rwStats(cur, connected, loc), prev ? rwStats(prev, connected, loc) : null, rwStats(Ccur, connected, null), 'tot');
   } else {
     title = `${rvMode} Reviews by Week`;
@@ -234,38 +235,12 @@ function renderTpdLoc() {
   };
   const table = `<div class="ov-two">${tpTable(`${dot(UE_COL)}Uber Eats: ${loc} vs ${COL}`, ['Metric', loc, COL], rowsFor(ue, co.ue, false, allLoc.ue.sales), null)}${tpTable(`${dot(DD_COL)}DoorDash: ${loc} vs ${COL}`, ['Metric', loc, COL], rowsFor(dd, co.dd, true, allLoc.dd.sales), null)}</div>`;
 
-  // ezCater, presented like the two apps: sales / orders / AOV / rating of this store against all locations (from the Performance and Reviews tabs)
-  const EZ = DATA.tpd?.ez || {}, ezP = EZ.perf, EZ_COL = '#f9a8d4';
-  let ezHtml = '', ezM = null, ezA = null;
-  if (ezP) {
-    const by = ezBy(EZ);
-    const stat = o => { o = o || { sales: 0, orders: 0, rs: 0, rn: 0 }; return { sales: o.sales, orders: o.orders, aov: o.orders ? o.sales / o.orders : null, rating: o.rn ? o.rs / o.rn : null }; };
-    ezM = stat(by[loc]); ezA = b ? stat(benchLook(() => ezBy(DATA.tpd?.ez || {})[b])) : (BOOT.user?.role === 'location' ? null : stat(Object.values(by).reduce((t, o) => ({ sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }), { sales: 0, orders: 0, rs: 0, rn: 0 })));   // benchmark: the #1 store's ezCater (from the league for a location login); owner with no benchmark: all locations; a restaurant login: none
-    const r2 = (label, k, fmt, best) => [label, ezA && ok(ezM[k]) && ok(ezA[k]) && best ? vp(fmt(ezM[k]), (ezM[k] >= ezA[k]) ? 'pos' : 'neg') : fmt(ezM[k]), ezA ? fmt(ezA[k]) : '-'];
-    const rt = v => ok(v) ? v.toFixed(2) : '-';
-    // ezCater order accuracy = 100% - error rate (issues / orders, from the ezCater Ops tab), this store and the benchmark
-    const ezErrOf = (name, ord) => { const O = DATA.tpd?.ez?.ops; if (!O || !ord) return null; const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'); if (oS < 0 || oI < 0) return null; let iss = 0; O.rows.forEach(x => { if (name == null || x[oS] === name) iss += parseFloat(x[oI]) || 0; }); return iss / ord * 100; };
-    const ezAccM = (() => { const e = ezErrOf(loc, ezM.orders); return e == null ? null : 100 - e; })();
-    const ezAccA = (() => { if (!ezA) return null; const e = b ? ezErrOf(b, ezA.orders) : ezErrOf(null, ezA.orders); return e == null ? null : 100 - e; })();
-    const ezAccRow = ['Order Accuracy', ezAccM == null ? '-' : (ok(ezAccA) ? vp(pc(ezAccM), ezAccM >= ezAccA ? 'pos' : 'neg') : pc(ezAccM)), ezAccA == null ? '-' : pc(ezAccA)];
-    const allEz = Object.values(by).reduce((t, o) => t + (o.sales || 0), 0);   // ezCater all-stores sales total
-    const ezShM = ok(ezM.sales) && allEz ? ezM.sales / allEz * 100 : null, ezShA = ezA && ok(ezA.sales) && allEz ? ezA.sales / allEz * 100 : null;
-    const ezShareRow = ['% of All Stores', ezShM == null ? '-' : pc(ezShM), ezShA == null ? '-' : pc(ezShA)];
-    ezHtml = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs ${COL}`, ['Metric', loc, COL], [r2('Sales', 'sales', mon), ezShareRow, r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), ezAccRow, r2('Rating', 'rating', rt, 'high')], null);
-  }
-
-  const ezRow = v => ezM ? `<div style="margin-top:2px">${dot(EZ_COL)}ezCater ${v}</div>` : '';   // ezCater on the cards, under the two apps
   const benchRow = v => `<div style="margin-top:2px">${COL} ${v}</div>`;   // the GR Benchmark line on a card
-  // ezCater now folds into the headline Sales / Orders / AOV (the breakdown sub-lines still show each app separately)
-  const ezS = ezM?.sales || 0, ezO = ezM?.orders || 0;
-  const salesAll = sales + ezS, ordersAll = orders + ezO, aovAll = ordersAll ? salesAll / ordersAll : null;
-  const pEz = ezBy(DATA.prev?.tpd?.ez || {})[loc] || null;   // last week's ezCater for this store, so vs LW stays on the same basis
-  const lwSalesAll = lwSales == null ? null : lwSales + (pEz?.sales || 0), lwOrdersAll = lwOrders == null ? null : lwOrders + (pEz?.orders || 0);
-  // ezCater order error rate for this store (issues / orders), from the ezCater Ops tab
-  const ezErr = (() => { const O = DATA.tpd?.ez?.ops; if (!O || !ezO) return null; const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'); if (oS < 0 || oI < 0) return null; let iss = 0; O.rows.forEach(x => { if (x[oS] === loc) iss += parseFloat(x[oI]) || 0; }); return iss / ezO * 100; })();
+  // headline Sales / Orders / AOV are Uber Eats + DoorDash only; ezCater now lives on the Catering tab's ezCater sub-tab
+  const salesAll = sales, ordersAll = orders, aovAll = aov;
+  const lwSalesAll = lwSales, lwOrdersAll = lwOrders;
+  const aovLW = lwOrdersAll ? lwSalesAll / lwOrdersAll : null;   // last week's average order, for the Average Order card's vs LW
   const wmean = parts => { const f = parts.filter(([v, n]) => v != null && isFinite(v) && n); const w = f.reduce((t, [, n]) => t + n, 0); return w ? f.reduce((t, [v, n]) => t + v * n, 0) / w : null; };   // weighted by order count
-  // overall order accuracy = 100% - error rate, weighted by orders across Uber Eats, DoorDash and ezCater
-  const accAll = (() => { const e = wmean([[ue.err, ue.orders], [dd.err, dd.orders], [ezErr, ezO]]); return e == null ? null : 100 - e; })();
   const accOne = e => e == null || !isFinite(e) ? '-' : T_p1(100 - e);
   // avoidable wait, weighted by orders - Uber Eats and DoorDash only (ezCater has no wait data; noted in the card's info button)
   const avoidW = wmean([[ue.avoid, ue.orders], [dd.avoid, dd.orders]]);
@@ -281,9 +256,9 @@ function renderTpdLoc() {
   const accDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var%: - vs LW'; const dv = cur - prev; return `Var: ${vp((dv < 0 ? `(${Math.abs(dv).toFixed(1)})` : dv.toFixed(1)) + ' pts', dv >= 0 ? 'pos' : 'neg')} vs LW`; };
   const waitDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var: - vs LW'; const dv = cur - prev; return `Var: ${vp(dv < 0 ? `(${wms(Math.abs(dv))})` : wms(dv), dv <= 0 ? 'pos' : 'neg')} vs LW`; };
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-    ${kcard('Delivery App Sales', money(salesAll), split(ue.sales, dd.sales, money) + ezRow(ezM && money(ezM.sales)) + benchRow(money(coSales + (ezA?.sales || 0))) + cmpBox(vsLW('m', salesAll, lwSalesAll) + '<br>' + vsLY(salesAll, lySales)))}
-    ${kcard('Orders', nfmt(ordersAll), split(ue.orders, dd.orders, nfmt) + ezRow(ezM && nfmt(ezM.orders)) + benchRow(nfmt(coOrders + (ezA?.orders || 0))) + cmpBox(vsLW('n', ordersAll, lwOrdersAll)))}
-    ${kcard('Average Order', money(aovAll), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>${dot(EZ_COL)}ezCater ${ezM && ezM.aov != null ? money(ezM.aov) : '-'}<br>${COL} ${money(coAov)}`)}
+    ${kcard('Delivery App Sales', money(salesAll), split(ue.sales, dd.sales, money) + benchRow(money(coSales)) + cmpBox(vsLW('m', salesAll, lwSalesAll) + '<br>' + vsLY(salesAll, lySales)))}
+    ${kcard('Orders', nfmt(ordersAll), split(ue.orders, dd.orders, nfmt) + benchRow(nfmt(coOrders)) + cmpBox(vsLW('n', ordersAll, lwOrdersAll)))}
+    ${kcard('Average Order', money(aovAll), `${dot(UE_COL)}Uber Eats ${money(ue.aov)}<br>${dot(DD_COL)}DoorDash ${money(dd.aov)}<br>${COL} ${money(coAov)}` + cmpBox(vsLW('m', aovAll, aovLW)))}
     ${kcard('Order Accuracy', accUeDd == null ? '-' : T_p1(accUeDd), `${dot(UE_COL)}Uber Eats ${accOne(ue.err)}<br>${dot(DD_COL)}DoorDash ${accOne(dd.err)}<br>${COL} ${coAcc == null ? '-' : T_p1(coAcc)}` + cmpBox(accDelta(accUeDd, lwAcc)))}
     ${kcard('Avoidable Wait Time', wms(avoidW), `${dot(UE_COL)}Uber Eats ${wms(ue.avoid)}<br>${dot(DD_COL)}DoorDash ${wms(dd.avoid)}<br>${COL} ${wms(coAvoid)}` + cmpBox(waitDelta(avoidW, lwAvoid)))}
   </section>`;
@@ -293,15 +268,15 @@ function renderTpdLoc() {
     <div><div class="lv-h4" style="margin-top:0">${dot(UE_COL)}Uber Eats</div>${tags(ue)}</div><div><div class="lv-h4" style="margin-top:0">${dot(DD_COL)}DoorDash</div>${tags(dd)}</div></div></section>`;
 
   h.innerHTML = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">3rd Party Delivery · ${loc}</span></div>` + kpis +
-    `<div class="ov-two">${chartCard('Sales by App', 'lvTpSales')}${chartCard('Orders by App', 'lvTpOrders')}</div>` + table + ezHtml + complaints;
+    `<div class="ov-two">${chartCard('Sales by App', 'lvTpSales')}${chartCard('Orders by App', 'lvTpOrders')}</div>` + table + complaints;
   wireDownloads(h);
 
   const legend = { position: 'bottom', labels: { boxWidth: 36, boxHeight: 12, color: css('--muted') } };
   chart('lvTpSales', { type: 'bar', data: { labels: ['Sales'], datasets: [
-    { label: 'Uber Eats', data: [ue.sales || 0], backgroundColor: UE_COL, borderRadius: 4 }, { label: 'DoorDash', data: [dd.sales || 0], backgroundColor: DD_COL, borderRadius: 4 }, ...(ezM ? [{ label: 'ezCater', data: [ezM.sales], backgroundColor: EZ_COL, borderRadius: 4 }] : [])] },
+    { label: 'Uber Eats', data: [ue.sales || 0], backgroundColor: UE_COL, borderRadius: 4 }, { label: 'DoorDash', data: [dd.sales || 0], backgroundColor: DD_COL, borderRadius: 4 }] },
     options: { maintainAspectRatio: false, plugins: { legend, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${money(c.parsed.y)}` } } },
       scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), callback: v => '$' + v.toLocaleString('en-US') } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
-  chart('lvTpOrders', { type: 'doughnut', plugins: [donutLabels], data: { labels: ['Uber Eats', 'DoorDash', ...(ezM ? ['ezCater'] : [])], datasets: [{ data: [ue.orders || 0, dd.orders || 0, ...(ezM ? [ezM.orders] : [])], backgroundColor: DONUT_COLS.slice(0, ezM ? 3 : 2), borderWidth: 2, borderColor: '#fff' }] },
+  chart('lvTpOrders', { type: 'doughnut', plugins: [donutLabels], data: { labels: ['Uber Eats', 'DoorDash'], datasets: [{ data: [ue.orders || 0, dd.orders || 0], backgroundColor: DONUT_COLS.slice(0, 2), borderWidth: 2, borderColor: '#fff' }] },
     options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend, tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed} orders` } } } } });
 }
 
@@ -318,9 +293,9 @@ function renderLoyaltyLoc() {
   const vTxt = L.v == null ? '- vs prior week' : `<span style="color:${L.v >= 0 ? '#16a34a' : '#dc2626'}">${pf1(L.v)} vs prior week</span>`;
 
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-    ${kcard('AppFront Sales', usd0(L.sales), `${vTxt}<br>${L.share == null ? '-' : L.share.toFixed(1) + '% of net sales'}`)}
-    ${kcard('New Members', nfmt(nm), `${dot(LY_C.app)}App ${nfmt(app)}<br>${dot(LY_C.web)}Web ${nfmt(web)}`)}
-    ${kcard('Total Members', nfmt(raw.totalMembers), `${raw.totalUsers ? nfmt(raw.totalUsers) + ' app users<br>' : ''}${pf1(L.loyaltyPct)} of users are members`)}
+    ${kcard('AppFront Sales', usd0(L.sales), `${vTxt}<br>${L.share == null ? '-' : L.share.toFixed(1) + '% of net sales'}<br>${COL} ${usd0(K.sales)}`)}
+    ${kcard('New Members', nfmt(nm), `${dot(LY_C.app)}App ${nfmt(app)}<br>${dot(LY_C.web)}Web ${nfmt(web)}<br>${COL} ${nfmt(craw.newMembers)}`)}
+    ${kcard('Total Members', nfmt(raw.totalMembers), `${raw.totalUsers ? nfmt(raw.totalUsers) + ' app users<br>' : ''}${pf1(L.loyaltyPct)} of users are members<br>${COL} ${nfmt(craw.totalMembers)}`)}
     ${kcard('Active Members', nfmt(raw.activeMembers), `${act == null ? '-' : act.toFixed(1) + '% of members'}<br>${COL} ${cAct == null ? '-' : cAct.toFixed(1) + '%'}`)}
   </section>`;
 
@@ -361,13 +336,18 @@ function renderMarketingLoc() {
   const camps = (DATA.loyalty?.locCampaigns?.[loc] || []).map(c => ({ ...c, name: noEm(c.name) })).sort((a, b) => b.sales - a.sales);
   const ct = camps.reduce((a, c) => { ['generated', 'redeemed', 'discount', 'sales'].forEach(k => a[k] = (a[k] || 0) + c[k]); return a; }, {});
   const has = camps.length > 0;
+  // last week's campaign totals for this store, for the cards' vs-LW line
+  const pcamps = DATA.prev?.loyalty?.locCampaigns?.[loc] || [];
+  const pct = pcamps.reduce((a, c) => { ['generated', 'redeemed', 'discount', 'sales'].forEach(k => a[k] = (a[k] || 0) + c[k]); return a; }, {});
+  const hasP = pcamps.length > 0;
+  const lw = (cur, prev) => hasP && prev ? `Var%: ${pill(varPct(cur, prev))} vs LW` : '&nbsp;';
   const cr = c => [nfmt(c.generated), nfmt(c.redeemed), usd2(c.discount), c.redeemed ? usd2(c.discount / c.redeemed) : DASH, usd2(c.sales), rtnPill(c.discount ? c.sales / c.discount : null)];
   const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-    ${kcard('Offers Generated', nfmt(ct.generated), '&nbsp;')}
-    ${kcard('Redeemed', nfmt(ct.redeemed), `${pf1(div(ct.redeemed, ct.generated) * 100)} redemption`)}
-    ${kcard('Discount Given', has ? usd0(ct.discount) : '-', '&nbsp;')}
-    ${kcard('Sales Generated', has ? usd0(ct.sales) : '-', '&nbsp;')}
-    ${kcard('Sales per $1 Discount', has && ct.discount ? (ct.sales / ct.discount).toFixed(2) + '×' : '-', '&nbsp;')}
+    ${kcard('Offers Generated', nfmt(ct.generated), lw(ct.generated, pct.generated))}
+    ${kcard('Redeemed', nfmt(ct.redeemed), `${pf1(div(ct.redeemed, ct.generated) * 100)} redemption${hasP && pct.redeemed ? `<br>Var%: ${pill(varPct(ct.redeemed, pct.redeemed))} vs LW` : ''}`)}
+    ${kcard('Discount Given', has ? usd0(ct.discount) : '-', lw(ct.discount, pct.discount))}
+    ${kcard('Sales Generated', has ? usd0(ct.sales) : '-', lw(ct.sales, pct.sales))}
+    ${kcard('Sales per $1 Discount', has && ct.discount ? (ct.sales / ct.discount).toFixed(2) + '×' : '-', (has && hasP && pct.discount) ? `Var%: ${pill(varPct(ct.sales / ct.discount, pct.sales / pct.discount))} vs LW` : '&nbsp;')}
   </section>`;
   const chartPanel = `<section class="card panel"><div class="panel-h"><h3>Top Campaigns - Sales Generated vs Discount Given</h3>${dlBtn('lvMkCamp', 'chart')}</div><div class="chartbox" style="height:380px"><canvas id="lvMkCamp"></canvas></div></section>`;
   const table = has ? tpTable(`Loyalty Campaigns - ${loc}`, ['Campaign', 'Generated', 'Redeemed', 'Discount Amount', 'Discount per Redemption', 'Total Sales Generated', 'Sales per $1 Discount'], camps.map(c => [note(c.name), ...cr(c)]), ['Total', ...cr(ct)])
@@ -382,41 +362,104 @@ function renderMarketingLoc() {
 }
 
 /* =============================== CATERING =============================== */
-// Catering outreach for this restaurant (calls, emails, MQLs) against all locations. Same structure as the other pages.
+// ezCater for one store (or, for a multi-store manager's "All Locations", the sum of their stores): the ezCater sub-tab
+// of the store-view Catering tab. KPI cards compare the store against the GR Benchmark, with vs LW where the prior week
+// is loaded, then the full ezCater-vs-benchmark table. Returns null when the week carries no ezCater data at all.
+function ezStore(loc, b, COL) {
+  const EZ = DATA.tpd?.ez || {}, ezP = EZ.perf, EZ_COL = '#f9a8d4';
+  if (!ezP) return null;
+  const dot = col => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:6px"></span>`;
+  const ok = v => v != null && !isNaN(v) && isFinite(v);
+  const mon = v => ok(v) ? money(v) : '-', cnt = v => ok(v) ? nfmt(v) : '-', rt = v => ok(v) ? v.toFixed(2) : '-', pc = v => ok(v) ? v.toFixed(1) + '%' : '-';
+  const stat = o => { o = o || { sales: 0, orders: 0, rs: 0, rn: 0 }; return { sales: o.sales, orders: o.orders, aov: o.orders ? o.sales / o.orders : null, rating: o.rn ? o.rs / o.rn : null }; };
+  const sumOf = src => LOCATIONS.reduce((t, k) => { const o = src[k] || { sales: 0, orders: 0, rs: 0, rn: 0 }; return { sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }; }, { sales: 0, orders: 0, rs: 0, rn: 0 });
+  const allStores = loc === 'All Locations';
+  const by = ezBy(EZ);
+  const ezM = stat(allStores ? sumOf(by) : by[loc]);   // this store (or the manager's stores summed)
+  // benchmark: the #1 store's ezCater (from the league for a location login); owner with no benchmark: all locations; a lone restaurant: none
+  const ezA = b ? stat(benchLook(() => ezBy(DATA.tpd?.ez || {})[b])) : (BOOT.user?.role === 'location' ? null : stat(Object.values(by).reduce((t, o) => ({ sales: t.sales + o.sales, orders: t.orders + o.orders, rs: t.rs + o.rs, rn: t.rn + o.rn }), { sales: 0, orders: 0, rs: 0, rn: 0 })));
+  const pBy = ezBy(DATA.prev?.tpd?.ez || {}), pRaw = allStores ? sumOf(pBy) : pBy[loc], pStat = pRaw ? stat(pRaw) : null;   // last week's ezCater, for the vs LW lines
+  // order accuracy = 100% - error rate (issues / orders, from the ezCater Ops tab)
+  const ezErrOf = (name, ord) => { const O = DATA.tpd?.ez?.ops; if (!O || !ord) return null; const ox = n => O.head.findIndex(h => h.toLowerCase() === n), oS = ox('store name'), oI = ox('issue count'); if (oS < 0 || oI < 0) return null;
+    const match = name === 'All Locations' ? (s => LOCATIONS.includes(s)) : name == null ? (() => true) : (s => s === name);
+    let iss = 0; O.rows.forEach(x => { if (match(x[oS])) iss += parseFloat(x[oI]) || 0; }); return iss / ord * 100; };
+  const ezAccM = (() => { const e = ezErrOf(loc, ezM.orders); return e == null ? null : 100 - e; })();
+  const ezAccA = (() => { if (!ezA) return null; const e = b ? ezErrOf(b, ezA.orders) : ezErrOf(null, ezA.orders); return e == null ? null : 100 - e; })();
+  const allEz = Object.values(by).reduce((t, o) => t + (o.sales || 0), 0);   // ezCater all-stores sales total, for the "% of All Stores" row
+  const ezShM = ok(ezM.sales) && allEz ? ezM.sales / allEz * 100 : null, ezShA = ezA && ok(ezA.sales) && allEz ? ezA.sales / allEz * 100 : null;
+
+  const benchRow = v => `<div style="margin-top:2px">${COL} ${v}</div>`;
+  const cmpBox = x => `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">${x}</div>`;
+  const lwRow = (kind, cur, prev) => pStat ? cmpBox(vsLW(kind, cur, prev)) : '';
+  const cards = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    ${kcard('ezCater Sales', mon(ezM.sales), benchRow(ezA ? mon(ezA.sales) : '-') + lwRow('m', ezM.sales, pStat?.sales))}
+    ${kcard('ezCater Orders', cnt(ezM.orders), benchRow(ezA ? cnt(ezA.orders) : '-') + lwRow('n', ezM.orders, pStat?.orders))}
+    ${kcard('ezCater AOV', mon(ezM.aov), benchRow(ezA ? mon(ezA.aov) : '-') + lwRow('m', ezM.aov, pStat?.aov))}
+    ${kcard('ezCater Rating', rt(ezM.rating), benchRow(ezA ? rt(ezA.rating) : '-') + lwRow('r', ezM.rating, pStat?.rating))}
+    ${kcard('Order Accuracy', ezAccM == null ? '-' : pc(ezAccM), benchRow(ezAccA == null ? '-' : pc(ezAccA)))}
+  </section>`;
+
+  const r2 = (label, k, fmt, best) => [label, ezA && ok(ezM[k]) && ok(ezA[k]) && best ? vp(fmt(ezM[k]), (ezM[k] >= ezA[k]) ? 'pos' : 'neg') : fmt(ezM[k]), ezA ? fmt(ezA[k]) : '-'];
+  const ezShareRow = ['% of All Stores', ezShM == null ? '-' : pc(ezShM), ezShA == null ? '-' : pc(ezShA)];
+  const ezAccRow = ['Order Accuracy', ezAccM == null ? '-' : (ok(ezAccA) ? vp(pc(ezAccM), ezAccM >= ezAccA ? 'pos' : 'neg') : pc(ezAccM)), ezAccA == null ? '-' : pc(ezAccA)];
+  const table = tpTable(`${dot(EZ_COL)}ezCater: ${loc} vs ${COL}`, ['Metric', loc, COL], [r2('Sales', 'sales', mon), ezShareRow, r2('Orders', 'orders', cnt), r2('Average Order', 'aov', mon, 'high'), ezAccRow, r2('Rating', 'rating', rt, 'high')], null);
+  return cards + table;
+}
+
+// Catering for this restaurant, in two sub-tabs: Catering Ops (outreach: calls, emails, MQLs) and ezCater.
+// The shared markup's sub-tab bar is hidden in store (locmode) view, so the bar and both panels are built here inside the .lv host.
 function renderCateringLoc() {
   const loc = locSel, h = host('catering'), b = benchName(), COL = BLABEL(b), CL = DATA.catering?.location || {};
   const CT_KEYS = ['calls', 'connected', 'over90', 'emails', 'opens', 'mqls', 'mqlFup'];
   const sumMine = () => { const names = Object.keys(CL.locations || {}); if (!names.length) return null; const o = {}; CT_KEYS.forEach(k => o[k] = names.reduce((s, n) => s + (CL.locations[n][k] || 0), 0)); return o; };   // "All Locations": the sum of this person's own tracked stores
   const allLoc = loc === 'All Locations', mine = allLoc ? sumMine() : (CL.locations?.[loc] || null), all = b ? benchLook(() => (DATA.catering?.location?.locations || {})[b] || null) : (CO?.catering?.total || null);
-  const head = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Catering · ${loc}</span><span class="muted-line" style="margin:0">Outreach week of ${CL.week || '-'}</span></div>`;
-  if (!mine) { h.innerHTML = head + `<section class="card panel"><div class="lc-empty big">${allLoc ? 'Catering outreach is not tracked at any of your locations in the outreach sheet.' : `Catering outreach is not tracked at ${loc} in the outreach sheet.`}</div></section>`; return; }
-  const pc = (x, y) => y ? x / y * 100 : null, ok = v => v != null && !isNaN(v) && isFinite(v);
-  const share = (x, y) => ok(pc(x, y)) ? pc(x, y).toFixed(1) + '%' : '-';
-  const rates = d => d ? { conn: pc(d.connected, d.calls), o90: pc(d.over90, d.connected), open: pc(d.opens, d.emails), fup: pc(d.mqlFup, d.mqls) } : {};
-  const m = rates(mine), a = rates(all);
-  const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-    ${kcard('Calls', nfmt(mine.calls), `${share(mine.calls, all?.calls)} of ${COL}<br>${COL} ${nfmt(all?.calls)}`)}
-    ${kcard('Calls Connected', nfmt(mine.connected), `${share(mine.connected, mine.calls)} connected<br>${COL} ${share(all?.connected, all?.calls)}`)}
-    ${kcard('Emails Sent', nfmt(mine.emails), `${share(mine.opens, mine.emails)} opened<br>${COL} ${share(all?.opens, all?.emails)}`)}
-    ${kcard('MQLs', nfmt(mine.mqls), `${share(mine.mqlFup, mine.mqls)} with a follow-up date<br>${COL} ${share(all?.mqlFup, all?.mqls)}`)}
-  </section>`;
+  const wkLine = `<div class="muted-line" style="margin:0 0 12px">Outreach week of ${CL.week || '-'}</div>`;
 
-  const good = (x, y, fmt) => ok(x) && ok(y) ? vp(fmt(x), x >= y ? 'pos' : 'neg') : fmt(x);
-  const p1 = v => ok(v) ? v.toFixed(1) + '%' : '-';
-  const rows = [
-    ['Calls', nfmt(mine.calls), nfmt(all?.calls)], ['Calls Connected', nfmt(mine.connected), nfmt(all?.connected)], ['% Calls Connected', good(m.conn, a.conn, p1), p1(a.conn)],
-    ['Calls ≥ 90 sec', nfmt(mine.over90), nfmt(all?.over90)], ['% of Connected Calls ≥ 90 sec', good(m.o90, a.o90, p1), p1(a.o90)],
-    ['Emails', nfmt(mine.emails), nfmt(all?.emails)], ['Opens', nfmt(mine.opens), nfmt(all?.opens)], ['Open Rate', good(m.open, a.open, p1), p1(a.open)],
-    ['MQLs', nfmt(mine.mqls), nfmt(all?.mqls)], ['MQLs with a FUP Date', nfmt(mine.mqlFup), nfmt(all?.mqlFup)], ['% MQLs with a FUP Date', good(m.fup, a.fup, p1), p1(a.fup)]];
-  const table = tpTable(`${loc} vs ${COL}`, ['Metric', loc, COL], rows, null);
+  // ---- Catering Ops panel (outreach) ----
+  let opsBody;
+  if (!mine) {
+    opsBody = wkLine + `<section class="card panel"><div class="lc-empty big">${allLoc ? 'Catering outreach is not tracked at any of your locations in the outreach sheet.' : `Catering outreach is not tracked at ${loc} in the outreach sheet.`}</div></section>`;
+  } else {
+    const pc = (x, y) => y ? x / y * 100 : null, ok = v => v != null && !isNaN(v) && isFinite(v);
+    const share = (x, y) => ok(pc(x, y)) ? pc(x, y).toFixed(1) + '%' : '-';
+    const rates = d => d ? { conn: pc(d.connected, d.calls), o90: pc(d.over90, d.connected), open: pc(d.opens, d.emails), fup: pc(d.mqlFup, d.mqls) } : {};
+    const m = rates(mine), a = rates(all);
+    const kpis = `<section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      ${kcard('Calls', nfmt(mine.calls), `${share(mine.calls, all?.calls)} of ${COL}<br>${COL} ${nfmt(all?.calls)}`)}
+      ${kcard('Calls Connected', nfmt(mine.connected), `${share(mine.connected, mine.calls)} connected<br>${COL} ${share(all?.connected, all?.calls)}`)}
+      ${kcard('Emails Sent', nfmt(mine.emails), `${share(mine.opens, mine.emails)} opened<br>${COL} ${share(all?.opens, all?.emails)}`)}
+      ${kcard('MQLs', nfmt(mine.mqls), `${share(mine.mqlFup, mine.mqls)} with a follow-up date<br>${COL} ${share(all?.mqlFup, all?.mqls)}`)}
+    </section>`;
+    const good = (x, y, fmt) => ok(x) && ok(y) ? vp(fmt(x), x >= y ? 'pos' : 'neg') : fmt(x);
+    const p1 = v => ok(v) ? v.toFixed(1) + '%' : '-';
+    const rows = [
+      ['Calls', nfmt(mine.calls), nfmt(all?.calls)], ['Calls Connected', nfmt(mine.connected), nfmt(all?.connected)], ['% Calls Connected', good(m.conn, a.conn, p1), p1(a.conn)],
+      ['Calls ≥ 90 sec', nfmt(mine.over90), nfmt(all?.over90)], ['% of Connected Calls ≥ 90 sec', good(m.o90, a.o90, p1), p1(a.o90)],
+      ['Emails', nfmt(mine.emails), nfmt(all?.emails)], ['Opens', nfmt(mine.opens), nfmt(all?.opens)], ['Open Rate', good(m.open, a.open, p1), p1(a.open)],
+      ['MQLs', nfmt(mine.mqls), nfmt(all?.mqls)], ['MQLs with a FUP Date', nfmt(mine.mqlFup), nfmt(all?.mqlFup)], ['% MQLs with a FUP Date', good(m.fup, a.fup, p1), p1(a.fup)]];
+    const table = tpTable(`${loc} vs ${COL}`, ['Metric', loc, COL], rows, null);
+    opsBody = wkLine + kpis + `<div class="ov-two">${chartCard('Calls by Week', 'lvCtCalls')}${chartCard('MQLs by Week', 'lvCtMqls')}</div>` + table;
+  }
 
-  const wks = DATA.catering?.locationWeeks || [];
-  h.innerHTML = head + kpis + `<div class="ov-two">${chartCard('Calls by Week', 'lvCtCalls')}${chartCard('MQLs by Week', 'lvCtMqls')}</div>` + table;
+  // ---- ezCater panel ----
+  const ez = ezStore(loc, b, COL);
+  const ezBody = ez || `<section class="card panel"><div class="lc-empty big">No ezCater data in this week.</div></section>`;
+
+  const head = `<div class="filters" style="justify-content:space-between"><span class="eyebrow" style="margin:0">Catering · ${loc}</span>${segHtml('lvCtSub', [['ops', 'Catering Ops'], ['ezcater', 'ezCater']], ctSub, 'data-s')}</div>`;
+  h.innerHTML = head
+    + `<div id="lv-ct-ops"${ctSub === 'ops' ? '' : ' hidden'}>${opsBody}</div>`
+    + `<div id="lv-ct-ez"${ctSub === 'ezcater' ? '' : ' hidden'}>${ezBody}</div>`;
+  h.querySelector('#lvCtSub').addEventListener('click', e => { const bb = e.target.closest('button'); if (!bb) return; ctSub = bb.dataset.s; renderCateringLoc(); });
   wireDownloads(h);
-  const line = (id, key, label) => chart(id, { type: 'line', data: { labels: wks.map(b => b.week), datasets: [{ label, data: wks.map(w => allLoc ? Object.keys(CL.locations || {}).reduce((s, n) => s + (w.locations?.[n]?.[key] || 0), 0) : (w.locations?.[loc]?.[key] ?? null)), borderColor: LOC_COL, backgroundColor: 'rgba(159,124,239,0.12)', fill: true, tension: .3, pointRadius: 4, borderWidth: 2.5, spanGaps: true }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${label}: ${nfmt(c.parsed.y)}` } } },
-      scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), precision: 0 } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
-  line('lvCtCalls', 'calls', 'Calls'); line('lvCtMqls', 'mqls', 'MQLs');
+
+  // charts only when the Ops panel is the one on screen and there is outreach data (Chart.js needs a visible canvas)
+  if (ctSub === 'ops' && mine) {
+    const wks = DATA.catering?.locationWeeks || [];
+    const line = (id, key, label) => chart(id, { type: 'line', data: { labels: wks.map(b => b.week), datasets: [{ label, data: wks.map(w => allLoc ? Object.keys(CL.locations || {}).reduce((s, n) => s + (w.locations?.[n]?.[key] || 0), 0) : (w.locations?.[loc]?.[key] ?? null)), borderColor: LOC_COL, backgroundColor: 'rgba(159,124,239,0.12)', fill: true, tension: .3, pointRadius: 4, borderWidth: 2.5, spanGaps: true }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${label}: ${nfmt(c.parsed.y)}` } } },
+        scales: { y: { beginAtZero: true, grid: grid(), ticks: { color: css('--muted'), precision: 0 } }, x: { grid: grid(), ticks: { color: css('--muted') } } } } });
+    line('lvCtCalls', 'calls', 'Calls'); line('lvCtMqls', 'mqls', 'MQLs');
+  }
 }
 
 /* =============================== OVERVIEW =============================== */
@@ -456,6 +499,11 @@ function renderOverviewLoc() {
 
   const oA = d.ord?.[loc]?.actual, oL = d.ord?.[loc]?.ly, oW = d.ord?.[loc]?.lw;   // transaction counts for this store
   const aov = oA ? a / oA : null, aovW = oW ? w / oW : null, aovL = oL ? l / oL : null;   // average order = sales / orders
+  // GR Benchmark figures: sales from co; orders from the benchmark store (or the all-stores sum); AOV = sales / orders; delivery from co; last week's delivery from the prior week's tpd
+  const coSales = co.sales.a;
+  const coOrders = b ? benchLook(() => DATA.weekly?.ord?.[b]?.actual ?? null) : (DATA.weekly?.ord ? LOCATIONS.reduce((s, x) => s + (DATA.weekly.ord[x]?.actual || 0), 0) : null);
+  const coAov = coOrders ? coSales / coOrders : null;
+  const pUe = DATA.prev?.tpd?.ue?.[loc], pDd = DATA.prev?.tpd?.dd?.[loc], lwDeliv = DATA.prev?.tpd ? ((pUe?.sales || 0) + (pDd?.sales || 0)) : null;
   const nSgn = x => x == null ? '-' : x < 0 ? '(' + nfmt(-x) + ')' : nfmt(x);
   const ordLY = (cc, pp) => cc == null || pp == null || !pp ? 'Var: -<br>Var%: - vs LY' : `Var: ${nSgn(cc - pp)}<br>Var%: ${pill(varPct(cc, pp))} vs LY`;
   // Order Accuracy and Avoidable Wait (Uber Eats + DoorDash, weighted by orders), with the benchmark (COL) and the previous week - same as the 3rd Party Delivery tab
@@ -470,14 +518,15 @@ function renderOverviewLoc() {
   const lwAvoid = pw ? wmean([[pw.ue.avoid, pw.ue.orders], [pw.dd.avoid, pw.dd.orders]]) : null;
   const cmpBox = x => `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${x}</div>`;   // FIX 3: 8px above/below the divider
   const vcols = (lw, ly) => `<div class="ov-var"><div>${lw}</div><div>${ly}</div></div>`;   // FIX 2: vs LW lines (left) and vs LY lines (right), same text, side by side
+  const benchRow = v => `<div style="margin-top:6px">${COL} ${v}</div>`;   // the GR Benchmark line every KPI card carries
   const accDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var%: - vs LW'; const dv = cur - prev; return `Var: ${vp((dv < 0 ? `(${Math.abs(dv).toFixed(1)})` : dv.toFixed(1)) + ' pts', dv >= 0 ? 'pos' : 'neg')} vs LW`; };
   const waitDelta = (cur, prev) => { if (!ok(cur) || !ok(prev)) return 'Var: - vs LW'; const dv = cur - prev; return `Var: ${vp(dv < 0 ? `(${wms(Math.abs(dv))})` : wms(dv), dv <= 0 ? 'pos' : 'neg')} vs LW`; };
   const kpis = `<section class="kpis ov-kpis">
-    ${kcard(P.title, money(a), vcols(vsLW('m', a, w), vsLY(a, l)))}
-    ${kcard('Total Orders (Week)', nfmt(oA), vcols(vsLW('n', oA, oW), ordLY(oA, oL)))}
-    ${kcard('Average Order (AOV)', money(aov), vcols(vsLW('m', aov, aovW), vsLY(aov, aovL)))}
+    ${kcard(P.title, money(a), vcols(vsLW('m', a, w), vsLY(a, l)) + benchRow(money(coSales)))}
+    ${kcard('Total Orders (Week)', nfmt(oA), vcols(vsLW('n', oA, oW), ordLY(oA, oL)) + benchRow(nfmt(coOrders)))}
+    ${kcard('Average Order (AOV)', money(aov), vcols(vsLW('m', aov, aovW), vsLY(aov, aovL)) + benchRow(money(coAov)))}
     ${gRatingCard}
-    ${kcard('Delivery App Sales (Week)', money(c.deliv), `${dot(UE_COL)}Uber Eats ${money(c.ue.sales)}<br>${dot(DD_COL)}DoorDash ${money(c.dd.sales)}`)}
+    ${kcard('Delivery App Sales (Week)', money(c.deliv), `${dot(UE_COL)}Uber Eats ${money(c.ue.sales)}<br>${dot(DD_COL)}DoorDash ${money(c.dd.sales)}<br>${COL} ${money(co.deliv)}` + cmpBox(vsLW('m', c.deliv, lwDeliv)))}
     ${kcard('Order Accuracy', accUeDd == null ? '-' : T_p1(accUeDd), `${dot(UE_COL)}Uber Eats ${accOne(c.ue.err)}<br>${dot(DD_COL)}DoorDash ${accOne(c.dd.err)}<br>${COL} ${coAcc == null ? '-' : T_p1(coAcc)}` + cmpBox(accDelta(accUeDd, lwAcc)))}
     ${kcard('Avoidable Wait Time', wms(avoidW), `${dot(UE_COL)}Uber Eats ${wms(c.ue.avoid)}<br>${dot(DD_COL)}DoorDash ${wms(c.dd.avoid)}<br>${COL} ${wms(coAvoidW)}` + cmpBox(waitDelta(avoidW, lwAvoid)))}
   </section>`;

@@ -26,8 +26,8 @@ export interface Boot {
     loyalty?: LoyaltyData;
     marketing?: unknown;
     ueAds?: UeAdRow[];
-    /** the week before's own 3rd Party Delivery and Uber Eats ads (for the "vs LW" cards) */
-    prev?: { tpd?: unknown; ueAds?: UeAdRow[] };
+    /** the week before's own 3rd Party Delivery, Uber Eats ads and loyalty campaigns (for the "vs LW" cards) */
+    prev?: { tpd?: unknown; ueAds?: UeAdRow[]; loyalty?: LoyaltyData };
     audit?: Record<string, number>;
     retention?: Record<string, { repeat: number; active: number }>;
     catering?: unknown;
@@ -253,9 +253,11 @@ export async function buildBoot(s: Storage, person: PublicPerson, weekStart?: st
     })]));
   }
   const filtered = filterSections(tier, allowed, sections);
-  if (prev && (prev.tpd != null || prev.ueAds != null)) {
-    const pf = filterSections(tier, allowed, { ...(prev.tpd != null ? { tpd: prev.tpd } : {}), ...(prev.ueAds != null ? { ueAds: prev.ueAds } : {}) });
-    filtered.prev = { tpd: pf.tpd, ueAds: pf.ueAds };
+  // last week's own loyalty campaigns, for the Loyalty Marketing cards' vs-LW line (the campaign sheet carries no prior-week column of its own)
+  const prevLoyalty = prev ? await sectionFor(s, prev, 'loyalty') : null;
+  if (prev && (prev.tpd != null || prev.ueAds != null || prevLoyalty)) {
+    const pf = filterSections(tier, allowed, { ...(prev.tpd != null ? { tpd: prev.tpd } : {}), ...(prev.ueAds != null ? { ueAds: prev.ueAds } : {}), ...(prevLoyalty ? { loyalty: prevLoyalty.data as LoyaltyData } : {}) });
+    filtered.prev = { tpd: pf.tpd, ueAds: pf.ueAds, ...(pf.loyalty ? { loyalty: pf.loyalty } : {}) };
   }
   let tabs = tabsFor(person.role);
   // a location login only gets the Catering tab when catering outreach is tracked at one of their stores

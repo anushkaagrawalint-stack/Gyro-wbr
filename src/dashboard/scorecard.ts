@@ -26,6 +26,8 @@ const secs = v => { if (v == null) return '-'; const t = Math.round(v), m = Math
 
 export const SC_PILLARS = [['Operational Excellence', 35], ['Guest Experience', 15], ['Retention & Loyalty', 40], ['Growth', 5], ['Profitability', 5]];
 
+// Review Score counts Google, Uber Eats and DoorDash only; Yelp is excluded from the scoring (it still shows on the Reviews & Ratings tab)
+const REV_PLATS = RW_ORDER.filter(p => p !== 'Yelp');
 // pillar index, metric, weight, better direction, target, how the value reads, where it comes from (live: false = no source yet)
 export const SC_METRICS = [
   { key: 'opus',  p: 0, label: 'Opus Audit Score', w: 15, best: 'high', target: 95, tlabel: '95% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.audit?.[c.loc] ?? null,
@@ -35,8 +37,8 @@ export const SC_METRICS = [
   { key: 'speed', p: 0, label: 'Service Speed', w: 10, best: 'low', target: 144, zero: 204, tlabel: 'The wait of the best 10% of stores or less; 0 points at 3 min 24 sec or more', fmt: v => secs(v), live: true, get: c => { const w = blend(c.ue.avoid, c.dd.avoid, c.ue.orders, c.dd.orders); return ok(w) ? w * 60 : null; },
     why: 'Average avoidable wait time: the courier wait caused by the kitchen being late (Uber Eats and DoorDash, weighted by orders). The avoidable wait of the best 10% of stores earns all the points, 3 min 24 sec or more earns none, and in between the points fall evenly.' },
   { key: 'rev',   p: 1, label: 'Review Score', w: 15, best: 'high', target: 282, tlabel: '282 (60 reviews at a 4.7 average)', fmt: v => Math.round(v).toLocaleString('en-US'), live: true,
-    get: c => { const r = rwStats(rwRows('30').cur, RW_ORDER, c.all ? null : c.loc); return r.n == null || r.rating == null ? null : Math.min(r.rating * r.n, 282); },
-    why: 'Average stars times the number of reviews of the last 30 days (Google, Yelp, Uber Eats and DoorDash together), capped at 282. 282 is 60 reviews at a 4.7 average, which earns all the points.' },
+    get: c => { const r = rwStats(rwRows('30').cur, REV_PLATS, c.all ? null : c.loc); return r.n == null || r.rating == null ? null : Math.min(r.rating * r.n, 282); },
+    why: 'Average stars times the number of reviews of the last 30 days (Google, Uber Eats and DoorDash together; Yelp is not scored), capped at 282. 282 is 60 reviews at a 4.7 average, which earns all the points.' },
   { key: 'ret',   p: 2, label: '30-Day Guest Retention', w: 15, best: 'high', target: 20, tlabel: '20% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.retention ?? null,
     why: 'The 30-day second-visit retention rate of the location (the Scorecard tab).' },
   { key: 'sign',  p: 2, label: 'Loyalty Signup Rate', w: 15, best: 'high', target: 10, tlabel: '10% or more', fmt: v => T_p1(v), live: true, get: c => c.all ? null : DATA.scoreInputs?.[c.loc]?.signup ?? null,
@@ -200,7 +202,7 @@ function fillKpis() {
       return;
     }
     const v = document.getElementById('view-' + id), lv = v?.querySelector(':scope > .lv');
-    const secs = [...((store && lv ? lv : v)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi'));   // one store: that store's own cards
+    const secs = [...((store && lv ? lv : v)?.querySelectorAll('section.kpis') ?? [])].filter(x => x.querySelector('.kpi') && !x.closest('#ct-ezcater') && !x.closest('#lv-ct-ez'));   // one store: that store's own cards; the ezCater sub-tab is summarised by the curated ezCards() below, not cloned whole
     if (id === 'catering' && !secs.length) {   // no catering-outreach cards, but ezCater may still have numbers to show
       const extra = ezCards(store || null);
       if (!extra) return;
@@ -229,6 +231,7 @@ function fillKpis() {
         cp.querySelectorAll('.kpi').forEach(c => { if (/delivery app sales|order accuracy|avoidable wait/i.test(c.querySelector('.k')?.textContent || '')) c.remove(); });
         cp.querySelectorAll('.lc-starbox').forEach(e => e.remove());
       }
+      if (id === 'reviews') cp.querySelectorAll('.lc-starbox').forEach(e => e.remove());   // Scorecard-only: drop the star-distribution histogram from the rating cards (kept on the origin Reviews & Ratings tab)
       if (id === 'catering') { const extra = ezCards(store || null); if (extra) cp.insertAdjacentHTML('beforeend', extra); }   // Scorecard-only: ezCater Sales + Orders, moved here from the 3rd Party Delivery card
       const n = cp.querySelectorAll('.kpi').length;
       if (!n) return;   // nothing left to show in this panel
