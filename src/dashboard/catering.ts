@@ -100,6 +100,7 @@ export function renderCatering(){
   document.getElementById('ctMetrics').innerHTML = W.length ? ctTable('Outbound Catering Team - Input & Output Metrics', per ? 'Fiscal periods (4-4-5 calendar). Counts are the sum of the weeks in each period; percentages are recalculated from those sums. Blank paid values count as $0 when there were no paid orders.' : '',
     ['Metrics', ...W.map(w => per ? w.week : 'Week of '+w.week), 'Total'],
     CT_TABLE.map(([label,key,kind]) => [lab(label), ...W.map(w => ctFmt(ctVal(w,key),kind)), ctFmt(ctVal(ctTotal,key),kind)]), W.length) : '';
+  requestAnimationFrame(scrollCtMetricsRight);   // weeks run oldest -> newest left to right: open on the latest weeks and the Total (far right), the frozen Metrics column stays in view
 
   ctCharts.forEach(({key,kind,label,h3,chart}) => { h3.textContent = per ? `Period Trend - ${lab(label)}` : `5-Week Trend - ${label}`;
     chart.data.labels = last5.map(w => per ? w.short : 'Wk '+w.week); chart.data.datasets[0].data = last5.map(w => ctVal(w,key)); chart.update(); });
@@ -117,4 +118,8 @@ export function renderCatering(){
      [lab('# Emails / Week'), ...cnt('emails')], ['# Opens', ...cnt('opens')], ['MQLs', ...cnt('mqls')], ['MQLs with a FUP date', ...cnt('mqlFup')]], 'last',
     per ? `<select class="sel" id="ctLocPer">${LP.map(x => `<option value="${x.key}" ${x.key === L.key ? 'selected' : ''}>${x.label}</option>`).join('')}</select>` : '') : '';
 }
+// Open the Outbound metrics table on its right edge, so the latest weeks and the Total are what you see first.
+function scrollCtMetricsRight(){ const w = document.querySelector('#ctMetrics .tablewrap'); if (w) w.scrollLeft = w.scrollWidth; }
+// render-time scrollLeft runs while the tab may be hidden (width 0): also scroll it when the Catering tab is opened
+document.addEventListener('click', e => { if (e.target.closest?.('.tab[data-view="catering"]')) setTimeout(scrollCtMetricsRight, 0); });
 
